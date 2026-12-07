@@ -1,14 +1,22 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
+import Spinner from './ui/Spinner';
 import useAuth from '../hooks/useAuth';
+import useLanguage from '../hooks/useLanguage';
 
 // Wrap routes that need login. Optionally limit to some roles:
 // <Route element={<ProtectedRoute roles={['admin']} />}> ... </Route>
 export default function ProtectedRoute({ roles }) {
   const { user, loading } = useAuth();
+  const { t } = useLanguage();
   const location = useLocation();
 
   if (loading) {
-    return <p className="py-10 text-center text-slate-500">Loading… / लोड हो रहा है…</p>;
+    return (
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+        <Spinner />
+        {t('common.loading')}
+      </div>
+    );
   }
 
   // Not logged in: go to login, and remember where we wanted to go

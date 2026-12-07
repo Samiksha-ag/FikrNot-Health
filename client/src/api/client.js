@@ -29,12 +29,20 @@ api.interceptors.response.use(
   }
 );
 
-// Turns any Axios error into one simple sentence for the user
-export const getErrorMessage = (error) => {
+// English fallbacks, used when no translate function is passed in
+const DEFAULT_ERRORS = {
+  'errors.timeout': 'The server is taking too long. Please try again.',
+  'errors.network': 'Cannot reach the server. Check your internet connection.',
+  'errors.generic': 'Something went wrong. Please try again.',
+};
+
+// Turns any Axios error into one simple sentence for the user.
+// Pass `t` from useLanguage() to get connection errors in the chosen language.
+export const getErrorMessage = (error, t = (key) => DEFAULT_ERRORS[key]) => {
   if (error.response?.data?.message) return error.response.data.message;
-  if (error.code === 'ECONNABORTED') return 'The server is taking too long. Please try again.';
-  if (error.request && !error.response) return 'Cannot reach the server. Check your internet.';
-  return 'Something went wrong. Please try again.';
+  if (error.code === 'ECONNABORTED') return t('errors.timeout');
+  if (error.request && !error.response) return t('errors.network');
+  return t('errors.generic');
 };
 
 // Turns the server's [{ field, message }] list into { field: message }

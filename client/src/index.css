@@ -1,10 +1,39 @@
 @import "tailwindcss";
 
-/* Slightly larger base text so it is easy to read on small phones */
+@theme {
+  /* System fonts that also render Hindi (Devanagari) well on Windows, Android and iOS */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+
+  /* Animations for the "How it works" demo */
+  --animate-demo-in: demo-in 0.5s ease-out both;
+  --animate-demo-progress: demo-progress 5s linear forwards;
+
+  @keyframes demo-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes demo-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
 html {
-  font-size: 17px;
+  scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-white text-slate-900 antialiased;
 }

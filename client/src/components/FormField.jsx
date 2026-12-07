@@ -1,24 +1,33 @@
-import Bilingual from './Bilingual';
-
-// A labelled input with a big touch area and an error message underneath
-export default function FormField({ id, en, hi, error, hint, ...inputProps }) {
+// A labelled input with an optional hint, error message and a slot on the right
+// (used for the show/hide password button).
+export default function FormField({ id, label, optionalLabel, hint, error, trailing, ...inputProps }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold text-slate-800">
-        <Bilingual en={en} hi={hi} />
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="flex items-baseline justify-between text-sm font-medium text-slate-700">
+        <span>{label}</span>
+        {optionalLabel && <span className="text-xs font-normal text-slate-400">{optionalLabel}</span>}
       </label>
-      <input
-        id={id}
-        name={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        className={`min-h-12 rounded-xl border-2 bg-white px-4 text-lg outline-none focus:border-emerald-600 ${
-          error ? 'border-red-500' : 'border-slate-300'
-        }`}
-        {...inputProps}
-      />
+
+      <div className="relative">
+        <input
+          id={id}
+          name={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={`block h-12 w-full rounded-xl border bg-white px-4 text-base text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:ring-4 ${
+            trailing ? 'pr-12' : ''
+          } ${
+            error
+              ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
+              : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/15'
+          }`}
+          {...inputProps}
+        />
+        {trailing && <div className="absolute inset-y-0 right-0 flex items-center pr-1.5">{trailing}</div>}
+      </div>
+
       {hint && !error && (
         <p id={`${id}-hint`} className="text-sm text-slate-500">
           {hint}

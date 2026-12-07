@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import AuthShell from '../components/AuthShell';
 import FormField from '../components/FormField';
-import Bilingual from '../components/Bilingual';
+import PasswordField from '../components/PasswordField';
+import Alert from '../components/ui/Alert';
+import Spinner from '../components/ui/Spinner';
+import { btn } from '../components/ui/styles';
 import useAuth from '../hooks/useAuth';
+import useLanguage from '../hooks/useLanguage';
 import { getErrorMessage, getFieldErrors } from '../api/client';
 
 export default function Login() {
   const { user, login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const goTo = location.state?.from || '/dashboard';
@@ -34,63 +40,55 @@ export default function Login() {
       navigate(goTo, { replace: true });
     } catch (error) {
       setErrors(getFieldErrors(error));
-      setMessage(getErrorMessage(error));
+      setMessage(getErrorMessage(error, t));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm">
-      <h1 className="mb-5 text-2xl font-bold">
-        <Bilingual en="Login" hi="लॉग इन करें" />
-      </h1>
+    <AuthShell>
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('auth.login.title')}</h1>
+        <p className="mt-1.5 text-slate-500">{t('auth.login.subtitle')}</p>
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <FormField
-          id="email"
-          en="Email"
-          hi="ईमेल"
-          type="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={handleChange}
-          error={errors.email}
-          required
-        />
-        <FormField
-          id="password"
-          en="Password"
-          hi="पासवर्ड"
-          type="password"
-          autoComplete="current-password"
-          value={form.password}
-          onChange={handleChange}
-          error={errors.password}
-          required
-        />
+        <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+          <FormField
+            id="email"
+            label={t('auth.email')}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={handleChange}
+            error={errors.email}
+            required
+          />
+          <PasswordField
+            id="password"
+            label={t('auth.password')}
+            autoComplete="current-password"
+            value={form.password}
+            onChange={handleChange}
+            error={errors.password}
+            required
+          />
 
-        {message && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-700">
-            {message}
-          </p>
-        )}
+          <Alert>{message}</Alert>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="min-h-14 rounded-2xl bg-emerald-700 text-lg font-semibold text-white disabled:opacity-60"
-        >
-          {submitting ? 'Please wait… / रुकिए…' : 'Login / लॉग इन'}
-        </button>
-      </form>
+          <button type="submit" disabled={submitting} className={`${btn.primary} ${btn.md} w-full`}>
+            {submitting && <Spinner className="h-5 w-5" />}
+            {submitting ? t('common.pleaseWait') : t('auth.login.button')}
+          </button>
+        </form>
 
-      <p className="mt-5 text-center text-slate-600">
-        New here?{' '}
-        <Link to="/signup" className="font-semibold text-emerald-700 underline">
-          Create account / नया अकाउंट
-        </Link>
-      </p>
-    </div>
+        <p className="mt-6 text-center text-sm text-slate-500">
+          {t('auth.login.noAccount')}{' '}
+          <Link to="/signup" className="font-semibold text-emerald-700 hover:underline">
+            {t('auth.login.createAccount')}
+          </Link>
+        </p>
+      </div>
+    </AuthShell>
   );
 }

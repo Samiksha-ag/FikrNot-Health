@@ -1,41 +1,130 @@
-import Bilingual from '../components/Bilingual';
+import Icon from '../components/ui/Icon';
+import { card } from '../components/ui/styles';
 import useAuth from '../hooks/useAuth';
-import { ROLE_LABELS } from '../constants';
+import useLanguage from '../hooks/useLanguage';
+import { LANGUAGES } from '../i18n/languages';
 
-// What each role will be able to do here (filled in on later days)
-const NEXT_STEP = {
-  patient: { en: 'Soon you can find verified doctors and labs near you.', hi: 'जल्द ही आप पास के वेरिफाइड डॉक्टर और लैब खोज पाएंगे।' },
-  doctor: { en: 'Next: apply for verification so patients can find you.', hi: 'अगला कदम: वेरिफिकेशन के लिए आवेदन करें।' },
-  lab: { en: 'Next: apply for verification and add your test prices.', hi: 'अगला कदम: वेरिफिकेशन के लिए आवेदन करें और टेस्ट के दाम जोड़ें।' },
-  admin: { en: 'The verification dashboard is coming next.', hi: 'वेरिफिकेशन डैशबोर्ड जल्द आ रहा है।' },
+// Icons for each role's quick actions (same order as the translated labels)
+const ACTION_ICONS = {
+  patient: ['mapPin', 'flask', 'calendar'],
+  doctor: ['fileCheck', 'calendar', 'star'],
+  lab: ['fileCheck', 'tag', 'calendar'],
+  admin: ['shieldCheck', 'alert', 'fileCheck'],
 };
 
+const NEEDS_VERIFICATION = ['doctor', 'lab'];
+
+const initialsOf = (name = '') =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
 export default function Dashboard() {
-  const { user, logout } = useAuth();
-  const role = ROLE_LABELS[user.role] || ROLE_LABELS.patient;
-  const next = NEXT_STEP[user.role] || NEXT_STEP.patient;
+  const { user } = useAuth();
+  const { t } = useLanguage();
+
+  const role = ACTION_ICONS[user.role] ? user.role : 'patient';
+  const actions = t(`dashboard.actions.${role}`);
+  const languageLabel = LANGUAGES.find((l) => l.code === user.preferredLanguage)?.label;
+
+  const details = [
+    { label: t('dashboard.account.name'), value: user.name },
+    { label: t('dashboard.account.email'), value: user.email },
+    { label: t('dashboard.account.phone'), value: user.phone || t('dashboard.account.notProvided') },
+    { label: t('dashboard.account.language'), value: languageLabel || '—' },
+    { label: t('dashboard.account.role'), value: t(`dashboard.roles.${role}`) },
+  ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-slate-500">Namaste / नमस्ते,</p>
-        <h1 className="text-2xl font-bold">{user.name}</h1>
-        <span className="mt-2 inline-block rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
-          {role.en} · <span lang="hi">{role.hi}</span>
-        </span>
-      </section>
+    <div className="bg-slate-50">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+        {/* Welcome banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-emerald-600 to-teal-700 p-6 text-white sm:p-8">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl font-bold">
+              {initialsOf(user.name)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-2xl font-bold sm:text-3xl">
+                {t('dashboard.greeting', { name: user.name.split(' ')[0] })}
+              </h1>
+              <p className="mt-1 text-emerald-50/90">{t(`dashboard.subtitle.${role}`)}</p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">
+              <Icon name="user" className="h-4 w-4" />
+              {t(`dashboard.roles.${role}`)}
+            </span>
+          </div>
+        </section>
 
-      <section className="rounded-2xl bg-white p-5 text-lg shadow-sm">
-        <Bilingual en={next.en} hi={next.hi} className="gap-1" />
-      </section>
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            {/* Next step */}
+            <section className={`${card} p-6`}>
+              <div className="flex items-start gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <Icon name="sparkles" className="h-5 w-5" />
+                </span>
+                <div className="flex-1">
+                  <h2 className="font-semibold text-slate-900">{t('dashboard.next.title')}</h2>
+                  <p className="mt-1 leading-relaxed text-slate-600">{t(`dashboard.next.${role}`)}</p>
 
-      <button
-        type="button"
-        onClick={logout}
-        className="min-h-14 rounded-2xl border-2 border-slate-300 bg-white text-lg font-semibold text-slate-700"
-      >
-        Logout / लॉग आउट
-      </button>
+                  {NEEDS_VERIFICATION.includes(role) && (
+                    <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="text-slate-500">{t('dashboard.status.label')}:</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                        {t('dashboard.status.notApplied')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Quick actions (switched on as features are built) */}
+            <section>
+              <h2 className="mb-3 font-semibold text-slate-900">{t('dashboard.actions.title')}</h2>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {actions.map((label, index) => (
+                  <div
+                    key={label}
+                    aria-disabled="true"
+                    className={`${card} flex flex-col gap-4 p-5 opacity-80`}
+                  >
+                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-600">
+                      <Icon name={ACTION_ICONS[role][index]} className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="font-semibold text-slate-900">{label}</p>
+                      <span className="mt-2 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                        {t('common.comingSoon')}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Account details */}
+          <aside className={`${card} h-fit p-6`}>
+            <h2 className="font-semibold text-slate-900">{t('dashboard.account.title')}</h2>
+            <dl className="mt-4 divide-y divide-slate-100">
+              {details.map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-4 py-3 text-sm">
+                  <dt className="text-slate-500">{row.label}</dt>
+                  <dd className="truncate text-right font-medium text-slate-900">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }
