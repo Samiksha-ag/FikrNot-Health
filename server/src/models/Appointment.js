@@ -1,0 +1,58 @@
+import mongoose from 'mongoose';
+import { APPOINTMENT_TYPES, APPOINTMENT_STATUS } from '../constants.js';
+
+// Which fields are required depends on the appointment type
+function isDoctorVisit() {
+  return this.type === 'doctor';
+}
+function isLabVisit() {
+  return this.type === 'lab';
+}
+
+const appointmentSchema = new mongoose.Schema(
+  {
+    patient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    type: { type: String, enum: APPOINTMENT_TYPES, required: true },
+
+    // type 'doctor' -> doctor is required
+    doctor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'DoctorProfile',
+      required: [isDoctorVisit, 'Doctor is required for a doctor appointment'],
+    },
+    // type 'lab' -> lab and test are required
+    lab: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Lab',
+      required: [isLabVisit, 'Lab is required for a lab appointment'],
+    },
+    test: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'TestCatalog',
+      required: [isLabVisit, 'Test is required for a lab appointment'],
+    },
+
+    date: { type: Date, required: true },
+    slot: { type: String, required: true, trim: true }, // e.g. "10:00-10:15"
+    symptomsNote: { type: String, trim: true, maxlength: 500 },
+
+    status: { type: String, enum: APPOINTMENT_STATUS, default: 'requested' },
+    cancelReason: { type: String, trim: true, maxlength: 300 },
+
+    // Safety: no booking can exist unless the red-flag checklist was passed
+    redFlagChecked: {
+      type: Boolean,
+      required: true,
+      validate: { validator: (v) => v === true, message: 'Red-flag checklist must be completed' },
+    },
+    referredToHospital: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+// Dashboards: "my appointments", "this doctor's requests", "this lab's bookings"
+appointmentSchema.index({ patient: 1, date: -1 });
+appointmentSchema.index({ doctor: 1, status: 1, date: 1 });
+appointmentSchema.index({ lab: 1, status: 1, date: 1 });
+
+export default mongoose.model('Appointment', appointmentSchema);
