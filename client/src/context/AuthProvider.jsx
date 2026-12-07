@@ -1,0 +1,55 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import api, { TOKEN_KEY } from '../api/client';
+import AuthContext from './AuthContext';
+
+export default function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  // If a token is saved, we are "loading" until the server confirms who it belongs to
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+
+  // On page load: if we have a saved token, ask the server who we are
+  useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) return;
+
+    api
+      .get('/auth/me')
+      .then((res) => setUser(res.data.user))
+      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // The Axios client fires this when the server rejects our token
+  useEffect(() => {
+    const handleLogout = () => setUser(null);
+    window.addEventListener('auth:logout', handleLogout);
+    return () => window.removeEventListener('auth:logout', handleLogout);
+  }, []);
+
+  const saveSession = ({ token, user: loggedInUser }) => {
+    localStorage.setItem(TOKEN_KEY, token);
+    setUser(loggedInUser);
+    return loggedInUser;
+  };
+
+  const login = useCallback(async (email, password) => {
+    const { data } = await api.post('/auth/login', { email, password });
+    return saveSession(data);
+  }, []);
+
+  const signup = useCallback(async (details) => {
+    const { data } = await api.post('/auth/signup', details);
+    return saveSession(data);
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, signup, logout }),
+    [user, loading, login, signup, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
