@@ -4,13 +4,25 @@ import helmet from 'helmet';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
 
 // Load variables from server/.env into process.env
 dotenv.config({ quiet: true });
 
+// Refuse to start without a proper JWT secret - otherwise tokens could be forged
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET is missing or too short (min 32 characters). Check server/.env');
+  process.exit(1);
+}
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const isProduction = process.env.NODE_ENV === 'production';
+
+// On Render the app sits behind one proxy; this lets rate limiting see the real user IP.
+// Not enabled locally, so nobody can fake their IP with an X-Forwarded-For header.
+if (isProduction) app.set('trust proxy', 1);
 
 // Security headers on every response
 app.use(helmet());
@@ -31,6 +43,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Routes
+app.use('/api/auth', authRoutes);
+
 // Unknown routes
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
@@ -38,8 +53,22 @@ app.use((req, res) => {
 
 // Central error handler - Express 5 sends async errors here automatically
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({ message: err.message || 'Server error' });
+  // Duplicate key (e.g. same email registered twice at the same moment)
+  if (err.code === 11000) {
+    return res.status(409).json({ message: 'This record already exists' });
+  }
+  // Mongoose validation failed
+  if (err.name === 'ValidationError') {
+    const message = Object.values(err.errors)[0]?.message || 'Invalid data';
+    return res.status(400).json({ message });
+  }
+
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+
+  // Never leak internal error details to users in production
+  const message = status >= 500 && isProduction ? 'Something went wrong' : err.message;
+  res.status(status).json({ message });
 });
 
 // Connect to the database first, then start accepting requests
