@@ -10,6 +10,8 @@ import { btn, card } from '../components/ui/styles';
 import useLanguage from '../hooks/useLanguage';
 import { WEEK_DAYS } from '../constants/doctor';
 import { sessionsOn, prettySlot, todayIST, weekdayOf } from '../utils/date';
+import { RatingSummary, ReviewCard } from '../components/ratings/RatingParts';
+import useReviewPages from '../hooks/useReviewPages';
 
 const initialsOf = (name = '') =>
   name
@@ -18,6 +20,51 @@ const initialsOf = (name = '') =>
     .slice(0, 2)
     .map((part) => part[0].toUpperCase())
     .join('');
+
+// Ratings from finished visits, 10 at a time
+function ReviewsSection({ doctorId }) {
+  const { t } = useLanguage();
+  const { loading, data, reviews, hasMore, error, loadingMore, loadMore } = useReviewPages(`/doctors/${doctorId}/reviews`);
+
+  return (
+    <section id="reviews" className={`${card} p-6`}>
+      <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+        <Icon name="star" className="h-5 w-5 text-amber-500" />
+        {t('ratings.title')}
+      </h2>
+      <p className="mt-1 text-xs text-slate-500">{t('ratings.whatWeRate')}</p>
+
+      {error ? (
+        <div className="mt-4">
+          <Alert>{getErrorMessage(error, t)}</Alert>
+        </div>
+      ) : loading ? (
+        <div className="flex items-center justify-center gap-3 py-8 text-slate-500">
+          <Spinner /> {t('common.loading')}
+        </div>
+      ) : data.summary.count === 0 ? (
+        <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t('ratings.none')}</p>
+      ) : (
+        <>
+          <div className="mt-5">
+            <RatingSummary summary={data.summary} />
+          </div>
+          <div className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+            {reviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+          </div>
+          {hasMore && (
+            <button type="button" onClick={loadMore} disabled={loadingMore} className={`${btn.secondary} ${btn.sm} w-full`}>
+              {loadingMore && <Spinner className="h-4 w-4" />}
+              {t('ratings.loadMore')}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 export default function DoctorProfile() {
   const { id } = useParams();
@@ -99,7 +146,7 @@ export default function DoctorProfile() {
               </p>
               <p className="mt-1 text-sm text-slate-500">
                 {doctor.ratingCount > 0
-                  ? t('profile.rating', { avg: doctor.ratingAvg.toFixed(1), count: doctor.ratingCount })
+                  ? t(doctor.ratingCount === 1 ? 'profile.ratingOne' : 'profile.rating', { avg: doctor.ratingAvg.toFixed(1), count: doctor.ratingCount })
                   : t('profile.noRatings')}
               </p>
             </div>
@@ -184,6 +231,8 @@ export default function DoctorProfile() {
                 )}
               </section>
             )}
+
+            <ReviewsSection doctorId={doctor.id} />
           </div>
 
           {/* Timings */}

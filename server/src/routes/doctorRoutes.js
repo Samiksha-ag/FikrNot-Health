@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { submitApplication, getMyApplication } from '../controllers/doctorController.js';
 import { searchDoctors, getPublicDoctor } from '../controllers/doctorSearchController.js';
+import { getDoctorReviews } from '../controllers/reviewController.js';
+import { reviewPageRules } from '../validators/reviewValidators.js';
 import { searchRules } from '../validators/searchValidators.js';
 import { idParamRule } from '../validators/adminValidators.js';
 import { searchLimiter } from '../middleware/rateLimit.js';
@@ -30,5 +32,6 @@ router.get('/application/me', protect, authorize('doctor'), getMyApplication);
 // Defined after /application so '/application' is never read as a doctor id.
 router.get('/', searchLimiter, searchRules, validate, searchDoctors);
 router.get('/:id', idParamRule, validate, getPublicDoctor);
+router.get('/:id/reviews', searchLimiter, reviewPageRules, validate, getDoctorReviews);
 
 export default router;

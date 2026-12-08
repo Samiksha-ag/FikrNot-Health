@@ -1,4 +1,5 @@
-import { Appointment, DoctorProfile, Clinic, Lab, LabTestPrice } from '../models/index.js';
+import { Appointment, DoctorProfile, Clinic, Lab, LabTestPrice, Review, Complaint } from '../models/index.js';
+import { isReviewable } from '../utils/rating.js';
 import { todayIST, toDate, toDateString } from '../utils/date.js';
 import { httpError, RED_FLAG_RESPONSE, checkBookingTime, checkPatientLimits } from '../utils/booking.js';
 
@@ -32,6 +33,10 @@ const patientView = (a) => ({
   price: a.price,
   homeCollection: a.homeCollection,
   collectionAddress: a.collectionAddress,
+  // Rating and complaint state, for the 'Rate this visit' and 'Report a problem' buttons
+  review: a.review ? { overall: a.review.overall } : null,
+  canReview: !a.review && isReviewable(a),
+  complaint: a.complaint ? { status: a.complaint.status } : null,
 });
 
 // The patient's phone number (and home address) are shared only after the visit is accepted
@@ -146,8 +151,19 @@ export const getMyAppointments = async (req, res) => {
     .populate('lab', 'name address')
     .populate('test', 'name')
     .lean();
-  const withClinic = await withClinics(appointments);
-  res.json({ appointments: withClinic.map(patientView) });
+  const ids = appointments.map((a) => a._id);
+  const [withClinic, reviews, complaints] = await Promise.all([
+    withClinics(appointments),
+    Review.find({ appointment: { $in: ids } }).select('appointment overall').lean(),
+    Complaint.find({ appointment: { $in: ids } }).sort({ createdAt: 1 }).select('appointment status').lean(), // latest wins below
+  ]);
+  const reviewBy = new Map(reviews.map((r) => [String(r.appointment), r]));
+  const complaintBy = new Map(complaints.map((c) => [String(c.appointment), c]));
+  res.json({
+    appointments: withClinic.map((a) =>
+      patientView({ ...a, review: reviewBy.get(String(a._id)), complaint: complaintBy.get(String(a._id)) })
+    ),
+  });
 };
 
 // GET /api/appointments/doctor   (doctor)

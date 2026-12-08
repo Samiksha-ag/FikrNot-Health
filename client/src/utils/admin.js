@@ -6,6 +6,29 @@ export const ACTION_STYLE = {
   reinstate: 'bg-emerald-100 text-emerald-800',
   reject: 'bg-red-100 text-red-700',
   suspend: 'bg-slate-200 text-slate-700',
+  resolve_complaint: 'bg-emerald-100 text-emerald-800',
+  dismiss_complaint: 'bg-slate-200 text-slate-700',
+};
+
+// 'resolve_complaint' -> 'resolve complaint'
+export const actionLabel = (action) => action.replaceAll('_', ' ');
+
+// Complaint categories in plain English for admins (patients see translated text)
+export const COMPLAINT_LABELS = {
+  not_genuine: 'Not genuine (fake doctor / clinic / lab)',
+  unsafe: 'Unsafe or unclean care',
+  harassment: 'Harassment or misconduct',
+  overcharged: 'Overcharged',
+  rude: 'Rude behaviour',
+  no_show: 'Closed / did not come',
+  privacy: 'Shared patient details',
+  other: 'Other',
+};
+
+export const COMPLAINT_STATUS_STYLE = {
+  open: 'bg-amber-100 text-amber-800',
+  resolved: 'bg-emerald-100 text-emerald-800',
+  dismissed: 'bg-slate-200 text-slate-700',
 };
 
 // "8 Dec 2026, 09:30 pm"

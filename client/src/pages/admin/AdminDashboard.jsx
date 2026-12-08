@@ -121,10 +121,25 @@ export default function AdminDashboard() {
             <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Verification</h1>
             <p className="mt-1 text-slate-600">{KINDS[kind].intro}</p>
           </div>
-          <Link to="/admin/audit" className={`${btn.secondary} ${btn.sm}`}>
-            <Icon name="list" className="h-4 w-4" />
-            Audit log
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/admin/complaints" className={`${btn.secondary} ${btn.sm}`}>
+              <Icon name="flag" className="h-4 w-4" />
+              Complaints
+              {stats?.complaints?.open > 0 && (
+                <span
+                  className={`rounded-full px-1.5 text-xs font-semibold ${
+                    stats.complaints.urgentOpen > 0 ? 'bg-red-600 text-white' : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {stats.complaints.open}
+                </span>
+              )}
+            </Link>
+            <Link to="/admin/audit" className={`${btn.secondary} ${btn.sm}`}>
+              <Icon name="list" className="h-4 w-4" />
+              Audit log
+            </Link>
+          </div>
         </div>
 
         {/* Doctors / Labs switch, with the pending count on each */}

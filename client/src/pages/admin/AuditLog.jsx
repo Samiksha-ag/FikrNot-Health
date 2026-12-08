@@ -5,7 +5,7 @@ import Alert from '../../components/ui/Alert';
 import Icon from '../../components/ui/Icon';
 import Spinner from '../../components/ui/Spinner';
 import { card } from '../../components/ui/styles';
-import { ACTION_STYLE, formatDateTime } from '../../utils/admin';
+import { ACTION_STYLE, actionLabel, formatDateTime } from '../../utils/admin';
 
 // English-only admin screen. Read-only: audit entries can never be edited or deleted.
 
@@ -13,7 +13,10 @@ import { ACTION_STYLE, formatDateTime } from '../../utils/admin';
 const TARGET_LINK = {
   DoctorProfile: (id) => `/admin/doctors/${id}`,
   Lab: (id) => `/admin/labs/${id}`,
+  Complaint: (id) => `/admin/complaints/${id}`,
 };
+
+const TARGET_KIND = { DoctorProfile: 'Doctor', Lab: 'Lab', Complaint: 'Complaint' };
 
 export default function AuditLog() {
   const [logs, setLogs] = useState(null);
@@ -65,7 +68,7 @@ export default function AuditLog() {
                       <td className="whitespace-nowrap px-5 py-3 text-slate-600">{formatDateTime(log.timestamp)}</td>
                       <td className="px-5 py-3">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${ACTION_STYLE[log.action] || 'bg-slate-100 text-slate-700'}`}>
-                          {log.action.replace('_', ' ')}
+                          {actionLabel(log.action)}
                         </span>
                       </td>
                       <td className="px-5 py-3">
@@ -76,7 +79,7 @@ export default function AuditLog() {
                         ) : (
                           <span className="text-slate-700">{log.targetType}</span>
                         )}
-                        <span className="block text-xs text-slate-500">{log.targetType === 'Lab' ? 'Lab' : log.targetType === 'DoctorProfile' ? 'Doctor' : ''}</span>
+                        <span className="block text-xs text-slate-500">{TARGET_KIND[log.targetType] || ''}</span>
                       </td>
                       <td className="px-5 py-3 text-slate-700">{log.reason || '—'}</td>
                       <td className="whitespace-nowrap px-5 py-3 text-slate-600">{log.admin}</td>

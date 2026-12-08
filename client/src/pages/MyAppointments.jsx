@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import api, { getErrorMessage } from '../api/client';
 import AppointmentBadge from '../components/AppointmentBadge';
+import ProviderBox from '../components/appointments/ProviderBox';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -9,44 +10,6 @@ import { btn, card } from '../components/ui/styles';
 import useLanguage from '../hooks/useLanguage';
 import { todayIST, formatDay, prettySlot } from '../utils/date';
 import { EMERGENCY_NUMBER } from '../constants/safety';
-
-// Who the patient is seeing: a doctor at a clinic, or a test at a lab
-function ProviderBox({ appointment: a }) {
-  const { t } = useLanguage();
-  if (a.type === 'lab') {
-    return (
-      <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
-        <p className="flex items-center gap-1.5 font-semibold text-slate-900">
-          <Icon name="flask" className="h-4 w-4 text-sky-600" />
-          {a.test?.name} · ₹{a.price}
-        </p>
-        {a.lab && (
-          <Link to={`/labs/${a.lab.id}`} className="mt-1 block text-slate-700 hover:text-emerald-700">
-            {a.lab.name}, {a.lab.address}
-          </Link>
-        )}
-        <p className="mt-1 text-slate-500">
-          {a.homeCollection ? t('appointments.homeCollectionAt', { address: a.collectionAddress }) : t('appointments.atLab')}
-        </p>
-      </div>
-    );
-  }
-  return (
-    <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
-      <Link to={`/doctors/${a.doctor.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">
-        Dr. {a.doctor.name}
-      </Link>
-      <p className="text-slate-600">
-        {t(`specialties.${a.doctor.specialty}`)} · ₹{a.doctor.fee}
-      </p>
-      {a.clinic && (
-        <p className="mt-1 text-slate-500">
-          {a.clinic.name}, {a.clinic.address}
-        </p>
-      )}
-    </div>
-  );
-}
 
 const isUpcoming = (a) => ['requested', 'accepted'].includes(a.status) && a.date >= todayIST();
 
@@ -97,12 +60,45 @@ function AppointmentCard({ appointment, onCancel, busy }) {
         </p>
       )}
 
-      {canCancel && (
-        <button type="button" onClick={() => onCancel(a)} disabled={busy} className={`${btn.ghost} ${btn.sm} mt-3 text-red-700`}>
-          {busy ? <Spinner className="h-4 w-4" /> : <Icon name="xCircle" className="h-4 w-4" />}
-          {t(a.type === 'lab' ? 'appointments.cancelBooking' : 'appointments.cancel')}
-        </button>
+      {a.review && (
+        <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
+          <Icon name="star" className="h-4 w-4 fill-amber-400 text-amber-400" />
+          {t('appointments.yourRating', { stars: a.review.overall.toFixed(1) })}
+        </p>
       )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {a.canReview && (
+          <Link to={`/rate/${a.id}`} className={`${btn.primary} ${btn.sm}`}>
+            <Icon name="star" className="h-4 w-4" />
+            {t('appointments.rate')}
+          </Link>
+        )}
+        {canCancel && (
+          <button type="button" onClick={() => onCancel(a)} disabled={busy} className={`${btn.ghost} ${btn.sm} text-red-700`}>
+            {busy ? <Spinner className="h-4 w-4" /> : <Icon name="xCircle" className="h-4 w-4" />}
+            {t(a.type === 'lab' ? 'appointments.cancelBooking' : 'appointments.cancel')}
+          </button>
+        )}
+        {/* One open complaint per booking; after it is answered the patient can report again */}
+        {a.complaint ? (
+          <Link
+            to="/complaints"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              a.complaint.status === 'open' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            <Icon name="flag" className="h-3.5 w-3.5" />
+            {t(a.complaint.status === 'open' ? 'appointments.complaintOpen' : 'appointments.complaintClosed')}
+          </Link>
+        ) : null}
+        {a.complaint?.status !== 'open' && (
+          <Link to={`/report/${a.id}`} className={`${btn.ghost} ${btn.sm} text-slate-500`}>
+            <Icon name="flag" className="h-4 w-4" />
+            {t('appointments.report')}
+          </Link>
+        )}
+      </div>
     </article>
   );
 }
@@ -112,7 +108,8 @@ export default function MyAppointments() {
   const location = useLocation();
   const [appointments, setAppointments] = useState(null);
   const [error, setError] = useState(null);
-  const [tab, setTab] = useState('upcoming');
+  // After rating, open the Past tab where that visit is
+  const [tab, setTab] = useState(location.state?.justRated ? 'past' : 'upcoming');
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
 
@@ -171,6 +168,12 @@ export default function MyAppointments() {
             {t(location.state.justBooked === 'lab' ? 'appointments.justBookedLab' : 'appointments.justBooked')}
           </div>
         )}
+        {location.state?.justRated && (
+          <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+            <Icon name="checkCircle" className="mt-0.5 h-5 w-5 shrink-0" />
+            {t('appointments.justRated')}
+          </div>
+        )}
 
         <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
           {[
@@ -206,6 +209,11 @@ export default function MyAppointments() {
             shown.map((a) => <AppointmentCard key={a.id} appointment={a} onCancel={cancel} busy={busyId === a.id} />)
           )}
         </div>
+
+        <Link to="/complaints" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
+          <Icon name="flag" className="h-4 w-4" />
+          {t('appointments.myComplaints')}
+        </Link>
       </div>
     </div>
   );

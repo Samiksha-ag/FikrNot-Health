@@ -78,7 +78,27 @@ export const APPOINTMENT_TYPES = ['doctor', 'lab'];
 
 export const APPOINTMENT_STATUS = ['requested', 'accepted', 'completed', 'cancelled'];
 
-export const COMPLAINT_STATUS = ['open', 'in_review', 'resolved', 'dismissed'];
+// Complaints: open until an admin resolves (action taken) or dismisses (no action needed) them
+export const COMPLAINT_STATUS = ['open', 'resolved', 'dismissed'];
+
+// What a patient can complain about. Ids only; the text lives in the client translations.
+export const COMPLAINT_CATEGORIES = [
+  'not_genuine', // different person, fake clinic/lab, not really qualified
+  'unsafe', // unsafe or unhygienic care
+  'harassment', // harassment or misconduct
+  'overcharged', // asked for more money than shown on FikrNot
+  'rude', // rude or disrespectful
+  'no_show', // closed / did not turn up
+  'privacy', // shared my details
+  'other',
+];
+
+// Admins see these first: they can mean the provider should be suspended
+export const URGENT_COMPLAINT_CATEGORIES = ['not_genuine', 'unsafe', 'harassment'];
+
+// Ratings: the four things a patient scores (1-5 stars). Never "was I cured".
+export const REVIEW_SCORES = ['behaviour', 'waitTime', 'explanation', 'feeFairness'];
+export const REVIEW_WINDOW_DAYS = 30; // a visit can be rated up to 30 days after its date
 
 export const TEST_CATEGORIES = [
   'Blood',

@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
-import { DoctorProfile, Clinic, Lab, AuditLog } from '../models/index.js';
+import { DoctorProfile, Clinic, Lab, AuditLog, Complaint } from '../models/index.js';
+import { historyFor } from '../utils/audit.js';
+import { providerNames } from '../utils/names.js';
+import { countComplaints } from './complaintController.js';
 import { viewUrl, SIGNED_LINK_MINUTES } from '../services/storage.js';
 import { distanceInMetres } from '../utils/geo.js';
 import { NMC_REGISTER_URL, VERIFICATION_STATUS } from '../constants.js';
@@ -44,16 +47,6 @@ const photosWithDistance = (photos = [], pinLat, pinLng) =>
     };
   });
 
-const historyFor = async (targetType, targetId) => {
-  const history = await AuditLog.find({ targetType, targetId }).sort({ timestamp: -1 }).populate('admin', 'name').lean();
-  return history.map((h) => ({
-    action: h.action,
-    reason: h.reason,
-    admin: h.admin?.name || 'Unknown admin',
-    timestamp: h.timestamp,
-  }));
-};
-
 // Approve / reject / suspend / reinstate a doctor or lab.
 // The status change and its audit log entry are saved together in one transaction.
 const changeStatus = async ({ Model, targetType, id, action, reason, adminId }) => {
@@ -87,8 +80,8 @@ const changeStatus = async ({ Model, targetType, id, action, reason, adminId }) 
 
 // GET /api/admin/stats
 export const getStats = async (req, res) => {
-  const [doctors, labs] = await Promise.all([countByStatus(DoctorProfile), countByStatus(Lab)]);
-  res.json({ doctors, labs });
+  const [doctors, labs, complaints] = await Promise.all([countByStatus(DoctorProfile), countByStatus(Lab), countComplaints()]);
+  res.json({ doctors, labs, complaints });
 };
 
 // ===================== Doctors =====================
@@ -268,16 +261,19 @@ export const updateLabStatus = async (req, res) => {
 export const listAuditLogs = async (req, res) => {
   const logs = await AuditLog.find().sort({ timestamp: -1 }).limit(100).populate('admin', 'name').lean();
 
-  // Attach readable names: "Dr. <name>" for doctors, the lab name for labs
-  const idsOf = (type) => logs.filter((l) => l.targetType === type).map((l) => l.targetId);
-  const [doctors, labs] = await Promise.all([
-    DoctorProfile.find({ _id: { $in: idsOf('DoctorProfile') } }).populate('user', 'name').select('user').lean(),
-    Lab.find({ _id: { $in: idsOf('Lab') } }).select('name').lean(),
+  // Attach readable names: "Dr. <name>" for doctors, the lab name for labs,
+  // and "Complaint about <doctor or lab>" for complaints
+  const complaints = await Complaint.find({ _id: { $in: logs.filter((l) => l.targetType === 'Complaint').map((l) => l.targetId) } })
+    .select('targetType target')
+    .lean();
+  const nameById = await providerNames([
+    ...logs.filter((l) => ['DoctorProfile', 'Lab'].includes(l.targetType)).map((l) => ({ type: l.targetType, id: l.targetId })),
+    ...complaints.map((c) => ({ type: c.targetType, id: c.target })),
   ]);
-  const nameById = new Map([
-    ...doctors.map((d) => [String(d._id), d.user?.name ? `Dr. ${d.user.name}` : null]),
-    ...labs.map((l) => [String(l._id), l.name]),
-  ]);
+  complaints.forEach((c) => {
+    const about = nameById.get(String(c.target));
+    nameById.set(String(c._id), about ? `Complaint about ${about}` : 'Complaint');
+  });
 
   res.json({
     logs: logs.map((l) => ({

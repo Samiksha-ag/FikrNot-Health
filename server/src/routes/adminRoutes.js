@@ -9,7 +9,9 @@ import {
   getLabDetail,
   updateLabStatus,
 } from '../controllers/adminController.js';
+import { listComplaints, getComplaintDetail, closeComplaint } from '../controllers/complaintController.js';
 import { idParamRule, statusChangeRules } from '../validators/adminValidators.js';
+import { closeComplaintRules } from '../validators/complaintValidators.js';
 import { validate } from '../middleware/validate.js';
 import { protect, authorize } from '../middleware/auth.js';
 
@@ -25,6 +27,9 @@ router.patch('/doctors/:id/status', statusChangeRules, validate, updateDoctorSta
 router.get('/labs', listLabs);
 router.get('/labs/:id', idParamRule, validate, getLabDetail);
 router.patch('/labs/:id/status', statusChangeRules, validate, updateLabStatus);
+router.get('/complaints', listComplaints);
+router.get('/complaints/:id', idParamRule, validate, getComplaintDetail);
+router.patch('/complaints/:id', closeComplaintRules, validate, closeComplaint);
 router.get('/audit-logs', listAuditLogs);
 
 export default router;

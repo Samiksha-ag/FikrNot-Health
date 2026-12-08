@@ -35,3 +35,17 @@ export const searchLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many searches. Please wait a few minutes.' },
 });
+
+// Reviews and complaints: 20 per IP per hour each. Kept generous because many mobile users
+// share one IP address; the controllers also limit each patient (one review per visit,
+// max 5 open complaints).
+const feedbackLimiter = () =>
+  rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Too many attempts. Please try again in an hour.' },
+  });
+export const reviewLimiter = feedbackLimiter();
+export const complaintLimiter = feedbackLimiter();

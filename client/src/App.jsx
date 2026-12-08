@@ -31,6 +31,12 @@ const LabStatus = lazy(() => import('./pages/lab/LabStatus'));
 const LabPrices = lazy(() => import('./pages/lab/LabPrices'));
 const LabBookings = lazy(() => import('./pages/lab/LabBookings'));
 const AuditLog = lazy(() => import('./pages/admin/AuditLog'));
+const RateVisit = lazy(() => import('./pages/RateVisit'));
+const ReportProblem = lazy(() => import('./pages/ReportProblem'));
+const MyComplaints = lazy(() => import('./pages/MyComplaints'));
+const DoctorReviews = lazy(() => import('./pages/doctor/DoctorReviews'));
+const AdminComplaints = lazy(() => import('./pages/admin/AdminComplaints'));
+const AdminComplaintDetail = lazy(() => import('./pages/admin/AdminComplaintDetail'));
 
 export default function App() {
   return (
@@ -59,6 +65,9 @@ export default function App() {
                 <Route path="/book/:doctorId" element={<BookVisit />} />
                 <Route path="/book-lab/:labId" element={<BookLabTest />} />
                 <Route path="/appointments" element={<MyAppointments />} />
+                <Route path="/rate/:appointmentId" element={<RateVisit />} />
+                <Route path="/report/:appointmentId" element={<ReportProblem />} />
+                <Route path="/complaints" element={<MyComplaints />} />
               </Route>
 
               {/* Doctors only */}
@@ -66,6 +75,7 @@ export default function App() {
                 <Route path="/doctor/apply" element={<DoctorApply />} />
                 <Route path="/doctor/status" element={<DoctorStatus />} />
                 <Route path="/doctor/appointments" element={<DoctorAppointments />} />
+                <Route path="/doctor/reviews" element={<DoctorReviews />} />
               </Route>
 
               {/* Labs only */}
@@ -81,6 +91,8 @@ export default function App() {
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/doctors/:id" element={<AdminDoctorReview />} />
                 <Route path="/admin/labs/:id" element={<AdminLabReview />} />
+                <Route path="/admin/complaints" element={<AdminComplaints />} />
+                <Route path="/admin/complaints/:id" element={<AdminComplaintDetail />} />
                 <Route path="/admin/audit" element={<AuditLog />} />
               </Route>
 

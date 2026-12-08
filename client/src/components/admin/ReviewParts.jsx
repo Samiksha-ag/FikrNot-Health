@@ -5,7 +5,7 @@ import Alert from '../ui/Alert';
 import Icon from '../ui/Icon';
 import Spinner from '../ui/Spinner';
 import { btn, card } from '../ui/styles';
-import { ACTION_STYLE, formatDateTime, formatDistance } from '../../utils/admin';
+import { ACTION_STYLE, actionLabel, formatDateTime, formatDistance } from '../../utils/admin';
 
 // Building blocks shared by the admin doctor review and lab review pages (English only).
 
@@ -254,7 +254,7 @@ export function HistorySection({ history }) {
             <li key={index} className="text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${ACTION_STYLE[entry.action] || 'bg-slate-100'}`}>
-                  {entry.action}
+                  {actionLabel(entry.action)}
                 </span>
                 <span className="text-slate-500">
                   by {entry.admin} · {formatDateTime(entry.timestamp)}

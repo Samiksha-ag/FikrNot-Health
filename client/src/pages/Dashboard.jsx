@@ -21,11 +21,11 @@ const ACTION_ICONS = {
 // providerStatus = a doctor's or lab's verification status (null = not applied yet).
 const actionLinks = (role, providerStatus) => {
   const needsToApply = !providerStatus || providerStatus === 'rejected';
-  if (role === 'doctor') return [needsToApply ? '/doctor/apply' : '/doctor/status', '/doctor/appointments', null];
+  if (role === 'doctor') return [needsToApply ? '/doctor/apply' : '/doctor/status', '/doctor/appointments', '/doctor/reviews'];
   if (role === 'lab') {
     return [needsToApply ? '/lab/apply' : '/lab/status', providerStatus ? '/lab/prices' : null, '/lab/bookings'];
   }
-  if (role === 'admin') return ['/admin', null, '/admin/audit'];
+  if (role === 'admin') return ['/admin', '/admin/complaints', '/admin/audit'];
   if (role === 'patient') return ['/doctors', '/tests', '/appointments'];
   return [null, null, null];
 };
