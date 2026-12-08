@@ -4,22 +4,51 @@ import { ROLES, LANGUAGES } from '../constants.js';
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
-    email: {
+
+    // Mobile number is the main login ID: most of our users have a phone, not an email.
+    // Stored as 10 digits, starting 6-9 (Indian mobile).
+    phone: {
       type: String,
       required: true,
-      unique: true,
+      trim: true,
+      match: [/^[6-9]\d{9}$/, 'Invalid mobile number'],
+    },
+
+    // Optional for patients, required for doctors / labs / admins
+    email: {
+      type: String,
       lowercase: true,
       trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Invalid email'],
+      required: [
+        function () {
+          return this.role !== 'patient';
+        },
+        'Email is required for doctors, labs and admins',
+      ],
     },
+
+    // Set to true only after the user enters the OTP we sent
+    phoneVerified: { type: Boolean, default: false },
+    emailVerified: { type: Boolean, default: false },
+
     // Never returned in queries unless explicitly asked for with .select('+passwordHash')
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ROLES, default: 'patient' },
-    // Indian mobile number, 10 digits starting 6-9 (optional for now)
-    phone: { type: String, trim: true, match: [/^[6-9]\d{9}$/, 'Invalid mobile number'] },
     preferredLanguage: { type: String, enum: LANGUAGES, default: 'en' },
   },
   { timestamps: true }
+);
+
+// Unique only when the field is present, so many patients can have no email.
+// (A plain unique index would treat every missing email as the same value.)
+userSchema.index(
+  { phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $type: 'string' } } }
+);
+userSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { email: { $type: 'string' } } }
 );
 
 // Extra safety: strip the hash from any JSON response even if it was selected

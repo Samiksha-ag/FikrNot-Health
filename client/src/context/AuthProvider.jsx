@@ -31,8 +31,9 @@ export default function AuthProvider({ children }) {
     return loggedInUser;
   };
 
-  const login = useCallback(async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password });
+  // identifier = mobile number or email
+  const login = useCallback(async (identifier, password) => {
+    const { data } = await api.post('/auth/login', { identifier, password });
     return saveSession(data);
   }, []);
 
@@ -46,9 +47,12 @@ export default function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  // Replace the stored user with fresh data from the server (e.g. after OTP verification)
+  const updateUser = useCallback((freshUser) => setUser(freshUser), []);
+
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout }),
-    [user, loading, login, signup, logout]
+    () => ({ user, loading, login, signup, logout, updateUser }),
+    [user, loading, login, signup, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

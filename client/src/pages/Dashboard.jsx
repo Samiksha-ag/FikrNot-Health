@@ -1,8 +1,10 @@
+import { Link } from 'react-router';
 import Icon from '../components/ui/Icon';
-import { card } from '../components/ui/styles';
+import { btn, card } from '../components/ui/styles';
 import useAuth from '../hooks/useAuth';
 import useLanguage from '../hooks/useLanguage';
 import { LANGUAGES } from '../i18n/languages';
+import { isFullyVerified } from '../utils/verification';
 
 // Icons for each role's quick actions (same order as the translated labels)
 const ACTION_ICONS = {
@@ -27,13 +29,14 @@ export default function Dashboard() {
   const { t } = useLanguage();
 
   const role = ACTION_ICONS[user.role] ? user.role : 'patient';
+  const verified = isFullyVerified(user);
   const actions = t(`dashboard.actions.${role}`);
   const languageLabel = LANGUAGES.find((l) => l.code === user.preferredLanguage)?.label;
 
   const details = [
     { label: t('dashboard.account.name'), value: user.name },
-    { label: t('dashboard.account.email'), value: user.email },
     { label: t('dashboard.account.phone'), value: user.phone || t('dashboard.account.notProvided') },
+    { label: t('dashboard.account.email'), value: user.email || t('dashboard.account.notProvided') },
     { label: t('dashboard.account.language'), value: languageLabel || '—' },
     { label: t('dashboard.account.role'), value: t(`dashboard.roles.${role}`) },
   ];
@@ -63,6 +66,24 @@ export default function Dashboard() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
+            {/* Not verified yet: this comes first */}
+            {!verified && (
+              <section className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-500 text-white">
+                  <Icon name="shieldCheck" className="h-5 w-5" />
+                </span>
+                <div className="flex-1">
+                  <h2 className="font-semibold text-amber-900">{t('verify.banner.title')}</h2>
+                  <p className="mt-0.5 text-sm text-amber-800">
+                    {role === 'patient' ? t('verify.banner.patient') : t('verify.banner.professional')}
+                  </p>
+                </div>
+                <Link to="/verify" className={`${btn.primary} ${btn.sm} shrink-0`}>
+                  {t('verify.banner.button')}
+                </Link>
+              </section>
+            )}
+
             {/* Next step */}
             <section className={`${card} p-6`}>
               <div className="flex items-start gap-4">

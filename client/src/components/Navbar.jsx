@@ -55,7 +55,7 @@ function UserMenu({ user, onLogout }) {
         >
           <div className="border-b border-slate-100 px-3 py-2.5">
             <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
-            <p className="truncate text-xs text-slate-500">{user.email}</p>
+            <p className="truncate text-xs text-slate-500">{user.email || user.phone}</p>
           </div>
           <Link
             to="/dashboard"
@@ -152,7 +152,7 @@ export default function Navbar() {
           {user && (
             <div className="mb-3 rounded-xl bg-slate-50 px-3 py-2.5">
               <p className="truncate font-semibold text-slate-900">{user.name}</p>
-              <p className="truncate text-sm text-slate-500">{user.email}</p>
+              <p className="truncate text-sm text-slate-500">{user.email || user.phone}</p>
             </div>
           )}
 

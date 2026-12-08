@@ -29,6 +29,24 @@ export const protect = async (req, res, next) => {
   next();
 };
 
+// requireVerified: block actions until the user has verified the given channels.
+// Example: router.post('/book', protect, requireVerified('phone'), handler)
+const VERIFIED_FIELD = { phone: 'phoneVerified', email: 'emailVerified' };
+
+export const requireVerified =
+  (...channels) =>
+  (req, res, next) => {
+    const missing = channels.filter((channel) => !req.user?.[VERIFIED_FIELD[channel]]);
+    if (missing.length) {
+      return res.status(403).json({
+        message: `Please verify your ${missing.join(' and ').replace('phone', 'mobile number')} first`,
+        code: 'VERIFICATION_REQUIRED',
+        missing,
+      });
+    }
+    next();
+  };
+
 // authorize: only the given roles get through. Use after protect.
 // Example: router.get('/pending', protect, authorize('admin'), handler)
 export const authorize =

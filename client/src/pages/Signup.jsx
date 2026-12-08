@@ -38,6 +38,8 @@ export default function Signup() {
 
   if (user) return <Navigate to="/dashboard" replace />;
 
+  const isPatient = form.role === 'patient';
+
   const setField = (name, value) => {
     setForm({ ...form, [name]: value });
     setErrors({ ...errors, [name]: '' });
@@ -51,7 +53,8 @@ export default function Signup() {
     setSubmitting(true);
     try {
       await signup(form);
-      navigate('/dashboard', { replace: true });
+      // New accounts go straight to OTP verification
+      navigate('/verify', { replace: true });
     } catch (error) {
       setErrors(getFieldErrors(error));
       setMessage(getErrorMessage(error, t));
@@ -120,28 +123,32 @@ export default function Signup() {
             required
           />
           <FormField
+            id="phone"
+            label={t('auth.signup.phone')}
+            hint={t('auth.signup.phoneHint')}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={14}
+            placeholder="98XXXXXXXX"
+            value={form.phone}
+            onChange={handleChange}
+            error={errors.phone}
+            required
+          />
+          {/* Email is optional for patients, required for doctors and labs */}
+          <FormField
             id="email"
             label={t('auth.email')}
+            optionalLabel={isPatient ? t('auth.signup.optional') : undefined}
+            hint={isPatient ? undefined : t('auth.signup.emailHintProfessional')}
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
             value={form.email}
             onChange={handleChange}
             error={errors.email}
-            required
-          />
-          <FormField
-            id="phone"
-            label={t('auth.signup.phone')}
-            optionalLabel={t('auth.signup.optional')}
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            maxLength={10}
-            placeholder="98XXXXXXXX"
-            value={form.phone}
-            onChange={handleChange}
-            error={errors.phone}
+            required={!isPatient}
           />
           <PasswordField
             id="password"

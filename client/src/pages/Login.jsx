@@ -17,7 +17,7 @@ export default function Login() {
   const location = useLocation();
   const goTo = location.state?.from || '/dashboard';
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ identifier: '', password: '' });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -36,7 +36,7 @@ export default function Login() {
     setErrors({});
     setSubmitting(true);
     try {
-      await login(form.email, form.password);
+      await login(form.identifier, form.password);
       navigate(goTo, { replace: true });
     } catch (error) {
       setErrors(getFieldErrors(error));
@@ -54,14 +54,14 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
           <FormField
-            id="email"
-            label={t('auth.email')}
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={form.email}
+            id="identifier"
+            label={t('auth.identifier')}
+            type="text"
+            autoComplete="username"
+            placeholder={t('auth.identifierPlaceholder')}
+            value={form.identifier}
             onChange={handleChange}
-            error={errors.email}
+            error={errors.identifier}
             required
           />
           <PasswordField
