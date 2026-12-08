@@ -9,16 +9,18 @@ const STYLES = {
   referred: { box: 'bg-red-100 text-red-800', icon: 'alert' },
 };
 
-// Status pill for a visit. A referred visit shows "Referred to hospital" instead of "Done".
+// Status pill for a visit or lab booking. A referred visit shows "Referred to hospital" instead of "Done".
 export default function AppointmentBadge({ appointment }) {
   const { t } = useLanguage();
   const key = appointment.referredToHospital ? 'referred' : appointment.status;
   const style = STYLES[key] || STYLES.requested;
+  // A lab booking waits for the lab, not the doctor
+  const label = key === 'requested' && appointment.type === 'lab' ? 'requestedLab' : key;
 
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${style.box}`}>
       <Icon name={style.icon} className="h-3.5 w-3.5" />
-      {t(`apptStatus.${key}`)}
+      {t(`apptStatus.${label}`)}
     </span>
   );
 }

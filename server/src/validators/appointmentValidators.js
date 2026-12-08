@@ -1,14 +1,14 @@
 import { body, param } from 'express-validator';
 import { RED_FLAGS } from '../constants.js';
 
-export const createRules = [
-  body('doctorId').isMongoId().withMessage('Choose a doctor'),
+// Date, session, note and the danger-sign answers: the same for doctor visits and lab tests
+const bookingBasics = [
   body('date')
     .matches(/^\d{4}-\d{2}-\d{2}$/)
     .withMessage('Choose a date'),
   body('slot')
     .matches(/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/)
-    .withMessage('Choose a clinic time'),
+    .withMessage('Choose a time'),
   body('symptomsNote').optional({ values: 'falsy' }).isString().trim().isLength({ max: 500 }).withMessage('Keep the note under 500 characters'),
 
   // The danger-sign checklist must have been shown and answered
@@ -24,13 +24,28 @@ export const createRules = [
     .withMessage('Unknown danger sign'),
 ];
 
+export const createRules = [body('doctorId').isMongoId().withMessage('Choose a doctor'), ...bookingBasics];
+
+// POST /api/appointments/lab
+export const labBookingRules = [
+  body('labId').isMongoId().withMessage('Choose a lab'),
+  body('testId').isMongoId().withMessage('Choose a test'),
+  body('homeCollection').optional().isBoolean().withMessage('Invalid home collection value').toBoolean(),
+  body('collectionAddress')
+    .if(body('homeCollection').equals('true'))
+    .trim()
+    .isLength({ min: 10, max: 300 })
+    .withMessage('Enter the full address for home collection (at least 10 characters)'),
+  ...bookingBasics,
+];
+
 export const updateRules = [
   param('id').isMongoId().withMessage('Invalid id'),
   body('action').isIn(['accept', 'cancel', 'complete', 'refer']).withMessage('Unknown action'),
   body('reason').optional({ values: 'falsy' }).isString().trim().isLength({ max: 300 }).withMessage('Keep it under 300 characters'),
-  // A doctor who cancels must tell the patient why
+  // A doctor or lab that cancels must tell the patient why
   body('reason').custom((reason, { req }) => {
-    if (req.body.action === 'cancel' && req.user?.role === 'doctor' && !String(reason ?? '').trim()) {
+    if (req.body.action === 'cancel' && ['doctor', 'lab'].includes(req.user?.role) && !String(reason ?? '').trim()) {
       throw new Error('Please tell the patient why you are cancelling');
     }
     return true;

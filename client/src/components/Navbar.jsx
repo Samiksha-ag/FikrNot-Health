@@ -113,6 +113,13 @@ export default function Navbar() {
             <Icon name="search" className="h-4 w-4" />
             {t('nav.findDoctors')}
           </Link>
+          <Link
+            to="/tests"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+          >
+            <Icon name="flask" className="h-4 w-4" />
+            {t('nav.labTests')}
+          </Link>
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -171,6 +178,14 @@ export default function Navbar() {
             >
               <Icon name="search" className="h-4 w-4" />
               {t('nav.findDoctors')}
+            </Link>
+            <Link
+              to="/tests"
+              onClick={closeMobile}
+              className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 hover:bg-emerald-50"
+            >
+              <Icon name="flask" className="h-4 w-4" />
+              {t('nav.labTests')}
             </Link>
             {NAV_LINKS.map((link) => (
               <a

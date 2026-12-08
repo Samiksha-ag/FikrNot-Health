@@ -11,21 +11,13 @@ import Spinner from '../../components/ui/Spinner';
 import { btn, card } from '../../components/ui/styles';
 import useLanguage from '../../hooks/useLanguage';
 import { MAX_TEST_PRICE, REPORT_TIME_OPTIONS, TEST_CATEGORIES } from '../../constants/lab';
+import { hindiNameOf, matchesTest, reportTimeLabel } from '../../utils/tests';
 
 const STATUS_NOTE_STYLE = {
   verified: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   pending: 'border-amber-200 bg-amber-50 text-amber-900',
   rejected: 'border-red-200 bg-red-50 text-red-800',
   suspended: 'border-slate-300 bg-slate-100 text-slate-800',
-};
-
-// Hindi script letters (Unicode block U+0900 to U+097F)
-const isDevanagari = (text) => /[\u0900-\u097F]/.test(text);
-
-// "6 hours", "1 day", "3 days"
-const reportTimeLabel = (hours, t) => {
-  if (hours < 24 || hours % 24 !== 0) return t('labPrices.hours', { count: hours });
-  return hours === 24 ? t('labPrices.oneDay') : t('labPrices.days', { count: hours / 24 });
 };
 
 // Small form to add or change the price of one test
@@ -148,12 +140,7 @@ export default function LabPrices() {
 
   // Search by name or any alias (Hindi, Hinglish, common names), grouped by category
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const visible = tests.filter(
-      (test) =>
-        (!onlyMine || prices[test.id]) &&
-        (!q || test.name.toLowerCase().includes(q) || test.aliases.some((alias) => alias.toLowerCase().includes(q)))
-    );
+    const visible = tests.filter((test) => (!onlyMine || prices[test.id]) && matchesTest(test, query));
     return TEST_CATEGORIES.map((category) => ({
       category,
       tests: visible.filter((test) => test.category === category),
@@ -288,7 +275,7 @@ export default function LabPrices() {
                 <ul className="divide-y divide-slate-100">
                   {group.tests.map((test) => {
                     const current = prices[test.id];
-                    const hindiName = language === 'hi' ? test.aliases.find(isDevanagari) : null;
+                    const hindiName = language === 'hi' ? hindiNameOf(test) : null;
                     return (
                       <li key={test.id} data-test-id={test.id} className="px-5 py-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

@@ -37,3 +37,17 @@ export const formatLongDate = (value, language) =>
         timeZone: 'Asia/Kolkata',
       })
     : '—';
+
+// Days in the next `daysAhead` days when a place is open, with the sessions not yet over.
+// e.g. [{ date: '2026-12-08', offset: 0, sessions: ['10:00-13:00'] }, ...]
+export const openDays = (timings, daysAhead) => {
+  const today = todayIST();
+  const now = nowTimeIST();
+  const list = [];
+  for (let i = 0; i < daysAhead; i += 1) {
+    const date = addDays(today, i);
+    const sessions = sessionsOn(timings, weekdayOf(date)).filter((s) => date !== today || s.split('-')[1] > now);
+    if (sessions.length) list.push({ date, sessions, offset: i });
+  }
+  return list;
+};

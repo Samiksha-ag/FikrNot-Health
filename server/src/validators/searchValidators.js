@@ -18,3 +18,17 @@ export const searchRules = [
   query('gender').optional(optional).isIn(GENDERS).withMessage('Unknown gender'),
   query('sort').optional(optional).isIn(['distance', 'fee']).withMessage('Sort by distance or fee'),
 ];
+
+// GET /api/labs/search
+export const labSearchRules = [
+  query('testId').isMongoId().withMessage('Choose a test'),
+  query('lat').isFloat({ min: -90, max: 90 }).withMessage('Location is needed to find labs near you').toFloat(),
+  query('lng').isFloat({ min: -180, max: 180 }).withMessage('Location is needed to find labs near you').toFloat(),
+  query('radiusKm')
+    .optional(optional)
+    .isIn(SEARCH_RADIUS_KM.map(String))
+    .withMessage(`Distance must be one of ${SEARCH_RADIUS_KM.join(', ')} km`)
+    .toInt(),
+  query('sort').optional(optional).isIn(['price', 'distance']).withMessage('Sort by price or distance'),
+  query('homeCollection').optional(optional).isBoolean().withMessage('Invalid home collection value').toBoolean(),
+];

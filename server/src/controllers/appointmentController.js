@@ -1,23 +1,25 @@
-import { Appointment, DoctorProfile, Clinic } from '../models/index.js';
-import { BOOKING_DAYS_AHEAD, MAX_ACTIVE_BOOKINGS } from '../constants.js';
-import { todayIST, nowTimeIST, toDate, toDateString, addDays, weekdayOf } from '../utils/date.js';
+import { Appointment, DoctorProfile, Clinic, Lab, LabTestPrice } from '../models/index.js';
+import { todayIST, toDate, toDateString } from '../utils/date.js';
+import { httpError, RED_FLAG_RESPONSE, checkBookingTime, checkPatientLimits } from '../utils/booking.js';
 
-const ACTIVE = ['requested', 'accepted'];
-
-const httpError = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra });
-
-// One appointment as the patient sees it
-const patientView = (a) => ({
+// Fields every view of an appointment shares
+const baseView = (a) => ({
   id: a._id,
+  type: a.type,
   date: toDateString(a.date),
   slot: a.slot,
   status: a.status,
   symptomsNote: a.symptomsNote,
   cancelReason: a.cancelReason,
   cancelledBy: a.cancelledBy,
+  createdAt: a.createdAt,
+});
+
+// One appointment (doctor visit or lab booking) as the patient sees it
+const patientView = (a) => ({
+  ...baseView(a),
   referredToHospital: a.referredToHospital,
   doctorNote: a.doctorNote,
-  createdAt: a.createdAt,
   doctor: a.doctor && {
     id: a.doctor._id,
     name: a.doctor.user?.name,
@@ -25,72 +27,63 @@ const patientView = (a) => ({
     fee: a.doctor.fee,
   },
   clinic: a.clinic && { name: a.clinic.name, address: a.clinic.address },
+  lab: a.lab && { id: a.lab._id, name: a.lab.name, address: a.lab.address },
+  test: a.test && { id: a.test._id, name: a.test.name },
+  price: a.price,
+  homeCollection: a.homeCollection,
+  collectionAddress: a.collectionAddress,
 });
 
-// One appointment as the doctor sees it.
-// The patient's phone number is shared only after the doctor accepts the visit.
-const doctorView = (a) => ({
-  id: a._id,
-  date: toDateString(a.date),
-  slot: a.slot,
-  status: a.status,
-  symptomsNote: a.symptomsNote,
-  cancelReason: a.cancelReason,
-  cancelledBy: a.cancelledBy,
-  referredToHospital: a.referredToHospital,
-  doctorNote: a.doctorNote,
-  createdAt: a.createdAt,
-  patient: a.patient && {
+// The patient's phone number (and home address) are shared only after the visit is accepted
+const patientContact = (a) =>
+  a.patient && {
     name: a.patient.name,
     phone: a.status === 'accepted' ? a.patient.phone : undefined,
-  },
+  };
+
+// One appointment as the doctor sees it
+const doctorView = (a) => ({
+  ...baseView(a),
+  referredToHospital: a.referredToHospital,
+  doctorNote: a.doctorNote,
+  patient: patientContact(a),
 });
 
-// Attach clinic name/address to a list of appointments (one query, not one per appointment)
+// One booking as the lab sees it
+const labView = (a) => ({
+  ...baseView(a),
+  test: a.test && { id: a.test._id, name: a.test.name },
+  price: a.price,
+  homeCollection: a.homeCollection,
+  collectionAddress: a.status === 'accepted' ? a.collectionAddress : undefined,
+  patient: patientContact(a),
+});
+
+// Attach clinic name/address to doctor visits (one query, not one per appointment)
 const withClinics = async (appointments) => {
-  const doctorIds = [...new Set(appointments.map((a) => String(a.doctor?._id || a.doctor)))];
+  const doctorIds = [...new Set(appointments.filter((a) => a.doctor).map((a) => String(a.doctor._id || a.doctor)))];
+  if (!doctorIds.length) return appointments;
   const clinics = await Clinic.find({ doctor: { $in: doctorIds } }).select('doctor name address').lean();
   const byDoctor = new Map(clinics.map((c) => [String(c.doctor), c]));
-  return appointments.map((a) => ({ ...a, clinic: byDoctor.get(String(a.doctor?._id || a.doctor)) }));
+  return appointments.map((a) => (a.doctor ? { ...a, clinic: byDoctor.get(String(a.doctor._id || a.doctor)) } : a));
 };
 
-// POST /api/appointments   (patient with a verified mobile number)
+// POST /api/appointments   (patient with a verified mobile number) - visit a doctor
 export const createAppointment = async (req, res) => {
   const { doctorId, date, slot, symptomsNote, redFlags } = req.body;
-
-  // Safety first: any danger sign means "go to a hospital", never a clinic booking
-  if (redFlags.length) {
-    return res.status(422).json({
-      code: 'RED_FLAG',
-      message: 'This may be an emergency. Please call 108 or go to the nearest hospital now.',
-    });
-  }
+  if (redFlags.length) return res.status(422).json(RED_FLAG_RESPONSE);
 
   const doctor = await DoctorProfile.findOne({ _id: doctorId, verificationStatus: 'verified' }).lean();
   if (!doctor) throw httpError(404, 'This doctor is not available for booking');
 
-  // Date must be today .. today + 13 days, on a day the clinic is open, in one of its sessions
-  const today = todayIST();
-  if (date < today || date > addDays(today, BOOKING_DAYS_AHEAD - 1)) {
-    throw httpError(400, `Choose a date within the next ${BOOKING_DAYS_AHEAD} days`);
-  }
-  const day = weekdayOf(date);
-  const session = doctor.timings.find((t) => t.day === day && `${t.open}-${t.close}` === slot);
-  if (!session) throw httpError(400, 'The clinic is not open at this time. Please choose another time.');
-  if (date === today && session.close <= nowTimeIST()) {
-    throw httpError(400, 'This session is already over today. Please choose another time.');
-  }
-
-  // Limits that stop spam and fake bookings
-  const activeFilter = { patient: req.user._id, status: { $in: ACTIVE }, date: { $gte: toDate(today) } };
-  const [activeCount, sameDay] = await Promise.all([
-    Appointment.countDocuments(activeFilter),
-    Appointment.exists({ ...activeFilter, doctor: doctor._id, date: toDate(date) }),
-  ]);
-  if (sameDay) throw httpError(409, 'You already have a visit with this doctor on this day');
-  if (activeCount >= MAX_ACTIVE_BOOKINGS) {
-    throw httpError(409, `You can have at most ${MAX_ACTIVE_BOOKINGS} upcoming visits. Cancel one to book another.`);
-  }
+  checkBookingTime(doctor.timings, date, slot);
+  await checkPatientLimits({
+    patientId: req.user._id,
+    type: 'doctor',
+    date,
+    sameDay: { doctor: doctor._id },
+    duplicateMessage: 'You already have a visit with this doctor on this day',
+  });
 
   const appointment = await Appointment.create({
     patient: req.user._id,
@@ -105,12 +98,53 @@ export const createAppointment = async (req, res) => {
   res.status(201).json({ appointment: { id: appointment._id, status: appointment.status } });
 };
 
-// GET /api/appointments/mine   (patient)
+// POST /api/appointments/lab   (patient with a verified mobile number) - book a lab test
+export const createLabBooking = async (req, res) => {
+  const { labId, testId, date, slot, symptomsNote, homeCollection, collectionAddress, redFlags } = req.body;
+  if (redFlags.length) return res.status(422).json(RED_FLAG_RESPONSE);
+
+  const lab = await Lab.findOne({ _id: labId, verificationStatus: 'verified' }).select('timings').lean();
+  if (!lab) throw httpError(404, 'This lab is not available for booking');
+
+  // The lab must offer this test; the price is copied into the booking
+  const price = await LabTestPrice.findOne({ lab: lab._id, test: testId }).lean();
+  if (!price) throw httpError(404, 'This lab does not offer this test');
+  if (homeCollection && !price.homeCollection) throw httpError(400, 'This lab does not offer home collection for this test');
+
+  checkBookingTime(lab.timings, date, slot);
+  await checkPatientLimits({
+    patientId: req.user._id,
+    type: 'lab',
+    date,
+    sameDay: { lab: lab._id, test: price.test },
+    duplicateMessage: 'You already booked this test at this lab on this day',
+  });
+
+  const appointment = await Appointment.create({
+    patient: req.user._id,
+    type: 'lab',
+    lab: lab._id,
+    test: price.test,
+    price: price.price,
+    homeCollection: Boolean(homeCollection),
+    collectionAddress: homeCollection ? collectionAddress : undefined,
+    date: toDate(date),
+    slot,
+    symptomsNote: symptomsNote || undefined,
+    redFlagChecked: true,
+  });
+
+  res.status(201).json({ appointment: { id: appointment._id, status: appointment.status } });
+};
+
+// GET /api/appointments/mine   (patient) - doctor visits and lab bookings together
 export const getMyAppointments = async (req, res) => {
-  const appointments = await Appointment.find({ patient: req.user._id, type: 'doctor' })
+  const appointments = await Appointment.find({ patient: req.user._id })
     .sort({ date: -1, createdAt: -1 })
     .limit(100)
     .populate({ path: 'doctor', select: 'user specialty fee', populate: { path: 'user', select: 'name' } })
+    .populate('lab', 'name address')
+    .populate('test', 'name')
     .lean();
   const withClinic = await withClinics(appointments);
   res.json({ appointments: withClinic.map(patientView) });
@@ -129,43 +163,67 @@ export const getDoctorAppointments = async (req, res) => {
   res.json({ appointments: appointments.map(doctorView), verificationStatus: profile.verificationStatus });
 };
 
-// What each role may do, and from which status
-const DOCTOR_ACTIONS = {
-  accept: { from: ['requested'] },
-  cancel: { from: ['requested', 'accepted'] },
-  complete: { from: ['accepted'] },
-  refer: { from: ['requested', 'accepted'] }, // "go to a hospital" - one click
+// GET /api/appointments/lab   (lab)
+export const getLabBookings = async (req, res) => {
+  const lab = await Lab.findOne({ user: req.user._id }).select('_id verificationStatus').lean();
+  if (!lab) return res.json({ appointments: [], verificationStatus: null });
+
+  const appointments = await Appointment.find({ lab: lab._id })
+    .sort({ date: 1, createdAt: 1 })
+    .limit(200)
+    .populate('patient', 'name phone')
+    .populate('test', 'name')
+    .lean();
+  res.json({ appointments: appointments.map(labView), verificationStatus: lab.verificationStatus });
 };
-const PATIENT_ACTIONS = {
-  cancel: { from: ['requested', 'accepted'] },
+
+// What each role may do, and from which status
+const ACTIONS = {
+  doctor: {
+    accept: { from: ['requested'] },
+    cancel: { from: ['requested', 'accepted'] },
+    complete: { from: ['accepted'] },
+    refer: { from: ['requested', 'accepted'] }, // "go to a hospital" - one click
+  },
+  lab: {
+    accept: { from: ['requested'] },
+    cancel: { from: ['requested', 'accepted'] },
+    complete: { from: ['accepted'] }, // sample collected / test done
+  },
+  patient: {
+    cancel: { from: ['requested', 'accepted'] },
+  },
+};
+
+// Which appointments belong to the logged-in user
+const ownerFilter = async (user) => {
+  if (user.role === 'doctor') {
+    const profile = await DoctorProfile.findOne({ user: user._id }).select('_id').lean();
+    if (!profile) throw httpError(404, 'Appointment not found');
+    return { doctor: profile._id };
+  }
+  if (user.role === 'lab') {
+    const lab = await Lab.findOne({ user: user._id }).select('_id').lean();
+    if (!lab) throw httpError(404, 'Appointment not found');
+    return { lab: lab._id };
+  }
+  return { patient: user._id };
 };
 
 // PATCH /api/appointments/:id   body: { action, reason }
 export const updateAppointment = async (req, res) => {
   const { action, reason } = req.body;
-  const isDoctor = req.user.role === 'doctor';
-  const rule = (isDoctor ? DOCTOR_ACTIONS : PATIENT_ACTIONS)[action];
+  const role = req.user.role;
+  const rule = ACTIONS[role]?.[action];
   if (!rule) throw httpError(403, 'You cannot do this');
 
-  // Who owns this appointment?
-  const owner = { _id: req.params.id };
-  if (isDoctor) {
-    const profile = await DoctorProfile.findOne({ user: req.user._id }).select('_id').lean();
-    if (!profile) throw httpError(404, 'Appointment not found');
-    owner.doctor = profile._id;
-  } else {
-    owner.patient = req.user._id;
-  }
+  const owner = { _id: req.params.id, ...(await ownerFilter(req.user)) };
 
   const update = {};
   if (action === 'accept') update.status = 'accepted';
   if (action === 'complete') update.status = 'completed';
-  if (action === 'cancel') {
-    Object.assign(update, { status: 'cancelled', cancelledBy: isDoctor ? 'doctor' : 'patient', cancelReason: reason });
-  }
-  if (action === 'refer') {
-    Object.assign(update, { status: 'completed', referredToHospital: true, doctorNote: reason });
-  }
+  if (action === 'cancel') Object.assign(update, { status: 'cancelled', cancelledBy: role, cancelReason: reason });
+  if (action === 'refer') Object.assign(update, { status: 'completed', referredToHospital: true, doctorNote: reason });
 
   const extra = {};
   // A visit can only be marked done on or after its date
@@ -182,9 +240,9 @@ export const updateAppointment = async (req, res) => {
     const current = await Appointment.findOne(owner).select('status date').lean();
     if (!current) throw httpError(404, 'Appointment not found');
     if (action === 'complete' && rule.from.includes(current.status)) {
-      throw httpError(409, 'You can mark a visit as done only on or after its date');
+      throw httpError(409, 'You can mark it as done only on or after its date');
     }
-    throw httpError(409, `This visit is already ${current.status}`);
+    throw httpError(409, `This booking is already ${current.status}`);
   }
 
   res.json({ appointment: { id: updated._id, status: updated.status, referredToHospital: updated.referredToHospital } });

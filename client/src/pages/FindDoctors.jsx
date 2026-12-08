@@ -1,33 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import api, { getErrorMessage } from '../api/client';
-import DoctorsMap from '../components/map/DoctorsMap';
-import MapPicker from '../components/MapPicker';
+import ResultsMap from '../components/map/ResultsMap';
+import LocationBar from '../components/search/LocationBar';
+import { FilterSelect, SortToggle, ListMapSwitch } from '../components/search/SearchParts';
 import StatusBadge from '../components/StatusBadge';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
 import { btn, card } from '../components/ui/styles';
-import { DEFAULT_CENTER } from '../components/map/icons';
 import useLanguage from '../hooks/useLanguage';
+import useSearchLocation from '../hooks/useSearchLocation';
 import { SPECIALTIES, DOCTOR_LANGUAGES, GENDERS } from '../constants/doctor';
+import { RADIUS_OPTIONS, DEFAULT_RADIUS } from '../constants/search';
 import { todayIST, weekdayOf, sessionsOn, prettySlot } from '../utils/date';
 
-const LOCATION_KEY = 'fikrnot_search_location';
-const RADIUS_OPTIONS = [2, 5, 10, 25, 50];
 const FEE_OPTIONS = [100, 200, 300, 500];
-const DEFAULT_RADIUS = 10;
 const NO_DOCTORS = []; // one fixed empty list, so the map doesn't re-zoom on every render
-
-// Remember the search location for this browser tab
-const savedLocation = () => {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(LOCATION_KEY));
-    return typeof saved?.lat === 'number' ? saved : null;
-  } catch {
-    return null;
-  }
-};
+const clinicPosition = (doctor) => [doctor.clinic.latitude, doctor.clinic.longitude];
 
 const initialsOf = (name = '') =>
   name
@@ -36,26 +26,6 @@ const initialsOf = (name = '') =>
     .slice(0, 2)
     .map((part) => part[0].toUpperCase())
     .join('');
-
-function FilterSelect({ id, label, value, onChange, options }) {
-  return (
-    <label htmlFor={id} className="flex min-w-0 flex-col gap-1 text-xs font-medium text-slate-500">
-      {label}
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function DoctorCard({ doctor, active, onHover }) {
   const { t } = useLanguage();
@@ -132,10 +102,8 @@ export default function FindDoctors() {
   const { t } = useLanguage();
   const [params, setParams] = useSearchParams();
 
-  const [origin, setOrigin] = useState(() => savedLocation() || { ...DEFAULT_CENTER, source: 'default' });
-  const [locating, setLocating] = useState(false);
-  const [locationError, setLocationError] = useState('');
-  const [picking, setPicking] = useState(false);
+  const location = useSearchLocation(t);
+  const { origin } = location;
 
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -160,41 +128,6 @@ export default function FindDoctors() {
     else next.delete(key);
     setParams(next, { replace: true });
   };
-
-  const updateOrigin = useCallback((next) => {
-    setOrigin(next);
-    sessionStorage.setItem(LOCATION_KEY, JSON.stringify(next));
-  }, []);
-
-  const locate = useCallback(
-    (silent = false) => {
-      if (!navigator.geolocation) {
-        if (!silent) setLocationError(t('map.unsupported'));
-        return;
-      }
-      setLocating(true);
-      setLocationError('');
-      navigator.geolocation.getCurrentPosition(
-        (result) => {
-          setLocating(false);
-          setPicking(false);
-          updateOrigin({ lat: result.coords.latitude, lng: result.coords.longitude, source: 'gps' });
-        },
-        () => {
-          setLocating(false);
-          if (!silent) setLocationError(t('map.denied'));
-        },
-        { enableHighAccuracy: true, timeout: 15000 }
-      );
-    },
-    [t, updateOrigin]
-  );
-
-  // First visit: try the phone's location once (falls back to New Delhi)
-  useEffect(() => {
-    if (!savedLocation()) locate(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on page open
-  }, []);
 
   // Search whenever the location or a filter changes
   useEffect(() => {
@@ -222,57 +155,18 @@ export default function FindDoctors() {
         <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{t('search.title')}</h1>
         <p className="mt-1 text-slate-600">{t('search.subtitle')}</p>
 
-        {/* Location */}
-        <section className={`${card} mt-5 p-4`}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
-              <Icon name="mapPin" className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-slate-500">{t('search.searchingNear')}</p>
-              <p className="font-semibold text-slate-900">{t(`search.locationSource.${origin.source}`)}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => locate(false)} disabled={locating} className={`${btn.primary} ${btn.sm}`}>
-                {locating ? <Spinner className="h-4 w-4" /> : <Icon name="locate" className="h-4 w-4" />}
-                {t('map.useMyLocation')}
-              </button>
-              <button type="button" onClick={() => setPicking((p) => !p)} className={`${btn.secondary} ${btn.sm}`}>
-                {picking ? t('search.donePicking') : t('search.pickOnMap')}
-              </button>
-            </div>
-          </div>
-          {locationError && <p className="mt-2 text-sm font-medium text-red-600">{locationError}</p>}
-          {picking && (
-            <div className="mt-4">
-              <MapPicker value={origin} onChange={(value) => updateOrigin({ ...value, source: 'map' })} heightClass="h-64" />
-            </div>
-          )}
-        </section>
+        <LocationBar location={location} />
 
         {/* Quick sort + filters */}
         <section className="mt-4 space-y-3">
-          <div className="grid grid-cols-2 gap-2 sm:max-w-md">
-            {[
+          <SortToggle
+            value={filters.sort}
+            onChange={(value) => setFilter('sort', value === 'distance' ? '' : value)}
+            options={[
               { value: 'distance', icon: 'mapPin', label: t('search.nearest') },
               { value: 'fee', icon: 'tag', label: t('search.cheapest') },
-            ].map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={filters.sort === option.value}
-                onClick={() => setFilter('sort', option.value === 'distance' ? '' : option.value)}
-                className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-semibold transition ${
-                  filters.sort === option.value
-                    ? 'border-emerald-600 bg-emerald-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
-                }`}
-              >
-                <Icon name={option.icon} className="h-4 w-4" />
-                {option.label}
-              </button>
-            ))}
-          </div>
+            ]}
+          />
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <FilterSelect
@@ -313,20 +207,7 @@ export default function FindDoctors() {
           </div>
         </section>
 
-        {/* Mobile: list / map switch */}
-        <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 lg:hidden">
-          {['list', 'map'].map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={view === option}
-              onClick={() => setView(option)}
-              className={`h-10 rounded-lg text-sm font-semibold ${view === option ? 'bg-white text-slate-900 shadow' : 'text-slate-600'}`}
-            >
-              {t(`search.view.${option}`)}
-            </button>
-          ))}
-        </div>
+        <ListMapSwitch view={view} onChange={setView} />
 
         {/* Results */}
         <div className="mt-5 grid gap-6 lg:grid-cols-5">
@@ -364,9 +245,22 @@ export default function FindDoctors() {
 
           <aside className={`lg:col-span-2 ${view === 'list' ? 'hidden lg:block' : ''}`}>
             <div className="lg:sticky lg:top-24">
-              <DoctorsMap
+              <ResultsMap
                 origin={origin}
-                doctors={loading || error ? NO_DOCTORS : doctors}
+                places={loading || error ? NO_DOCTORS : doctors}
+                getPosition={clinicPosition}
+                renderPopup={(doctor) => (
+                  <>
+                    <p className="font-semibold">Dr. {doctor.name}</p>
+                    <p>
+                      {t(`specialties.${doctor.specialty}`)} · ₹{doctor.fee}
+                    </p>
+                    <p className="text-slate-500">{t('search.kmAway', { km: doctor.distanceKm })}</p>
+                    <Link to={`/doctors/${doctor.id}`} className="font-semibold text-emerald-700">
+                      {t('search.viewProfile')} →
+                    </Link>
+                  </>
+                )}
                 activeId={activeId}
                 onSelect={setActiveId}
                 heightClass="h-[28rem] lg:h-[calc(100svh-8rem)]"

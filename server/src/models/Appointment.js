@@ -31,6 +31,21 @@ const appointmentSchema = new mongoose.Schema(
       ref: 'TestCatalog',
       required: [isLabVisit, 'Test is required for a lab appointment'],
     },
+    // Lab bookings: the price when booked (the lab may change it later), and home sample collection
+    price: { type: Number, min: 0, required: [isLabVisit, 'Price is required for a lab appointment'] },
+    homeCollection: { type: Boolean, default: false },
+    // Shared with the lab only after it accepts the booking
+    collectionAddress: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      required: [
+        function () {
+          return this.homeCollection === true;
+        },
+        'Address is required for home collection',
+      ],
+    },
 
     date: { type: Date, required: true },
     // The clinic session the patient will come in, e.g. "10:00-13:00" (most local clinics
@@ -40,7 +55,7 @@ const appointmentSchema = new mongoose.Schema(
 
     status: { type: String, enum: APPOINTMENT_STATUS, default: 'requested' },
     cancelReason: { type: String, trim: true, maxlength: 300 },
-    cancelledBy: { type: String, enum: ['patient', 'doctor'] },
+    cancelledBy: { type: String, enum: ['patient', 'doctor', 'lab'] },
     // Doctor's note when referring the patient to a hospital
     doctorNote: { type: String, trim: true, maxlength: 300 },
 

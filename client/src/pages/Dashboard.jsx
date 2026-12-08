@@ -22,9 +22,11 @@ const ACTION_ICONS = {
 const actionLinks = (role, providerStatus) => {
   const needsToApply = !providerStatus || providerStatus === 'rejected';
   if (role === 'doctor') return [needsToApply ? '/doctor/apply' : '/doctor/status', '/doctor/appointments', null];
-  if (role === 'lab') return [needsToApply ? '/lab/apply' : '/lab/status', providerStatus ? '/lab/prices' : null, null];
+  if (role === 'lab') {
+    return [needsToApply ? '/lab/apply' : '/lab/status', providerStatus ? '/lab/prices' : null, '/lab/bookings'];
+  }
   if (role === 'admin') return ['/admin', null, '/admin/audit'];
-  if (role === 'patient') return ['/doctors', null, '/appointments']; // lab test search comes next
+  if (role === 'patient') return ['/doctors', '/tests', '/appointments'];
   return [null, null, null];
 };
 

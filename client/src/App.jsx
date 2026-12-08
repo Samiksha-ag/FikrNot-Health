@@ -15,6 +15,9 @@ import NotFound from './pages/NotFound';
 // so patients on slow phones download less. Layout shows a spinner meanwhile.
 const FindDoctors = lazy(() => import('./pages/FindDoctors'));
 const DoctorProfile = lazy(() => import('./pages/DoctorProfile'));
+const FindTests = lazy(() => import('./pages/FindTests'));
+const LabProfile = lazy(() => import('./pages/LabProfile'));
+const BookLabTest = lazy(() => import('./pages/BookLabTest'));
 const BookVisit = lazy(() => import('./pages/BookVisit'));
 const MyAppointments = lazy(() => import('./pages/MyAppointments'));
 const DoctorAppointments = lazy(() => import('./pages/doctor/DoctorAppointments'));
@@ -26,6 +29,7 @@ const AdminLabReview = lazy(() => import('./pages/admin/AdminLabReview'));
 const LabApply = lazy(() => import('./pages/lab/LabApply'));
 const LabStatus = lazy(() => import('./pages/lab/LabStatus'));
 const LabPrices = lazy(() => import('./pages/lab/LabPrices'));
+const LabBookings = lazy(() => import('./pages/lab/LabBookings'));
 const AuditLog = lazy(() => import('./pages/admin/AuditLog'));
 
 export default function App() {
@@ -41,6 +45,8 @@ export default function App() {
               <Route path="/signup" element={<Signup />} />
               <Route path="/doctors" element={<FindDoctors />} />
               <Route path="/doctors/:id" element={<DoctorProfile />} />
+              <Route path="/tests" element={<FindTests />} />
+              <Route path="/labs/:id" element={<LabProfile />} />
 
               {/* Logged-in users only */}
               <Route element={<ProtectedRoute />}>
@@ -51,6 +57,7 @@ export default function App() {
               {/* Patients only */}
               <Route element={<ProtectedRoute roles={['patient']} />}>
                 <Route path="/book/:doctorId" element={<BookVisit />} />
+                <Route path="/book-lab/:labId" element={<BookLabTest />} />
                 <Route path="/appointments" element={<MyAppointments />} />
               </Route>
 
@@ -66,6 +73,7 @@ export default function App() {
                 <Route path="/lab/apply" element={<LabApply />} />
                 <Route path="/lab/status" element={<LabStatus />} />
                 <Route path="/lab/prices" element={<LabPrices />} />
+                <Route path="/lab/bookings" element={<LabBookings />} />
               </Route>
 
               {/* Admins only */}
