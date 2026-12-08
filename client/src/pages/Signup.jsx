@@ -11,6 +11,7 @@ import useAuth from '../hooks/useAuth';
 import useLanguage from '../hooks/useLanguage';
 import { getErrorMessage, getFieldErrors } from '../api/client';
 import { LANGUAGES } from '../i18n/languages';
+import { isFullyVerified } from '../utils/verification';
 
 // Roles a person can choose at signup (admin is never offered here)
 const ROLE_OPTIONS = [
@@ -36,7 +37,9 @@ export default function Signup() {
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  // Already logged in. A brand-new (unverified) account must go to OTP verification first.
+  // This also runs right after signup, so it has to agree with the navigate('/verify') below.
+  if (user) return <Navigate to={isFullyVerified(user) ? '/dashboard' : '/verify'} replace />;
 
   const isPatient = form.role === 'patient';
 

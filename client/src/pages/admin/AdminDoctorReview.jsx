@@ -275,7 +275,7 @@ export default function AdminDoctorReview() {
                   ['Specialty', doctor.specialty],
                   ['Consultation fee', `₹${doctor.fee}`],
                   ['Languages', doctor.languages?.join(', ')],
-                  ['Gender', doctor.gender],
+                  ['Gender', doctor.gender && doctor.gender[0].toUpperCase() + doctor.gender.slice(1)],
                   ['Timings', doctor.timings?.map((row) => `${row.day} ${row.open}–${row.close}`).join(', ')],
                 ]}
               />
