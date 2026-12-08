@@ -2,11 +2,17 @@ import mongoose from 'mongoose';
 
 // Small sub-schemas reused by several models.
 
-// A file stored on Cloudinary. We keep publicId so we can delete/replace it later.
+// A file stored on Cloudinary.
+// - Public files (clinic photos) keep a permanent `url`.
+// - Private files (Aadhaar, selfie, address proof) have NO url: admins get a
+//   short-lived signed link generated on demand from `publicId`.
 export const fileSchema = new mongoose.Schema(
   {
-    url: { type: String, required: true },
     publicId: { type: String, required: true },
+    url: String,
+    format: String, // e.g. "jpg" - needed to build signed links for private files
+    resourceType: { type: String, default: 'image' },
+    isPrivate: { type: Boolean, default: false },
   },
   { _id: false }
 );

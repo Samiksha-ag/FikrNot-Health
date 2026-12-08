@@ -4,7 +4,11 @@ import helmet from 'helmet';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';
+import multer from 'multer';
 import authRoutes from './routes/authRoutes.js';
+import doctorRoutes from './routes/doctorRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import { multerMessage } from './middleware/upload.js';
 
 // Load variables from server/.env into process.env
 dotenv.config({ quiet: true });
@@ -45,6 +49,8 @@ app.get('/api/health', (req, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Unknown routes
 app.use((req, res) => {
@@ -56,6 +62,14 @@ app.use((err, req, res, next) => {
   // Duplicate key (e.g. same email registered twice at the same moment)
   if (err.code === 11000) {
     return res.status(409).json({ message: 'This record already exists' });
+  }
+  // Problem with uploaded files (too big, too many, wrong field)
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ message: multerMessage(err) });
+  }
+  // A badly formed id, e.g. /api/admin/doctors/abc
+  if (err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid id' });
   }
   // Mongoose validation failed
   if (err.name === 'ValidationError') {

@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import { fileSchema, pointSchema } from './shared.js';
 
-// A clinic photo taken in the app, with the GPS position where it was taken
+// A clinic photo taken in the app, with the GPS position of the phone when it was taken.
+// Admins compare that position with the map pin to check the clinic is real.
 const clinicPhotoSchema = new mongoose.Schema(
   {
     file: { type: fileSchema, required: true },
@@ -19,8 +20,11 @@ const clinicSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 120 },
     address: { type: String, required: true, trim: true, maxlength: 300 },
     location: { type: pointSchema, required: true }, // [longitude, latitude]
-    photos: [clinicPhotoSchema],
-    addressProof: fileSchema,
+    photos: {
+      type: [clinicPhotoSchema],
+      validate: { validator: (list) => list.length >= 1 && list.length <= 4, message: '1 to 4 clinic photos' },
+    },
+    addressProof: { type: fileSchema, required: true }, // private
   },
   { timestamps: true }
 );

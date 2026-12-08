@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import api from '../api/client';
+import StatusBadge from '../components/StatusBadge';
 import Icon from '../components/ui/Icon';
 import { btn, card } from '../components/ui/styles';
 import useAuth from '../hooks/useAuth';
@@ -12,6 +15,16 @@ const ACTION_ICONS = {
   doctor: ['fileCheck', 'calendar', 'star'],
   lab: ['fileCheck', 'tag', 'calendar'],
   admin: ['shieldCheck', 'alert', 'fileCheck'],
+};
+
+// Where each quick action goes (null = not built yet, shows "Coming soon")
+const actionLinks = (role, doctorStatus) => {
+  if (role === 'doctor') {
+    const applyOrStatus = !doctorStatus || doctorStatus === 'rejected' ? '/doctor/apply' : '/doctor/status';
+    return [applyOrStatus, null, null];
+  }
+  if (role === 'admin') return ['/admin', null, '/admin/audit'];
+  return [null, null, null];
 };
 
 const NEEDS_VERIFICATION = ['doctor', 'lab'];
@@ -31,6 +44,24 @@ export default function Dashboard() {
   const role = ACTION_ICONS[user.role] ? user.role : 'patient';
   const verified = isFullyVerified(user);
   const actions = t(`dashboard.actions.${role}`);
+
+  // A doctor's verification status (null = not applied yet)
+  const [doctorStatus, setDoctorStatus] = useState(null);
+  useEffect(() => {
+    if (role !== 'doctor') return undefined;
+    let active = true;
+    api
+      .get('/doctors/application/me')
+      .then(({ data }) => active && setDoctorStatus(data.application?.verificationStatus || null))
+      .catch(() => {}); // the dashboard still works; the status page shows real errors
+    return () => {
+      active = false;
+    };
+  }, [role]);
+
+  const links = actionLinks(role, doctorStatus);
+  const nextText =
+    role === 'doctor' && doctorStatus ? t(`dashboard.next.doctorStatus.${doctorStatus}`) : t(`dashboard.next.${role}`);
   const languageLabel = LANGUAGES.find((l) => l.code === user.preferredLanguage)?.label;
 
   const details = [
@@ -92,16 +123,19 @@ export default function Dashboard() {
                 </span>
                 <div className="flex-1">
                   <h2 className="font-semibold text-slate-900">{t('dashboard.next.title')}</h2>
-                  <p className="mt-1 leading-relaxed text-slate-600">{t(`dashboard.next.${role}`)}</p>
+                  <p className="mt-1 leading-relaxed text-slate-600">{nextText}</p>
 
                   {NEEDS_VERIFICATION.includes(role) && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                       <span className="text-slate-500">{t('dashboard.status.label')}:</span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                        {t('dashboard.status.notApplied')}
-                      </span>
+                      <StatusBadge status={role === 'doctor' ? doctorStatus || 'notApplied' : 'notApplied'} />
                     </div>
+                  )}
+                  {links[0] && (
+                    <Link to={links[0]} className={`${btn.primary} ${btn.sm} mt-4`}>
+                      {actions[0]}
+                      <Icon name="arrowRight" className="h-4 w-4" />
+                    </Link>
                   )}
                 </div>
               </div>
@@ -111,23 +145,35 @@ export default function Dashboard() {
             <section>
               <h2 className="mb-3 font-semibold text-slate-900">{t('dashboard.actions.title')}</h2>
               <div className="grid gap-4 sm:grid-cols-3">
-                {actions.map((label, index) => (
-                  <div
-                    key={label}
-                    aria-disabled="true"
-                    className={`${card} flex flex-col gap-4 p-5 opacity-80`}
-                  >
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-600">
-                      <Icon name={ACTION_ICONS[role][index]} className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <p className="font-semibold text-slate-900">{label}</p>
-                      <span className="mt-2 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
-                        {t('common.comingSoon')}
+                {actions.map((label, index) =>
+                  links[index] ? (
+                    <Link
+                      key={label}
+                      to={links[index]}
+                      className={`${card} group flex flex-col gap-4 p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md`}
+                    >
+                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <Icon name={ACTION_ICONS[role][index]} className="h-5 w-5" />
                       </span>
+                      <p className="flex items-center gap-1 font-semibold text-slate-900">
+                        {label}
+                        <Icon name="arrowRight" className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                      </p>
+                    </Link>
+                  ) : (
+                    <div key={label} aria-disabled="true" className={`${card} flex flex-col gap-4 p-5 opacity-80`}>
+                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-600">
+                        <Icon name={ACTION_ICONS[role][index]} className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="font-semibold text-slate-900">{label}</p>
+                        <span className="mt-2 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                          {t('common.comingSoon')}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                )}
               </div>
             </section>
           </div>
