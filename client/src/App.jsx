@@ -11,8 +11,13 @@ import Dashboard from './pages/Dashboard';
 import Verify from './pages/Verify';
 import NotFound from './pages/NotFound';
 
-// Doctor and admin pages (and the map library they use) load only when opened,
+// Pages with maps (and the map library) or for one role load only when opened,
 // so patients on slow phones download less. Layout shows a spinner meanwhile.
+const FindDoctors = lazy(() => import('./pages/FindDoctors'));
+const DoctorProfile = lazy(() => import('./pages/DoctorProfile'));
+const BookVisit = lazy(() => import('./pages/BookVisit'));
+const MyAppointments = lazy(() => import('./pages/MyAppointments'));
+const DoctorAppointments = lazy(() => import('./pages/doctor/DoctorAppointments'));
 const DoctorApply = lazy(() => import('./pages/doctor/DoctorApply'));
 const DoctorStatus = lazy(() => import('./pages/doctor/DoctorStatus'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -30,6 +35,8 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/doctors" element={<FindDoctors />} />
+              <Route path="/doctors/:id" element={<DoctorProfile />} />
 
               {/* Logged-in users only */}
               <Route element={<ProtectedRoute />}>
@@ -37,10 +44,17 @@ export default function App() {
                 <Route path="/verify" element={<Verify />} />
               </Route>
 
+              {/* Patients only */}
+              <Route element={<ProtectedRoute roles={['patient']} />}>
+                <Route path="/book/:doctorId" element={<BookVisit />} />
+                <Route path="/appointments" element={<MyAppointments />} />
+              </Route>
+
               {/* Doctors only */}
               <Route element={<ProtectedRoute roles={['doctor']} />}>
                 <Route path="/doctor/apply" element={<DoctorApply />} />
                 <Route path="/doctor/status" element={<DoctorStatus />} />
+                <Route path="/doctor/appointments" element={<DoctorAppointments />} />
               </Route>
 
               {/* Admins only */}

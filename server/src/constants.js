@@ -104,3 +104,29 @@ export const AUDIT_ACTIONS = [
 export const AUDIT_TARGET_TYPES = ['DoctorProfile', 'Lab', 'Complaint', 'User'];
 
 export const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+// Danger signs checked before every booking (and before the AI on Day 5).
+// If any is ticked, booking is blocked and the patient is told to call 108 / go to a hospital.
+// PLACEHOLDER LIST: must be reviewed and approved by a real doctor before launch.
+// Ids only here; the patient-facing text (English + Hindi) lives in the client translations.
+export const RED_FLAGS = [
+  'chest_pain',
+  'breathing',
+  'unconscious',
+  'stroke_signs',
+  'heavy_bleeding',
+  'seizure',
+  'fever_danger',
+  'severe_injury',
+  'pregnancy_danger',
+  'severe_dehydration',
+  'self_harm',
+];
+
+// Booking rules
+export const BOOKING_DAYS_AHEAD = 14; // a patient can book today + the next 13 days
+export const MAX_ACTIVE_BOOKINGS = 3; // requested/accepted visits a patient can have at once
+
+// Search
+export const SEARCH_RADIUS_KM = [2, 5, 10, 25, 50];
+export const MAX_SEARCH_RESULTS = 50;

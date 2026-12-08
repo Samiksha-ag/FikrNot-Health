@@ -33,11 +33,16 @@ const appointmentSchema = new mongoose.Schema(
     },
 
     date: { type: Date, required: true },
-    slot: { type: String, required: true, trim: true }, // e.g. "10:00-10:15"
+    // The clinic session the patient will come in, e.g. "10:00-13:00" (most local clinics
+    // see patients in order of arrival within a session, not in fixed 15-minute slots)
+    slot: { type: String, required: true, trim: true },
     symptomsNote: { type: String, trim: true, maxlength: 500 },
 
     status: { type: String, enum: APPOINTMENT_STATUS, default: 'requested' },
     cancelReason: { type: String, trim: true, maxlength: 300 },
+    cancelledBy: { type: String, enum: ['patient', 'doctor'] },
+    // Doctor's note when referring the patient to a hospital
+    doctorNote: { type: String, trim: true, maxlength: 300 },
 
     // Safety: no booking can exist unless the red-flag checklist was passed
     redFlagChecked: {
@@ -53,6 +58,8 @@ const appointmentSchema = new mongoose.Schema(
 // Dashboards: "my appointments", "this doctor's requests", "this lab's bookings"
 appointmentSchema.index({ patient: 1, date: -1 });
 appointmentSchema.index({ doctor: 1, status: 1, date: 1 });
+// Doctor dashboard: all of one doctor's visits by date
+appointmentSchema.index({ doctor: 1, date: -1 });
 appointmentSchema.index({ lab: 1, status: 1, date: 1 });
 
 export default mongoose.model('Appointment', appointmentSchema);

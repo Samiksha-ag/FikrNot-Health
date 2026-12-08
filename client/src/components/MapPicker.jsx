@@ -1,25 +1,11 @@
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Icon from './ui/Icon';
 import Spinner from './ui/Spinner';
 import { btn } from './ui/styles';
+import { clinicPin, DEFAULT_CENTER, TILE_URL, TILE_ATTRIBUTION } from './map/icons';
 import useLanguage from '../hooks/useLanguage';
-
-// Leaflet's default marker image breaks with bundlers like Vite,
-// so we draw our own pin with plain HTML + SVG.
-const pinIcon = L.divIcon({
-  className: '',
-  html: `<svg width="36" height="44" viewBox="0 0 36 44" xmlns="http://www.w3.org/2000/svg">
-    <path d="M18 43s15-14.2 15-25.5C33 8.4 26.3 2 18 2S3 8.4 3 17.5C3 28.8 18 43 18 43z" fill="#059669" stroke="#fff" stroke-width="3"/>
-    <circle cx="18" cy="17.5" r="5.5" fill="#fff"/>
-  </svg>`,
-  iconSize: [36, 44],
-  iconAnchor: [18, 43], // the tip of the pin sits on the exact spot
-});
-
-const DEFAULT_CENTER = [28.6139, 77.209]; // New Delhi, used until we know a location
 
 // Clicking anywhere on the map moves the pin there
 function ClickToPin({ onPick }) {
@@ -34,6 +20,8 @@ function FollowPin({ position }) {
   const map = useMap();
   useEffect(() => {
     if (position) map.flyTo([position.lat, position.lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
+    // Stop a running fly animation if the map is removed (avoids a Leaflet error)
+    return () => map.stop();
   }, [map, position]);
   return null;
 }
@@ -72,7 +60,7 @@ export default function MapPicker({ value, onChange, readOnly = false, error, he
     );
   };
 
-  const center = value ? [value.lat, value.lng] : DEFAULT_CENTER;
+  const center = value ? [value.lat, value.lng] : [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng];
 
   return (
     <div className="space-y-2">
@@ -83,14 +71,11 @@ export default function MapPicker({ value, onChange, readOnly = false, error, he
         } ${heightClass}`}
       >
         <MapContainer center={center} zoom={value ? 16 : 12} scrollWheelZoom={!readOnly} className="h-full w-full">
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} />
           {value && (
             <Marker
               position={[value.lat, value.lng]}
-              icon={pinIcon}
+              icon={clinicPin}
               draggable={!readOnly}
               eventHandlers={{ dragend: (event) => pick(event.target.getLatLng()) }}
             />

@@ -106,6 +106,13 @@ export default function Navbar() {
 
         {/* Desktop */}
         <div className="hidden items-center gap-1 md:flex">
+          <Link
+            to="/doctors"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+          >
+            <Icon name="search" className="h-4 w-4" />
+            {t('nav.findDoctors')}
+          </Link>
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -157,6 +164,14 @@ export default function Navbar() {
           )}
 
           <div className="flex flex-col">
+            <Link
+              to="/doctors"
+              onClick={closeMobile}
+              className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 hover:bg-emerald-50"
+            >
+              <Icon name="search" className="h-4 w-4" />
+              {t('nav.findDoctors')}
+            </Link>
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}

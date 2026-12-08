@@ -21,9 +21,10 @@ const ACTION_ICONS = {
 const actionLinks = (role, doctorStatus) => {
   if (role === 'doctor') {
     const applyOrStatus = !doctorStatus || doctorStatus === 'rejected' ? '/doctor/apply' : '/doctor/status';
-    return [applyOrStatus, null, null];
+    return [applyOrStatus, '/doctor/appointments', null];
   }
   if (role === 'admin') return ['/admin', null, '/admin/audit'];
+  if (role === 'patient') return ['/doctors', null, '/appointments']; // lab tests come on Day 4
   return [null, null, null];
 };
 

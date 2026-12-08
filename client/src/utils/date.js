@@ -1,0 +1,28 @@
+// FikrNot works in Indian time. Dates are "YYYY-MM-DD" strings (same as the server).
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+export const todayIST = () => new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
+
+export const nowTimeIST = () => new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(11, 16);
+
+const toDate = (dateString) => new Date(`${dateString}T00:00:00.000Z`);
+
+export const addDays = (dateString, days) =>
+  new Date(toDate(dateString).getTime() + days * 86400000).toISOString().slice(0, 10);
+
+// "Mon" ... "Sun"
+export const weekdayOf = (dateString) => WEEK_DAYS[(toDate(dateString).getUTCDay() + 6) % 7];
+
+// "Tue, 8 Dec" (English) or "मंगल, 8 दिस॰" (Hindi)
+export const formatDay = (dateString, language, options = { weekday: 'short', day: 'numeric', month: 'short' }) =>
+  toDate(dateString).toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', { ...options, timeZone: 'UTC' });
+
+// All clinic sessions on a given day, e.g. ["10:00-13:00", "17:00-20:00"], in time order
+export const sessionsOn = (timings = [], day) =>
+  timings
+    .filter((t) => t.day === day)
+    .sort((a, b) => a.open.localeCompare(b.open))
+    .map((t) => `${t.open}-${t.close}`);
+
+export const prettySlot = (slot) => slot.replace('-', ' – ');

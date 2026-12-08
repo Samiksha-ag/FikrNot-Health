@@ -47,9 +47,9 @@ export default function Home() {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">{t('home.subtitle')}</p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to={user ? '/dashboard' : '/signup'} className={`${btn.primary} ${btn.lg}`}>
-                {user ? t('home.ctaDashboard') : t('home.ctaStart')}
-                <Icon name="arrowRight" className="h-5 w-5" />
+              <Link to="/doctors" className={`${btn.primary} ${btn.lg}`}>
+                <Icon name="search" className="h-5 w-5" />
+                {t('home.ctaFind')}
               </Link>
               <a href="#how-it-works" className={`${btn.secondary} ${btn.lg}`}>
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-emerald-600 text-white">

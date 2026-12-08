@@ -1,5 +1,9 @@
 import { Router } from 'express';
 import { submitApplication, getMyApplication } from '../controllers/doctorController.js';
+import { searchDoctors, getPublicDoctor } from '../controllers/doctorSearchController.js';
+import { searchRules } from '../validators/searchValidators.js';
+import { idParamRule } from '../validators/adminValidators.js';
+import { searchLimiter } from '../middleware/rateLimit.js';
 import { applicationRules } from '../validators/doctorValidators.js';
 import { validate } from '../middleware/validate.js';
 import { protect, authorize, requireVerified } from '../middleware/auth.js';
@@ -21,5 +25,10 @@ router.post(
 );
 
 router.get('/application/me', protect, authorize('doctor'), getMyApplication);
+
+// Public (no login): patients can look around before signing up.
+// Defined after /application so '/application' is never read as a doctor id.
+router.get('/', searchLimiter, searchRules, validate, searchDoctors);
+router.get('/:id', idParamRule, validate, getPublicDoctor);
 
 export default router;
