@@ -19,9 +19,9 @@ function ClickToPin({ onPick }) {
 function FollowPin({ position }) {
   const map = useMap();
   useEffect(() => {
+    // No cleanup needed: flyTo() cancels any running animation itself, and react-leaflet's
+    // map.remove() on unmount does too. Calling map.stop() after removal crashes Leaflet.
     if (position) map.flyTo([position.lat, position.lng], Math.max(map.getZoom(), 16), { duration: 0.8 });
-    // Stop a running fly animation if the map is removed (avoids a Leaflet error)
-    return () => map.stop();
   }, [map, position]);
   return null;
 }

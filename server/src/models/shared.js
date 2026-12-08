@@ -48,3 +48,15 @@ export const timingSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+
+// A photo of a clinic or lab taken in the app, with the GPS position of the phone when it was taken.
+// Admins compare that position with the map pin to check the place is real.
+export const sitePhotoSchema = new mongoose.Schema(
+  {
+    file: { type: fileSchema, required: true },
+    takenAt: { type: Date, default: Date.now },
+    latitude: Number,
+    longitude: Number,
+  },
+  { _id: false }
+);

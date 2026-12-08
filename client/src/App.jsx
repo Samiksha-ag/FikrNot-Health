@@ -22,6 +22,10 @@ const DoctorApply = lazy(() => import('./pages/doctor/DoctorApply'));
 const DoctorStatus = lazy(() => import('./pages/doctor/DoctorStatus'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminDoctorReview = lazy(() => import('./pages/admin/AdminDoctorReview'));
+const AdminLabReview = lazy(() => import('./pages/admin/AdminLabReview'));
+const LabApply = lazy(() => import('./pages/lab/LabApply'));
+const LabStatus = lazy(() => import('./pages/lab/LabStatus'));
+const LabPrices = lazy(() => import('./pages/lab/LabPrices'));
 const AuditLog = lazy(() => import('./pages/admin/AuditLog'));
 
 export default function App() {
@@ -57,10 +61,18 @@ export default function App() {
                 <Route path="/doctor/appointments" element={<DoctorAppointments />} />
               </Route>
 
+              {/* Labs only */}
+              <Route element={<ProtectedRoute roles={['lab']} />}>
+                <Route path="/lab/apply" element={<LabApply />} />
+                <Route path="/lab/status" element={<LabStatus />} />
+                <Route path="/lab/prices" element={<LabPrices />} />
+              </Route>
+
               {/* Admins only */}
               <Route element={<ProtectedRoute roles={['admin']} />}>
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/doctors/:id" element={<AdminDoctorReview />} />
+                <Route path="/admin/labs/:id" element={<AdminLabReview />} />
                 <Route path="/admin/audit" element={<AuditLog />} />
               </Route>
 

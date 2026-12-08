@@ -26,3 +26,14 @@ export const sessionsOn = (timings = [], day) =>
     .map((t) => `${t.open}-${t.close}`);
 
 export const prettySlot = (slot) => slot.replace('-', ' – ');
+
+// A timestamp (e.g. verifiedAt) as "8 Dec 2026", or "—" when missing
+export const formatLongDate = (value, language) =>
+  value
+    ? new Date(value).toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Kolkata',
+      })
+    : '—';

@@ -10,14 +10,23 @@ import Alert from '../../components/ui/Alert';
 import Icon from '../../components/ui/Icon';
 import Spinner from '../../components/ui/Spinner';
 import { btn, card } from '../../components/ui/styles';
+import {
+  SectionTitle,
+  Stepper,
+  ReviewBlock,
+  TimingsEditor,
+  UploadProgress,
+  VerifyFirstCard,
+  ConsentBox,
+} from '../../components/apply/ApplyParts';
 import useAuth from '../../hooks/useAuth';
 import useLanguage from '../../hooks/useLanguage';
 import { isFullyVerified } from '../../utils/verification';
+import { timingsAreValid, capturePhotoGps } from '../../utils/apply';
 import {
   SPECIALTIES,
   DOCTOR_LANGUAGES,
   GENDERS,
-  WEEK_DAYS,
   STATE_COUNCILS,
   MAX_CLINIC_PHOTOS,
 } from '../../constants/doctor';
@@ -84,9 +93,7 @@ const invalidFields = (step, { form, files, pin, consent }) => {
     if (form.clinicName.trim().length < 2) bad.push('clinicName');
     if (form.clinicAddress.trim().length < 10) bad.push('clinicAddress');
     if (!pin) bad.push('latitude');
-    if (!form.timings.length || form.timings.some((row) => !row.open || !row.close || row.open >= row.close)) {
-      bad.push('timings');
-    }
+    if (!timingsAreValid(form.timings)) bad.push('timings');
     if (!files.clinicPhotos.length) bad.push('clinicPhotos');
     if (!files.addressProof.length) bad.push('addressProof');
   }
@@ -94,16 +101,7 @@ const invalidFields = (step, { form, files, pin, consent }) => {
   return bad;
 };
 
-// Small building blocks used only on this page
-function SectionTitle({ title, desc }) {
-  return (
-    <div className="mb-6">
-      <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-      {desc && <p className="mt-1 text-slate-600">{desc}</p>}
-    </div>
-  );
-}
-
+// Pick one or more options as big tap-friendly chips
 function ChoiceChips({ options, selected, onToggle, error, label }) {
   return (
     <fieldset className="space-y-2">
@@ -131,27 +129,6 @@ function ChoiceChips({ options, selected, onToggle, error, label }) {
       </div>
       {error && <p className="text-sm font-medium text-red-600">{error}</p>}
     </fieldset>
-  );
-}
-
-function ReviewBlock({ title, onEdit, editLabel, rows }) {
-  return (
-    <div className="rounded-xl border border-slate-200 p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="font-semibold text-slate-900">{title}</h3>
-        <button type="button" onClick={onEdit} className="text-sm font-semibold text-emerald-700 hover:underline">
-          {editLabel}
-        </button>
-      </div>
-      <dl className="divide-y divide-slate-100 text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 py-2">
-            <dt className="text-slate-500">{label}</dt>
-            <dd className="text-right font-medium text-slate-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   );
 }
 
@@ -220,13 +197,7 @@ export default function DoctorApply() {
   // When clinic photos are added, record where the phone is right now.
   // The admin compares this with the map pin (photos taken far away are suspicious).
   const updateClinicPhotos = (value) => {
-    if (value.length > files.clinicPhotos.length && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (result) => setPhotoGps({ lat: result.coords.latitude, lng: result.coords.longitude }),
-        () => {}, // location denied: photos still upload, the admin just checks them manually
-        { enableHighAccuracy: true, timeout: 15000 }
-      );
-    }
+    if (value.length > files.clinicPhotos.length) capturePhotoGps(setPhotoGps);
     updateFiles('clinicPhotos', value);
   };
 
@@ -236,27 +207,6 @@ export default function DoctorApply() {
       form.languages.includes(language)
         ? form.languages.filter((l) => l !== language)
         : [...form.languages, language]
-    );
-
-  const updateTiming = (index, field, value) => {
-    update(
-      'timings',
-      form.timings.map((row, i) => (i === index ? { ...row, [field]: value } : row))
-    );
-  };
-  const addTiming = () => {
-    const usedDays = form.timings.map((row) => row.day);
-    const nextDay = WEEK_DAYS.find((day) => !usedDays.includes(day)) || 'Mon';
-    const last = form.timings[form.timings.length - 1];
-    update('timings', [
-      ...form.timings,
-      { day: nextDay, open: last?.open || '10:00', close: last?.close || '13:00' },
-    ]);
-  };
-  const removeTiming = (index) =>
-    update(
-      'timings',
-      form.timings.filter((_, i) => i !== index)
     );
 
   const messagesFor = (fields) => Object.fromEntries(fields.map((field) => [field, t(`apply.errors.${field}`)]));
@@ -337,20 +287,7 @@ export default function DoctorApply() {
 
   // ----- Screens before the form -----
   if (!isFullyVerified(user)) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-12">
-        <div className={`${card} p-8 text-center`}>
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
-            <Icon name="shieldCheck" className="h-7 w-7" />
-          </span>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">{t('apply.verifyFirst.title')}</h1>
-          <p className="mt-2 text-slate-600">{t('apply.verifyFirst.desc')}</p>
-          <Link to="/verify" className={`${btn.primary} ${btn.md} mt-6`}>
-            {t('apply.verifyFirst.button')}
-          </Link>
-        </div>
-      </div>
-    );
+    return <VerifyFirstCard desc={t('apply.verifyFirst.desc')} />;
   }
 
   if (loading) {
@@ -393,31 +330,7 @@ export default function DoctorApply() {
           </div>
         )}
 
-        {/* Stepper */}
-        <ol className="mt-6 grid grid-cols-4 gap-2">
-          {stepNames.map((name, index) => {
-            const done = index < step;
-            const current = index === step;
-            return (
-              <li key={name} className="flex flex-col items-center gap-1.5 text-center">
-                <span
-                  className={`grid h-10 w-10 place-items-center rounded-full border-2 transition ${
-                    done
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : current
-                        ? 'border-emerald-600 bg-white text-emerald-700'
-                        : 'border-slate-300 bg-white text-slate-400'
-                  }`}
-                >
-                  <Icon name={done ? 'check' : STEP_ICONS[index]} className="h-5 w-5" />
-                </span>
-                <span className={`text-xs font-semibold sm:text-sm ${current ? 'text-slate-900' : 'text-slate-500'}`}>
-                  {name}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <Stepper names={stepNames} icons={STEP_ICONS} step={step} />
 
         <form onSubmit={submit} noValidate className={`${card} mt-6 p-6 sm:p-8`}>
           <p className="mb-1 text-sm font-semibold text-emerald-700">
@@ -575,63 +488,12 @@ export default function DoctorApply() {
                   />
                 </div>
 
-                {/* Timings */}
-                <fieldset className="space-y-3">
-                  <legend className="text-sm font-medium text-slate-700">{t('apply.clinic.timings')}</legend>
-                  {form.timings.map((row, index) => (
-                    <div key={index} className="flex flex-wrap items-end gap-2">
-                      <label className="flex flex-col gap-1 text-xs text-slate-500">
-                        {t('apply.clinic.day')}
-                        <select
-                          value={row.day}
-                          onChange={(e) => updateTiming(index, 'day', e.target.value)}
-                          className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
-                        >
-                          {WEEK_DAYS.map((day) => (
-                            <option key={day} value={day}>
-                              {t(`days.${day}`)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="flex flex-col gap-1 text-xs text-slate-500">
-                        {t('apply.clinic.open')}
-                        <input
-                          type="time"
-                          value={row.open}
-                          onChange={(e) => updateTiming(index, 'open', e.target.value)}
-                          className="h-11 rounded-lg border border-slate-300 px-3 text-sm text-slate-900"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1 text-xs text-slate-500">
-                        {t('apply.clinic.close')}
-                        <input
-                          type="time"
-                          value={row.close}
-                          onChange={(e) => updateTiming(index, 'close', e.target.value)}
-                          className="h-11 rounded-lg border border-slate-300 px-3 text-sm text-slate-900"
-                        />
-                      </label>
-                      {form.timings.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeTiming(index)}
-                          aria-label={t('apply.clinic.removeTiming')}
-                          className="grid h-11 w-11 place-items-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Icon name="trash" className="h-5 w-5" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  {form.timings.length < 14 && (
-                    <button type="button" onClick={addTiming} className={`${btn.ghost} ${btn.sm} text-emerald-700`}>
-                      <Icon name="plus" className="h-4 w-4" />
-                      {t('apply.clinic.addTiming')}
-                    </button>
-                  )}
-                  {errors.timings && <p className="text-sm font-medium text-red-600">{errors.timings}</p>}
-                </fieldset>
+                <TimingsEditor
+                  label={t('apply.clinic.timings')}
+                  timings={form.timings}
+                  onChange={(value) => update('timings', value)}
+                  error={errors.timings}
+                />
 
                 <ImagePicker
                   id="clinicPhotos"
@@ -706,23 +568,15 @@ export default function DoctorApply() {
                   ]}
                 />
 
-                <label
-                  className={`flex cursor-pointer gap-3 rounded-xl border p-4 text-sm ${
-                    errors.consent ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-slate-50'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => {
-                      setConsent(e.target.checked);
-                      clearError('consent');
-                    }}
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600"
-                  />
-                  <span className="text-slate-700">{t('apply.review.consent')}</span>
-                </label>
-                {errors.consent && <p className="text-sm font-medium text-red-600">{errors.consent}</p>}
+                <ConsentBox
+                  checked={consent}
+                  onChange={(value) => {
+                    setConsent(value);
+                    clearError('consent');
+                  }}
+                  text={t('apply.review.consent')}
+                  error={errors.consent}
+                />
               </div>
             </div>
           )}
@@ -730,16 +584,7 @@ export default function DoctorApply() {
           <div className="mt-6 space-y-4">
             <Alert>{serverError}</Alert>
 
-            {submitting && (
-              <div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
-                </div>
-                <p className="mt-1.5 text-sm text-slate-500">
-                  {progress < 100 ? t('apply.uploading', { progress }) : t('apply.saving')}
-                </p>
-              </div>
-            )}
+            {submitting && <UploadProgress progress={progress} />}
 
             <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-6">
               {step > 0 ? (

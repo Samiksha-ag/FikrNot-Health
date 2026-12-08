@@ -17,18 +17,19 @@ const ACTION_ICONS = {
   admin: ['shieldCheck', 'alert', 'fileCheck'],
 };
 
-// Where each quick action goes (null = not built yet, shows "Coming soon")
-const actionLinks = (role, doctorStatus) => {
-  if (role === 'doctor') {
-    const applyOrStatus = !doctorStatus || doctorStatus === 'rejected' ? '/doctor/apply' : '/doctor/status';
-    return [applyOrStatus, '/doctor/appointments', null];
-  }
+// Where each quick action goes (null = not built yet, shows "Coming soon").
+// providerStatus = a doctor's or lab's verification status (null = not applied yet).
+const actionLinks = (role, providerStatus) => {
+  const needsToApply = !providerStatus || providerStatus === 'rejected';
+  if (role === 'doctor') return [needsToApply ? '/doctor/apply' : '/doctor/status', '/doctor/appointments', null];
+  if (role === 'lab') return [needsToApply ? '/lab/apply' : '/lab/status', providerStatus ? '/lab/prices' : null, null];
   if (role === 'admin') return ['/admin', null, '/admin/audit'];
-  if (role === 'patient') return ['/doctors', null, '/appointments']; // lab tests come on Day 4
+  if (role === 'patient') return ['/doctors', null, '/appointments']; // lab test search comes next
   return [null, null, null];
 };
 
-const NEEDS_VERIFICATION = ['doctor', 'lab'];
+// Roles that need admin verification, and where their own application is loaded from
+const APPLICATION_URL = { doctor: '/doctors/application/me', lab: '/labs/application/me' };
 
 const initialsOf = (name = '') =>
   name
@@ -46,23 +47,25 @@ export default function Dashboard() {
   const verified = isFullyVerified(user);
   const actions = t(`dashboard.actions.${role}`);
 
-  // A doctor's verification status (null = not applied yet)
-  const [doctorStatus, setDoctorStatus] = useState(null);
+  // A doctor's or lab's verification status (null = not applied yet)
+  const [providerStatus, setProviderStatus] = useState(null);
   useEffect(() => {
-    if (role !== 'doctor') return undefined;
+    if (!APPLICATION_URL[role]) return undefined;
     let active = true;
     api
-      .get('/doctors/application/me')
-      .then(({ data }) => active && setDoctorStatus(data.application?.verificationStatus || null))
+      .get(APPLICATION_URL[role])
+      .then(({ data }) => active && setProviderStatus(data.application?.verificationStatus || null))
       .catch(() => {}); // the dashboard still works; the status page shows real errors
     return () => {
       active = false;
     };
   }, [role]);
 
-  const links = actionLinks(role, doctorStatus);
+  const links = actionLinks(role, providerStatus);
   const nextText =
-    role === 'doctor' && doctorStatus ? t(`dashboard.next.doctorStatus.${doctorStatus}`) : t(`dashboard.next.${role}`);
+    APPLICATION_URL[role] && providerStatus
+      ? t(`dashboard.next.${role}Status.${providerStatus}`)
+      : t(`dashboard.next.${role}`);
   const languageLabel = LANGUAGES.find((l) => l.code === user.preferredLanguage)?.label;
 
   const details = [
@@ -126,10 +129,10 @@ export default function Dashboard() {
                   <h2 className="font-semibold text-slate-900">{t('dashboard.next.title')}</h2>
                   <p className="mt-1 leading-relaxed text-slate-600">{nextText}</p>
 
-                  {NEEDS_VERIFICATION.includes(role) && (
+                  {APPLICATION_URL[role] && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                       <span className="text-slate-500">{t('dashboard.status.label')}:</span>
-                      <StatusBadge status={role === 'doctor' ? doctorStatus || 'notApplied' : 'notApplied'} />
+                      <StatusBadge status={providerStatus || 'notApplied'} />
                     </div>
                   )}
                   {links[0] && (

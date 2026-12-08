@@ -3,7 +3,7 @@ import { SPECIALTIES, DOCTOR_LANGUAGES, GENDERS, STATE_COUNCILS, WEEK_DAYS } fro
 
 // Forms with files arrive as multipart/form-data, so every field is a string.
 // Lists (languages, timings) are sent as JSON strings and parsed here.
-const parseJsonList = (value) => {
+export const parseJsonList = (value) => {
   if (Array.isArray(value)) return value;
   try {
     const parsed = JSON.parse(value);
@@ -13,7 +13,19 @@ const parseJsonList = (value) => {
   }
 };
 
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Opening days and times, sent as a JSON list: [{ day: 'Mon', open: '10:00', close: '13:00' }]
+export const timingsRule = (message) =>
+  body('timings')
+    .customSanitizer(parseJsonList)
+    .custom(
+      (list) =>
+        list.length > 0 &&
+        list.length <= 21 &&
+        list.every((t) => WEEK_DAYS.includes(t?.day) && TIME.test(t?.open) && TIME.test(t?.close) && t.open < t.close)
+    )
+    .withMessage(message);
 
 export const applicationRules = [
   // Professional details
@@ -51,14 +63,7 @@ export const applicationRules = [
     .withMessage('Enter the full clinic address (at least 10 characters)'),
   body('latitude').isFloat({ min: -90, max: 90 }).withMessage('Pin your clinic on the map').toFloat(),
   body('longitude').isFloat({ min: -180, max: 180 }).withMessage('Pin your clinic on the map').toFloat(),
-  body('timings')
-    .customSanitizer(parseJsonList)
-    .custom(
-      (list) =>
-        list.length > 0 &&
-        list.every((t) => WEEK_DAYS.includes(t?.day) && TIME.test(t?.open) && TIME.test(t?.close) && t.open < t.close)
-    )
-    .withMessage('Add your clinic days and timings (closing time must be after opening time)'),
+  timingsRule('Add your clinic days and timings (closing time must be after opening time)'),
 
   // Where the phone was when the clinic photos were taken (optional: user may deny location)
   body('photoLatitude').optional({ values: 'falsy' }).isFloat({ min: -90, max: 90 }).toFloat(),

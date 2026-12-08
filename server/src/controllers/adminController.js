@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { DoctorProfile, Clinic, AuditLog } from '../models/index.js';
+import { DoctorProfile, Clinic, Lab, AuditLog } from '../models/index.js';
 import { viewUrl, SIGNED_LINK_MINUTES } from '../services/storage.js';
 import { distanceInMetres } from '../utils/geo.js';
 import { NMC_REGISTER_URL, VERIFICATION_STATUS } from '../constants.js';
@@ -7,7 +7,7 @@ import { NMC_REGISTER_URL, VERIFICATION_STATUS } from '../constants.js';
 const REVERIFY_AFTER_DAYS = 365;
 const PHOTO_NEAR_PIN_METRES = 300;
 
-// Which actions are allowed from which status, and where they lead
+// Which actions are allowed from which status, and where they lead (same for doctors and labs)
 const TRANSITIONS = {
   approve: { from: ['pending'], to: 'verified' },
   reject: { from: ['pending'], to: 'rejected' },
@@ -17,20 +17,85 @@ const TRANSITIONS = {
 
 const USER_FIELDS = 'name phone email phoneVerified emailVerified createdAt';
 
+const httpError = (status, message) => Object.assign(new Error(message), { status });
+
+// Count applications per status, e.g. { pending: 2, verified: 5, rejected: 0, suspended: 0 }
+const countByStatus = async (Model) => {
+  const counts = await Model.aggregate([{ $group: { _id: '$verificationStatus', count: { $sum: 1 } } }]);
+  const result = Object.fromEntries(VERIFICATION_STATUS.map((s) => [s, 0]));
+  counts.forEach((c) => {
+    result[c._id] = c.count;
+  });
+  return result;
+};
+
+const statusFromQuery = (value) => (VERIFICATION_STATUS.includes(value) ? value : 'pending');
+
+// For each photo: how far from the map pin was the phone when it was taken?
+const photosWithDistance = (photos = [], pinLat, pinLng) =>
+  photos.map((photo) => {
+    const hasGps = typeof photo.latitude === 'number' && typeof photo.longitude === 'number';
+    const distance = hasGps ? distanceInMetres(photo.latitude, photo.longitude, pinLat, pinLng) : null;
+    return {
+      url: viewUrl(photo.file),
+      takenAt: photo.takenAt,
+      distanceFromPinMetres: distance,
+      nearPin: distance === null ? null : distance <= PHOTO_NEAR_PIN_METRES,
+    };
+  });
+
+const historyFor = async (targetType, targetId) => {
+  const history = await AuditLog.find({ targetType, targetId }).sort({ timestamp: -1 }).populate('admin', 'name').lean();
+  return history.map((h) => ({
+    action: h.action,
+    reason: h.reason,
+    admin: h.admin?.name || 'Unknown admin',
+    timestamp: h.timestamp,
+  }));
+};
+
+// Approve / reject / suspend / reinstate a doctor or lab.
+// The status change and its audit log entry are saved together in one transaction.
+const changeStatus = async ({ Model, targetType, id, action, reason, adminId }) => {
+  const rule = TRANSITIONS[action];
+  let updated;
+  await mongoose.connection.transaction(async (session) => {
+    const item = await Model.findById(id).session(session);
+    if (!item) throw httpError(404, 'Application not found');
+    if (!rule.from.includes(item.verificationStatus)) {
+      throw httpError(409, `Cannot ${action} an application that is ${item.verificationStatus}`);
+    }
+
+    item.verificationStatus = rule.to;
+    if (action === 'approve' || action === 'reinstate') {
+      item.verifiedAt = new Date();
+      item.reVerifyBy = new Date(Date.now() + REVERIFY_AFTER_DAYS * 24 * 60 * 60 * 1000);
+      item.rejectionReason = undefined;
+      item.suspensionReason = undefined;
+    }
+    if (action === 'reject') item.rejectionReason = reason;
+    if (action === 'suspend') item.suspensionReason = reason;
+    updated = await item.save({ session });
+
+    await AuditLog.create(
+      [{ admin: adminId, action, targetType, targetId: item._id, reason: reason || undefined }],
+      { session }
+    );
+  });
+  return { message: `Application ${rule.to}`, verificationStatus: updated.verificationStatus };
+};
+
 // GET /api/admin/stats
 export const getStats = async (req, res) => {
-  const counts = await DoctorProfile.aggregate([{ $group: { _id: '$verificationStatus', count: { $sum: 1 } } }]);
-  const doctors = Object.fromEntries(VERIFICATION_STATUS.map((s) => [s, 0]));
-  counts.forEach((c) => {
-    doctors[c._id] = c.count;
-  });
-  res.json({ doctors });
+  const [doctors, labs] = await Promise.all([countByStatus(DoctorProfile), countByStatus(Lab)]);
+  res.json({ doctors, labs });
 };
+
+// ===================== Doctors =====================
 
 // GET /api/admin/doctors?status=pending
 export const listDoctors = async (req, res) => {
-  const status = VERIFICATION_STATUS.includes(req.query.status) ? req.query.status : 'pending';
-
+  const status = statusFromQuery(req.query.status);
   const profiles = await DoctorProfile.find({ verificationStatus: status })
     .sort({ submittedAt: status === 'pending' ? 1 : -1 }) // pending: oldest first (fair queue)
     .limit(100)
@@ -68,11 +133,6 @@ export const getDoctorDetail = async (req, res) => {
   const clinic = await Clinic.findOne({ doctor: profile._id }).lean();
   const [pinLng, pinLat] = clinic?.location?.coordinates || [];
 
-  const history = await AuditLog.find({ targetType: 'DoctorProfile', targetId: profile._id })
-    .sort({ timestamp: -1 })
-    .populate('admin', 'name')
-    .lean();
-
   res.json({
     doctor: {
       id: profile._id,
@@ -105,94 +165,119 @@ export const getDoctorDetail = async (req, res) => {
       address: clinic.address,
       latitude: pinLat,
       longitude: pinLng,
-      // For each photo: how far from the map pin was the phone when it was taken?
-      photos: clinic.photos.map((photo) => {
-        const hasGps = typeof photo.latitude === 'number' && typeof photo.longitude === 'number';
-        const distance = hasGps ? distanceInMetres(photo.latitude, photo.longitude, pinLat, pinLng) : null;
-        return {
-          url: viewUrl(photo.file),
-          takenAt: photo.takenAt,
-          distanceFromPinMetres: distance,
-          nearPin: distance === null ? null : distance <= PHOTO_NEAR_PIN_METRES,
-        };
-      }),
+      photos: photosWithDistance(clinic.photos, pinLat, pinLng),
     },
     nmcRegisterUrl: NMC_REGISTER_URL,
-    history: history.map((h) => ({
-      action: h.action,
-      reason: h.reason,
-      admin: h.admin?.name || 'Unknown admin',
-      timestamp: h.timestamp,
-    })),
+    history: await historyFor('DoctorProfile', profile._id),
   });
 };
 
 // PATCH /api/admin/doctors/:id/status   body: { action, reason }
 export const updateDoctorStatus = async (req, res) => {
-  const { action, reason } = req.body;
-  const rule = TRANSITIONS[action];
-
-  let updated;
-  await mongoose.connection.transaction(async (session) => {
-    const profile = await DoctorProfile.findById(req.params.id).session(session);
-    if (!profile) {
-      const error = new Error('Application not found');
-      error.status = 404;
-      throw error;
-    }
-    if (!rule.from.includes(profile.verificationStatus)) {
-      const error = new Error(`Cannot ${action} an application that is ${profile.verificationStatus}`);
-      error.status = 409;
-      throw error;
-    }
-
-    profile.verificationStatus = rule.to;
-    if (action === 'approve' || action === 'reinstate') {
-      profile.verifiedAt = new Date();
-      profile.reVerifyBy = new Date(Date.now() + REVERIFY_AFTER_DAYS * 24 * 60 * 60 * 1000);
-      profile.rejectionReason = undefined;
-      profile.suspensionReason = undefined;
-    }
-    if (action === 'reject') profile.rejectionReason = reason;
-    if (action === 'suspend') profile.suspensionReason = reason;
-    updated = await profile.save({ session });
-
-    // Every admin action is recorded. Same transaction: no status change without a log entry.
-    await AuditLog.create(
-      [
-        {
-          admin: req.user._id,
-          action,
-          targetType: 'DoctorProfile',
-          targetId: profile._id,
-          reason: reason || undefined,
-        },
-      ],
-      { session }
-    );
+  const result = await changeStatus({
+    Model: DoctorProfile,
+    targetType: 'DoctorProfile',
+    id: req.params.id,
+    action: req.body.action,
+    reason: req.body.reason,
+    adminId: req.user._id,
   });
+  res.json(result);
+};
+
+// ===================== Labs =====================
+
+// GET /api/admin/labs?status=pending
+export const listLabs = async (req, res) => {
+  const status = statusFromQuery(req.query.status);
+  const labs = await Lab.find({ verificationStatus: status })
+    .sort({ submittedAt: status === 'pending' ? 1 : -1 })
+    .limit(100)
+    .populate('user', USER_FIELDS)
+    .lean();
 
   res.json({
-    message: `Application ${rule.to}`,
-    verificationStatus: updated.verificationStatus,
+    status,
+    labs: labs.map((lab) => ({
+      id: lab._id,
+      user: lab.user,
+      name: lab.name,
+      address: lab.address,
+      registrationNumber: lab.registrationNumber,
+      registeredWith: lab.registeredWith,
+      nablAccredited: lab.nablAccredited,
+      verificationStatus: lab.verificationStatus,
+      submittedAt: lab.submittedAt,
+      verifiedAt: lab.verifiedAt,
+    })),
   });
 };
 
+// GET /api/admin/labs/:id
+export const getLabDetail = async (req, res) => {
+  const lab = await Lab.findById(req.params.id).populate('user', USER_FIELDS).lean();
+  if (!lab) return res.status(404).json({ message: 'Application not found' });
+  const [pinLng, pinLat] = lab.location.coordinates;
+
+  res.json({
+    lab: {
+      id: lab._id,
+      user: lab.user,
+      name: lab.name,
+      address: lab.address,
+      latitude: pinLat,
+      longitude: pinLng,
+      timings: lab.timings,
+      registrationNumber: lab.registrationNumber,
+      registeredWith: lab.registeredWith,
+      nablAccredited: lab.nablAccredited,
+      nablCertificateNumber: lab.nablCertificateNumber,
+      verificationStatus: lab.verificationStatus,
+      rejectionReason: lab.rejectionReason,
+      suspensionReason: lab.suspensionReason,
+      submittedAt: lab.submittedAt,
+      verifiedAt: lab.verifiedAt,
+      reVerifyBy: lab.reVerifyBy,
+      documents: {
+        registrationCertificate: viewUrl(lab.documents?.registrationCertificate),
+        addressProof: viewUrl(lab.documents?.addressProof),
+        linksExpireInMinutes: SIGNED_LINK_MINUTES,
+      },
+      photos: photosWithDistance(lab.photos, pinLat, pinLng),
+    },
+    history: await historyFor('Lab', lab._id),
+  });
+};
+
+// PATCH /api/admin/labs/:id/status   body: { action, reason }
+export const updateLabStatus = async (req, res) => {
+  const result = await changeStatus({
+    Model: Lab,
+    targetType: 'Lab',
+    id: req.params.id,
+    action: req.body.action,
+    reason: req.body.reason,
+    adminId: req.user._id,
+  });
+  res.json(result);
+};
+
+// ===================== Audit log =====================
+
 // GET /api/admin/audit-logs
 export const listAuditLogs = async (req, res) => {
-  const logs = await AuditLog.find()
-    .sort({ timestamp: -1 })
-    .limit(100)
-    .populate('admin', 'name')
-    .lean();
+  const logs = await AuditLog.find().sort({ timestamp: -1 }).limit(100).populate('admin', 'name').lean();
 
-  // Attach the doctor's name so the log is readable
-  const doctorIds = logs.filter((l) => l.targetType === 'DoctorProfile').map((l) => l.targetId);
-  const doctors = await DoctorProfile.find({ _id: { $in: doctorIds } })
-    .populate('user', 'name')
-    .select('user registrationNumber')
-    .lean();
-  const nameById = new Map(doctors.map((d) => [String(d._id), d.user?.name]));
+  // Attach readable names: "Dr. <name>" for doctors, the lab name for labs
+  const idsOf = (type) => logs.filter((l) => l.targetType === type).map((l) => l.targetId);
+  const [doctors, labs] = await Promise.all([
+    DoctorProfile.find({ _id: { $in: idsOf('DoctorProfile') } }).populate('user', 'name').select('user').lean(),
+    Lab.find({ _id: { $in: idsOf('Lab') } }).select('name').lean(),
+  ]);
+  const nameById = new Map([
+    ...doctors.map((d) => [String(d._id), d.user?.name ? `Dr. ${d.user.name}` : null]),
+    ...labs.map((l) => [String(l._id), l.name]),
+  ]);
 
   res.json({
     logs: logs.map((l) => ({

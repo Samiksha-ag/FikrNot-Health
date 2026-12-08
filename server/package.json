@@ -9,7 +9,8 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "sync-indexes": "node scripts/syncIndexes.js",
-    "create-admin": "node scripts/createAdmin.js"
+    "create-admin": "node scripts/createAdmin.js",
+    "seed-tests": "node scripts/seedTests.js"
   },
   "engines": {
     "node": ">=20"

@@ -38,3 +38,10 @@ export const multerMessage = (error) => {
       return 'There was a problem with the uploaded files';
   }
 };
+
+// The files a lab sends with its application
+export const labApplicationUpload = upload.fields([
+  { name: 'registrationCertificate', maxCount: 1 },
+  { name: 'addressProof', maxCount: 1 },
+  { name: 'labPhotos', maxCount: 4 },
+]);

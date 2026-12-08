@@ -6,6 +6,7 @@ import Alert from '../../components/ui/Alert';
 import Icon from '../../components/ui/Icon';
 import Spinner from '../../components/ui/Spinner';
 import { btn, card } from '../../components/ui/styles';
+import { daysAgo } from '../../utils/admin';
 
 // Admin screens are English-only: they are used by the FikrNot team, not by patients.
 
@@ -16,27 +17,80 @@ const TABS = [
   { status: 'suspended', label: 'Suspended', icon: 'alert', tone: 'text-slate-600 bg-slate-100' },
 ];
 
-const daysAgo = (date) => {
-  const days = Math.floor((Date.now() - new Date(date).getTime()) / 86400000);
-  if (days <= 0) return 'today';
-  return days === 1 ? '1 day ago' : `${days} days ago`;
+// Doctors and labs share the same verification flow; only the list rows differ
+const KINDS = {
+  doctors: { label: 'Doctors', icon: 'stethoscope', listKey: 'doctors', intro: 'A doctor is shown to patients only after you approve them here.' },
+  labs: { label: 'Labs', icon: 'flask', listKey: 'labs', intro: "A lab's tests and prices are shown to patients only after you approve it here." },
 };
+
+function DoctorRow({ doctor }) {
+  return (
+    <Link to={`/admin/doctors/${doctor.id}`} className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold text-slate-900">Dr. {doctor.user?.name || 'Unknown'}</p>
+          <StatusBadge status={doctor.verificationStatus} />
+        </div>
+        <p className="mt-0.5 text-sm text-slate-600">
+          {doctor.specialty} · {doctor.qualification} · Reg. {doctor.registrationNumber} ({doctor.stateCouncil})
+        </p>
+        {doctor.clinic && (
+          <p className="mt-0.5 truncate text-sm text-slate-500">
+            {doctor.clinic.name}, {doctor.clinic.address}
+          </p>
+        )}
+      </div>
+      <RowEnd submittedAt={doctor.submittedAt} />
+    </Link>
+  );
+}
+
+function LabRow({ lab }) {
+  return (
+    <Link to={`/admin/labs/${lab.id}`} className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold text-slate-900">{lab.name}</p>
+          <StatusBadge status={lab.verificationStatus} />
+          {lab.nablAccredited && (
+            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">NABL claimed</span>
+          )}
+        </div>
+        <p className="mt-0.5 text-sm text-slate-600">
+          Reg. {lab.registrationNumber} ({lab.registeredWith}) · Contact: {lab.user?.name || 'Unknown'}
+        </p>
+        <p className="mt-0.5 truncate text-sm text-slate-500">{lab.address}</p>
+      </div>
+      <RowEnd submittedAt={lab.submittedAt} />
+    </Link>
+  );
+}
+
+function RowEnd({ submittedAt }) {
+  return (
+    <div className="flex items-center gap-3 text-sm text-slate-500">
+      <span>Submitted {daysAgo(submittedAt)}</span>
+      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+        Review <Icon name="arrowRight" className="h-4 w-4" />
+      </span>
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const status = TABS.some((tab) => tab.status === searchParams.get('status'))
-    ? searchParams.get('status')
-    : 'pending';
+  const kind = searchParams.get('type') === 'labs' ? 'labs' : 'doctors';
+  const status = TABS.some((tab) => tab.status === searchParams.get('status')) ? searchParams.get('status') : 'pending';
 
   const [stats, setStats] = useState(null);
-  const [doctors, setDoctors] = useState([]);
+  const [list, setList] = useState({ key: null, items: [] }); // key = which kind+status these rows belong to
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     api
       .get('/admin/stats')
-      .then(({ data }) => setStats(data.doctors))
+      .then(({ data }) => setStats(data))
       .catch(() => {}); // the list below shows any real error
   }, []);
 
@@ -45,14 +99,18 @@ export default function AdminDashboard() {
     setLoading(true);
     setError('');
     api
-      .get('/admin/doctors', { params: { status } })
-      .then(({ data }) => active && setDoctors(data.doctors))
+      .get(`/admin/${kind}`, { params: { status } })
+      .then(({ data }) => active && setList({ key: `${kind}:${status}`, items: data[KINDS[kind].listKey] }))
       .catch((err) => active && setError(getErrorMessage(err)))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [status]);
+  }, [kind, status]);
+
+  const select = (next) => setSearchParams({ ...(kind === 'labs' ? { type: 'labs' } : {}), status, ...next });
+  const kindStats = stats?.[kind];
+  const items = list.key === `${kind}:${status}` ? list.items : [];
 
   return (
     <div className="bg-slate-50">
@@ -60,10 +118,8 @@ export default function AdminDashboard() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-emerald-700">Admin</p>
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Doctor verification</h1>
-            <p className="mt-1 text-slate-600">
-              A doctor is shown to patients only after you approve them here.
-            </p>
+            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Verification</h1>
+            <p className="mt-1 text-slate-600">{KINDS[kind].intro}</p>
           </div>
           <Link to="/admin/audit" className={`${btn.secondary} ${btn.sm}`}>
             <Icon name="list" className="h-4 w-4" />
@@ -71,15 +127,41 @@ export default function AdminDashboard() {
           </Link>
         </div>
 
+        {/* Doctors / Labs switch, with the pending count on each */}
+        <div role="tablist" className="mt-6 inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+          {Object.entries(KINDS).map(([key, value]) => {
+            const active = key === kind;
+            const pending = stats?.[key]?.pending;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSearchParams(key === 'labs' ? { type: 'labs', status: 'pending' } : { status: 'pending' })}
+                className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${
+                  active ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Icon name={value.icon} className="h-4 w-4" />
+                {value.label}
+                {pending > 0 && (
+                  <span className={`rounded-full px-1.5 text-xs ${active ? 'bg-white/25' : 'bg-amber-100 text-amber-800'}`}>{pending}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Stat cards double as tabs */}
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {TABS.map((tab) => {
             const active = tab.status === status;
             return (
               <button
                 key={tab.status}
                 type="button"
-                onClick={() => setSearchParams({ status: tab.status })}
+                onClick={() => select({ status: tab.status })}
                 aria-pressed={active}
                 className={`${card} flex items-center gap-3 p-4 text-left transition ${
                   active ? 'ring-2 ring-emerald-500' : 'hover:border-slate-300'
@@ -89,7 +171,7 @@ export default function AdminDashboard() {
                   <Icon name={tab.icon} className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-2xl font-bold text-slate-900">{stats ? stats[tab.status] : '–'}</span>
+                  <span className="block text-2xl font-bold text-slate-900">{kindStats ? kindStats[tab.status] : '–'}</span>
                   <span className="text-sm text-slate-500">{tab.label}</span>
                 </span>
               </button>
@@ -100,54 +182,28 @@ export default function AdminDashboard() {
         <section className={`${card} mt-6 overflow-hidden`}>
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="font-semibold text-slate-900">
-              {TABS.find((tab) => tab.status === status).label} applications
+              {TABS.find((tab) => tab.status === status).label} {kind === 'labs' ? 'lab' : 'doctor'} applications
               {status === 'pending' && <span className="ml-2 text-sm font-normal text-slate-500">(oldest first)</span>}
             </h2>
           </div>
 
-          {loading ? (
-            <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
-              <Spinner /> Loading…
-            </div>
-          ) : error ? (
+          {error && !loading ? (
             <div className="p-5">
               <Alert>{error}</Alert>
             </div>
-          ) : doctors.length === 0 ? (
+          ) : loading || list.key !== `${kind}:${status}` ? (
+            <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+              <Spinner /> Loading…
+            </div>
+          ) : items.length === 0 ? (
             <div className="py-16 text-center text-slate-500">
               <Icon name="checkCircle" className="mx-auto h-10 w-10 text-slate-300" />
               <p className="mt-2">Nothing here right now.</p>
             </div>
           ) : (
             <ul className="divide-y divide-slate-100">
-              {doctors.map((doctor) => (
-                <li key={doctor.id}>
-                  <Link
-                    to={`/admin/doctors/${doctor.id}`}
-                    className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50 sm:flex-row sm:items-center"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-slate-900">Dr. {doctor.user?.name || 'Unknown'}</p>
-                        <StatusBadge status={doctor.verificationStatus} />
-                      </div>
-                      <p className="mt-0.5 text-sm text-slate-600">
-                        {doctor.specialty} · {doctor.qualification} · Reg. {doctor.registrationNumber} ({doctor.stateCouncil})
-                      </p>
-                      {doctor.clinic && (
-                        <p className="mt-0.5 truncate text-sm text-slate-500">
-                          {doctor.clinic.name}, {doctor.clinic.address}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-slate-500">
-                      <span>Submitted {daysAgo(doctor.submittedAt)}</span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                        Review <Icon name="arrowRight" className="h-4 w-4" />
-                      </span>
-                    </div>
-                  </Link>
-                </li>
+              {items.map((item) => (
+                <li key={item.id}>{kind === 'labs' ? <LabRow lab={item} /> : <DoctorRow doctor={item} />}</li>
               ))}
             </ul>
           )}
