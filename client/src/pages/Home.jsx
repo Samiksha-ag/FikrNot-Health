@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import Icon from '../components/ui/Icon';
 import DemoWalkthrough from '../components/DemoWalkthrough';
 import Testimonials from '../components/Testimonials';
+import PilotStatus from '../components/PilotStatus';
 import { btn } from '../components/ui/styles';
 import useAuth from '../hooks/useAuth';
 import useLanguage from '../hooks/useLanguage';
@@ -68,6 +69,9 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+
+            {/* Honest status: real verified providers vs sample (Demo) data */}
+            <PilotStatus />
           </div>
 
           {/* Verification card: shows how trust is built */}

@@ -15,6 +15,7 @@ import reviewRoutes from './routes/reviewRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import feedbackRoutes from './routes/feedbackRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
 import { multerMessage } from './middleware/upload.js';
 
 // Load variables from server/.env into process.env
@@ -65,6 +66,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/feedback', feedbackRoutes);
+app.use('/api/stats', statsRoutes);
 
 // Unknown routes
 app.use((req, res) => {

@@ -53,7 +53,7 @@ export default function LabProfile() {
     );
   }
 
-  const v = lab.verification;
+  const v = lab.verification || {}; // null for demo labs (never checked)
   const today = weekdayOf(todayIST());
   const highlighted = lab.prices.find((p) => p.test.id === highlightTest);
   const checks = [

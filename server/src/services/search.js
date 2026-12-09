@@ -27,7 +27,7 @@ export const publicDoctor = (profile) => ({
   timings: profile.timings,
   ratingAvg: profile.ratingAvg,
   ratingCount: profile.ratingCount,
-  verifiedAt: profile.verifiedAt,
+  verifiedAt: profile.isDemo ? null : profile.verifiedAt, // sample data is never "verified"
   isDemo: Boolean(profile.isDemo), // sample data: the app shows a "Demo" badge
 });
 
@@ -47,7 +47,7 @@ export const publicLab = (lab) => ({
   longitude: lab.location.coordinates[0],
   timings: lab.timings,
   nablAccredited: lab.nablAccredited,
-  verifiedAt: lab.verifiedAt,
+  verifiedAt: lab.isDemo ? null : lab.verifiedAt, // sample data is never "verified"
   isDemo: Boolean(lab.isDemo), // sample data: the app shows a "Demo" badge
 });
 

@@ -51,7 +51,7 @@ const en = {
   },
 
   home: {
-    badge: 'Every doctor verified by our team',
+    badge: 'Real doctors are listed only after 3 checks',
     title: 'Trusted doctors and affordable lab tests, close to home',
     subtitle:
       'Find verified doctors near you, compare lab test prices and book a visit in minutes. No guesswork, no hidden charges.',
@@ -103,6 +103,12 @@ const en = {
       title: 'Your safety comes first',
       desc: 'Before every booking we check for danger signs like chest pain or breathing trouble. If anything looks serious, we guide you to a hospital or 108 instead of a clinic visit.',
       call: 'Call 108',
+    },
+    pilot: {
+      label: 'Pilot status:',
+      demoOnly: 'no real doctors or labs are listed yet. The {demoDoctors} doctors and {demoLabs} labs you can see now are sample profiles marked Demo, to show how FikrNot works.',
+      mixed: '{doctors} real doctors and {labs} real labs verified so far. Profiles marked Demo are sample data, not real.',
+      live: '{doctors} doctors and {labs} labs verified by our team so far.',
     },
     testimonials: {
       eyebrow: 'From our users',
@@ -972,7 +978,7 @@ const en = {
     askAgain: 'Ask another question',
     changeText: 'I want to change what I wrote',
     plainTitle: 'Want to search yourself?',
-    nearestDoctor: 'Nearest verified doctor',
+    nearestDoctor: 'Nearest doctor',
     cheapestLab: 'Cheapest lab test',
     limitNote: 'Free for everyone. Up to 10 questions an hour.',
   },
@@ -1093,7 +1099,7 @@ const hi = {
   },
 
   home: {
-    badge: 'हर डॉक्टर की जाँच हमारी टीम करती है',
+    badge: 'असली डॉक्टर 3 जाँच के बाद ही दिखते हैं',
     title: 'भरोसेमंद डॉक्टर और सस्ते लैब टेस्ट, आपके पास',
     subtitle:
       'पास के वेरिफाइड डॉक्टर खोजें, लैब टेस्ट के दाम मिलाएँ और कुछ ही मिनटों में विज़िट बुक करें। कोई अंदाज़ा नहीं, कोई छुपा चार्ज नहीं।',
@@ -1144,6 +1150,12 @@ const hi = {
       title: 'आपकी सुरक्षा सबसे पहले',
       desc: 'हर बुकिंग से पहले हम खतरे के लक्षण जाँचते हैं, जैसे सीने में दर्द या साँस की तकलीफ़। अगर कुछ गंभीर लगे, तो हम क्लिनिक की जगह अस्पताल या 108 की सलाह देते हैं।',
       call: '108 पर कॉल करें',
+    },
+    pilot: {
+      label: 'पायलट की स्थिति:',
+      demoOnly: 'अभी कोई असली डॉक्टर या लैब नहीं जोड़ी गई है। अभी दिखने वाले {demoDoctors} डॉक्टर और {demoLabs} लैब "Demo" सैंपल प्रोफ़ाइल हैं, ताकि आप देख सकें FikrNot कैसे काम करता है।',
+      mixed: 'अब तक {doctors} असली डॉक्टर और {labs} असली लैब वेरिफ़ाई हुए हैं। "Demo" लिखी प्रोफ़ाइल सैंपल डेटा हैं, असली नहीं।',
+      live: 'अब तक हमारी टीम ने {doctors} डॉक्टर और {labs} लैब वेरिफ़ाई किए हैं।',
     },
     testimonials: {
       eyebrow: 'हमारे यूज़र्स से',
@@ -2013,7 +2025,7 @@ const hi = {
     askAgain: 'दूसरा सवाल पूछें',
     changeText: 'मुझे अपना लिखा बदलना है',
     plainTitle: 'खुद खोजना चाहते हैं?',
-    nearestDoctor: 'सबसे पास का वेरिफाइड डॉक्टर',
+    nearestDoctor: 'सबसे पास का डॉक्टर',
     cheapestLab: 'सबसे सस्ता लैब टेस्ट',
     limitNote: 'सबके लिए मुफ़्त। एक घंटे में 10 सवाल तक।',
   },

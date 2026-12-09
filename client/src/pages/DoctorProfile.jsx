@@ -102,10 +102,10 @@ export default function DoctorProfile() {
     );
   }
 
-  const v = doctor.verification;
+  const v = doctor.verification || {}; // null for demo profiles (never checked)
   const clinic = doctor.clinic;
   const today = weekdayOf(todayIST());
-  const verifiedOn = new Date(v.verifiedAt).toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', {
+  const verifiedOn = v.verifiedAt && new Date(v.verifiedAt).toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

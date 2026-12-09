@@ -26,8 +26,9 @@ export const getPublicDoctor = async (req, res) => {
   res.json({
     doctor: {
       ...publicDoctor(profile),
-      // What the FikrNot team checked (shown as the "Verified" explanation)
-      verification: {
+      // What the FikrNot team checked (shown as the "Verified" explanation).
+      // Demo profiles were never checked, so they get no verification claims at all.
+      verification: profile.isDemo ? null : {
         registrationNumber: profile.registrationNumber,
         stateCouncil: profile.stateCouncil,
         identityChecked: true,

@@ -26,8 +26,9 @@ export const getPublicLab = async (req, res) => {
     lab: {
       ...publicLab(lab),
       photos: (lab.photos || []).map((photo) => photo.file?.url).filter(Boolean), // public photos only
-      // What the FikrNot team checked (shown as the "Verified" explanation)
-      verification: {
+      // What the FikrNot team checked (shown as the "Verified" explanation).
+      // Demo labs were never checked, so they get no verification claims at all.
+      verification: lab.isDemo ? null : {
         registrationNumber: lab.registrationNumber,
         registeredWith: lab.registeredWith,
         nablCertificateNumber: lab.nablAccredited ? lab.nablCertificateNumber : undefined,
