@@ -471,6 +471,10 @@ const en = {
     doctor:
       'This is sample data to show how FikrNot works. It is not a real doctor and was not verified. You can try booking, but no real visit will happen.',
     lab: 'This is sample data to show how FikrNot works. It is not a real lab and was not verified. You can try booking, but no real test will happen.',
+    doctorCount: '{count} doctors within {km} km',
+    labCount: '{count} labs within {km} km',
+    resultsNote: '{count} of these are marked Demo: sample data to show how FikrNot works. They are not real and were not checked by our team.',
+    resultsNoteOne: '1 of these is marked Demo: sample data to show how FikrNot works. It is not real and was not checked by our team.',
   },
 
   badge: {
@@ -1441,6 +1445,10 @@ const hi = {
     doctor:
       'यह FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा है। यह असली डॉक्टर नहीं है और वेरिफाई नहीं किया गया है। आप बुकिंग आज़मा सकते हैं, पर असली विज़िट नहीं होगी।',
     lab: 'यह FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा है। यह असली लैब नहीं है और वेरिफाई नहीं की गई है। आप बुकिंग आज़मा सकते हैं, पर असली टेस्ट नहीं होगा।',
+    doctorCount: '{km} km के अंदर {count} डॉक्टर',
+    labCount: '{km} km के अंदर {count} लैब',
+    resultsNote: 'इनमें से {count} पर डेमो लिखा है: FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा। ये असली नहीं हैं और हमारी टीम ने इनकी जाँच नहीं की है।',
+    resultsNoteOne: 'इनमें से 1 पर डेमो लिखा है: FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा। यह असली नहीं है और हमारी टीम ने इसकी जाँच नहीं की है।',
   },
 
   badge: {

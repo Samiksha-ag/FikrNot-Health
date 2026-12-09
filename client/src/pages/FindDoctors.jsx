@@ -5,6 +5,7 @@ import ResultsMap from '../components/map/ResultsMap';
 import LocationBar from '../components/search/LocationBar';
 import { FilterSelect, SortToggle, ListMapSwitch } from '../components/search/SearchParts';
 import { DoctorCard } from '../components/search/ResultCards';
+import { DemoResultsNote } from '../components/DemoBadge';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -156,7 +157,12 @@ export default function FindDoctors() {
               </div>
             ) : (
               <>
-                <p className="text-sm font-medium text-slate-600">{t(doctors.length === 1 ? 'search.countOne' : 'search.count', { count: doctors.length, km: radius })}</p>
+                <p className="text-sm font-medium text-slate-600">
+                  {doctors.some((doctor) => doctor.isDemo)
+                    ? t('demoData.doctorCount', { count: doctors.length, km: radius })
+                    : t(doctors.length === 1 ? 'search.countOne' : 'search.count', { count: doctors.length, km: radius })}
+                </p>
+                <DemoResultsNote results={doctors} />
                 {doctors.map((doctor) => (
                   <DoctorCard key={doctor.id} doctor={doctor} active={doctor.id === activeId} onHover={setActiveId} />
                 ))}

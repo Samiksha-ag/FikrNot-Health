@@ -5,6 +5,7 @@ import RedFlagCheck, { EmergencyPanel } from '../components/RedFlagCheck';
 import { VerifyPhoneCard } from '../components/booking/BookingParts';
 import LocationBar from '../components/search/LocationBar';
 import { DoctorCard, LabCard } from '../components/search/ResultCards';
+import { DemoResultsNote } from '../components/DemoBadge';
 import TextAreaField from '../components/TextAreaField';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
@@ -92,7 +93,12 @@ function Answer({ answer }) {
           {answer.hasLocation && (
             <div className="mt-3 grid gap-4">
               {answer.doctors.length ? (
-                answer.doctors.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} />)
+                <>
+                  <DemoResultsNote results={answer.doctors} />
+                  {answer.doctors.map((doctor) => (
+                    <DoctorCard key={doctor.id} doctor={doctor} />
+                  ))}
+                </>
               ) : (
                 <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{t('assistant.noDoctors', { type: typeLabel })}</p>
               )}
@@ -123,7 +129,12 @@ function Answer({ answer }) {
                 {answer.hasLocation && (
                   <div className="mt-3 grid gap-4">
                     {test.labs.length ? (
-                      test.labs.map((lab) => <LabCard key={lab.id} lab={lab} testId={test.id} />)
+                      <>
+                        <DemoResultsNote results={test.labs} />
+                        {test.labs.map((lab) => (
+                          <LabCard key={lab.id} lab={lab} testId={test.id} />
+                        ))}
+                      </>
                     ) : (
                       <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{t('assistant.noLabs')}</p>
                     )}

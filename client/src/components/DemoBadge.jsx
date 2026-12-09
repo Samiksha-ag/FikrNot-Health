@@ -17,6 +17,19 @@ export default function DemoBadge({ size = 'md' }) {
   );
 }
 
+// Shown above search results when some of them are demo data, so "verified" is never claimed for them
+export function DemoResultsNote({ results }) {
+  const { t } = useLanguage();
+  const count = results.filter((item) => item.isDemo).length;
+  if (!count) return null;
+  return (
+    <p className="flex gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+      <span>{t(count === 1 ? 'demoData.resultsNoteOne' : 'demoData.resultsNote', { count })}</span>
+    </p>
+  );
+}
+
 // Shown on a demo profile in place of "What FikrNot verified"
 export function DemoNotice({ kind }) {
   const { t } = useLanguage();

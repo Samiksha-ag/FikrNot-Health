@@ -5,6 +5,7 @@ import ResultsMap from '../components/map/ResultsMap';
 import LocationBar from '../components/search/LocationBar';
 import { FilterSelect, SortToggle, ListMapSwitch } from '../components/search/SearchParts';
 import { LabCard } from '../components/search/ResultCards';
+import { DemoResultsNote } from '../components/DemoBadge';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -261,8 +262,11 @@ export default function FindTests() {
                 ) : (
                   <>
                     <p className="text-sm font-medium text-slate-600">
-                      {t(labs.length === 1 ? 'tests.countOne' : 'tests.count', { count: labs.length, km: radius })}
+                      {labs.some((lab) => lab.isDemo)
+                        ? t('demoData.labCount', { count: labs.length, km: radius })
+                        : t(labs.length === 1 ? 'tests.countOne' : 'tests.count', { count: labs.length, km: radius })}
                     </p>
+                    <DemoResultsNote results={labs} />
                     {labs.map((lab) => (
                       <LabCard key={lab.id} lab={lab} testId={testId} active={lab.id === activeId} onHover={setActiveId} />
                     ))}
