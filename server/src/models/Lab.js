@@ -38,6 +38,9 @@ const labSchema = new mongoose.Schema(
     submittedAt: Date,
     verifiedAt: Date,
     reVerifyBy: Date,
+
+    // Sample data created by scripts/seedDemo.js. Shown with a "Demo" badge, never a real lab.
+    isDemo: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

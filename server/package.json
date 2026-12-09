@@ -10,7 +10,8 @@
     "start": "node src/index.js",
     "sync-indexes": "node scripts/syncIndexes.js",
     "create-admin": "node scripts/createAdmin.js",
-    "seed-tests": "node scripts/seedTests.js"
+    "seed-tests": "node scripts/seedTests.js",
+    "seed-demo": "node scripts/seedDemo.js"
   },
   "engines": {
     "node": ">=20"

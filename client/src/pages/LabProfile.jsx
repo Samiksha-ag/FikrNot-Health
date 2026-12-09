@@ -4,6 +4,7 @@ import api, { getErrorMessage } from '../api/client';
 import MapPicker from '../components/MapPicker';
 import NablBadge from '../components/NablBadge';
 import StatusBadge from '../components/StatusBadge';
+import DemoBadge, { DemoNotice } from '../components/DemoBadge';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -85,7 +86,7 @@ export default function LabProfile() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{lab.name}</h1>
-                <StatusBadge status="verified" size="lg" />
+                {lab.isDemo ? <DemoBadge size="lg" /> : <StatusBadge status="verified" size="lg" />}
                 {lab.nablAccredited && <NablBadge />}
               </div>
               <p className="mt-1 text-slate-600">{lab.address}</p>
@@ -147,7 +148,10 @@ export default function LabProfile() {
               <p className="border-t border-slate-100 px-6 py-3 text-xs text-slate-500">{t('tests.priceNote')}</p>
             </section>
 
-            {/* What FikrNot verified */}
+            {/* What FikrNot verified (a demo profile says clearly that it is not real) */}
+            {lab.isDemo ? (
+              <DemoNotice kind="lab" />
+            ) : (
             <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
               <h2 className="flex items-center gap-2 font-semibold text-emerald-900">
                 <Icon name="shieldCheck" className="h-5 w-5" />
@@ -173,6 +177,7 @@ export default function LabProfile() {
                 {t('labProfile.verifiedOn', { date: formatLongDate(v.verifiedAt, language) })}
               </p>
             </section>
+            )}
 
             {/* Location */}
             <section className={`${card} p-6`}>

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import api, { getErrorMessage } from '../api/client';
 import MapPicker from '../components/MapPicker';
 import StatusBadge from '../components/StatusBadge';
+import DemoBadge, { DemoNotice } from '../components/DemoBadge';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -139,7 +140,7 @@ export default function DoctorProfile() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Dr. {doctor.name}</h1>
-                <StatusBadge status="verified" size="lg" />
+                {doctor.isDemo ? <DemoBadge size="lg" /> : <StatusBadge status="verified" size="lg" />}
               </div>
               <p className="mt-1 text-slate-600">
                 {t(`specialties.${doctor.specialty}`)} · {doctor.qualification}
@@ -175,7 +176,10 @@ export default function DoctorProfile() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <div className="space-y-6 lg:col-span-3">
-            {/* What FikrNot verified */}
+            {/* What FikrNot verified (a demo profile says clearly that it is not real) */}
+            {doctor.isDemo ? (
+              <DemoNotice kind="doctor" />
+            ) : (
             <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
               <h2 className="flex items-center gap-2 font-semibold text-emerald-900">
                 <Icon name="shieldCheck" className="h-5 w-5" />
@@ -199,6 +203,7 @@ export default function DoctorProfile() {
               </ul>
               <p className="mt-4 text-xs text-emerald-900/80">{t('profile.verifiedOn', { date: verifiedOn })}</p>
             </section>
+            )}
 
             {/* Clinic */}
             {clinic && (

@@ -1,0 +1,248 @@
+// Adds DEMO doctors, clinics, labs and lab prices around a few Delhi neighbourhoods,
+// so the live site is not empty. Everything is clearly marked isDemo: true and shown
+// with a "Demo" badge. No real doctor's or lab's data is used.
+//
+// Run from the server folder:
+//   npm run seed-demo                  add or update the demo data (safe to run again)
+//   npm run seed-demo -- --remove      delete all demo data (and bookings with demo providers)
+//
+// Needs DEMO_PASSWORD in server/.env (8+ characters). It becomes the password of the two
+// demo login accounts below, so an interviewer can see the doctor and lab side of the app.
+// Run `npm run seed-tests` first: lab prices need the test catalog.
+import crypto from 'node:crypto';
+import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import bcrypt from 'bcrypt';
+import { User, DoctorProfile, Clinic, Lab, LabTestPrice, TestCatalog, Appointment, Review, Complaint, Otp } from '../src/models/index.js';
+
+dotenv.config({ quiet: true });
+
+// The only two demo accounts that can log in (password = DEMO_PASSWORD)
+export const DEMO_DOCTOR_LOGIN = 'demo.doctor@example.com';
+export const DEMO_LAB_LOGIN = 'demo.lab@example.com';
+
+// example.com is reserved for examples, so no real inbox ever gets a demo email.
+// Phone numbers start with 90000 and are never sent real SMS (SMS_PROVIDER=demo).
+const doctorEmail = (n) => (n === 1 ? DEMO_DOCTOR_LOGIN : `demo.doctor${n}@example.com`);
+const labEmail = (n) => (n === 1 ? DEMO_LAB_LOGIN : `demo.lab${n}@example.com`);
+const doctorPhone = (n) => `90000001${String(n).padStart(2, '0')}`;
+const labPhone = (n) => `90000002${String(n).padStart(2, '0')}`;
+
+// Low-income urban neighbourhoods in Delhi (approximate centre points)
+const AREAS = {
+  paharganj: { name: 'Paharganj', lat: 28.6448, lng: 77.2167 },
+  laxmiNagar: { name: 'Laxmi Nagar', lat: 28.6304, lng: 77.2773 },
+  seelampur: { name: 'Seelampur', lat: 28.668, lng: 77.269 },
+  kotla: { name: 'Kotla Mubarakpur', lat: 28.5733, lng: 77.2265 },
+  govindpuri: { name: 'Govindpuri', lat: 28.537, lng: 77.263 },
+  sangamVihar: { name: 'Sangam Vihar', lat: 28.4996, lng: 77.244 },
+};
+
+// Small offsets so clinics in the same area are not on top of each other
+const near = (area, dLat = 0, dLng = 0) => ({ lat: area.lat + dLat, lng: area.lng + dLng });
+
+const MON_TO_SAT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const sessions = (days, list) => days.flatMap((day) => list.map(([open, close]) => ({ day, open, close })));
+const MORNING_EVENING = sessions(MON_TO_SAT, [['10:00', '13:00'], ['17:00', '20:30']]);
+const WITH_SUNDAY = [...MORNING_EVENING, ...sessions(['Sun'], [['10:00', '13:00']])];
+const LAB_HOURS = sessions([...MON_TO_SAT, 'Sun'], [['07:00', '20:00']]);
+
+const DOCTORS = [
+  { name: 'Anjali Verma', specialty: 'General Physician', qualification: 'MBBS', fee: 200, gender: 'female', languages: ['Hindi', 'English'], area: AREAS.paharganj, at: near(AREAS.paharganj), clinic: 'Demo Family Clinic', timings: WITH_SUNDAY },
+  { name: 'Rakesh Gupta', specialty: 'General Physician', qualification: 'MBBS', fee: 150, gender: 'male', languages: ['Hindi', 'Urdu'], area: AREAS.seelampur, at: near(AREAS.seelampur), clinic: 'Demo Health Point', timings: MORNING_EVENING },
+  { name: 'Farah Khan', specialty: 'Pediatrician', qualification: 'MBBS, MD (Paediatrics)', fee: 300, gender: 'female', languages: ['Hindi', 'Urdu', 'English'], area: AREAS.laxmiNagar, at: near(AREAS.laxmiNagar), clinic: 'Demo Child Care Clinic', timings: MORNING_EVENING },
+  { name: 'Suresh Yadav', specialty: 'Dermatologist', qualification: 'MBBS, MD (Dermatology)', fee: 350, gender: 'male', languages: ['Hindi', 'English'], area: AREAS.kotla, at: near(AREAS.kotla), clinic: 'Demo Skin Clinic', timings: MORNING_EVENING },
+  { name: 'Meena Kumari', specialty: 'Gynecologist', qualification: 'MBBS, MS (Obstetrics & Gynaecology)', fee: 400, gender: 'female', languages: ['Hindi', 'Bhojpuri'], area: AREAS.govindpuri, at: near(AREAS.govindpuri), clinic: 'Demo Women’s Clinic', timings: MORNING_EVENING },
+  { name: 'Imran Ali', specialty: 'ENT Specialist', qualification: 'MBBS, MS (ENT)', fee: 300, gender: 'male', languages: ['Hindi', 'Urdu'], area: AREAS.seelampur, at: near(AREAS.seelampur, 0.004, -0.003), clinic: 'Demo ENT Clinic', timings: MORNING_EVENING },
+  { name: 'Pooja Singh', specialty: 'Dentist', qualification: 'BDS', fee: 250, gender: 'female', languages: ['Hindi', 'English', 'Punjabi'], area: AREAS.laxmiNagar, at: near(AREAS.laxmiNagar, -0.004, 0.003), clinic: 'Demo Dental Care', timings: WITH_SUNDAY },
+  { name: 'Vikas Sharma', specialty: 'General Physician', qualification: 'MBBS', fee: 100, gender: 'male', languages: ['Hindi'], area: AREAS.sangamVihar, at: near(AREAS.sangamVihar), clinic: 'Demo Sehat Clinic', timings: WITH_SUNDAY },
+  { name: 'Neha Joshi', specialty: 'Dermatologist', qualification: 'MBBS, DVD', fee: 400, gender: 'female', languages: ['Hindi', 'English'], area: AREAS.paharganj, at: near(AREAS.paharganj, -0.004, 0.004), clinic: 'Demo Skin & Hair Clinic', timings: MORNING_EVENING },
+  { name: 'Arjun Mehta', specialty: 'Pediatrician', qualification: 'MBBS, DCH', fee: 250, gender: 'male', languages: ['Hindi', 'English', 'Gujarati'], area: AREAS.govindpuri, at: near(AREAS.govindpuri, 0.004, -0.004), clinic: 'Demo Bal Clinic', timings: MORNING_EVENING },
+];
+
+const LABS = [
+  { name: 'Demo Path Lab', area: AREAS.paharganj, at: near(AREAS.paharganj, 0.003, 0.002), priceFactor: 1.0, reportHours: 12, homeCollection: true },
+  { name: 'Demo Diagnostics', area: AREAS.seelampur, at: near(AREAS.seelampur, -0.003, 0.003), priceFactor: 0.85, reportHours: 24, homeCollection: true },
+  { name: 'Demo Health Lab', area: AREAS.govindpuri, at: near(AREAS.govindpuri, -0.003, -0.002), priceFactor: 0.95, reportHours: 24, homeCollection: false },
+  { name: 'Demo Care Lab', area: AREAS.laxmiNagar, at: near(AREAS.laxmiNagar, 0.003, 0.004), priceFactor: 1.15, reportHours: 6, homeCollection: true },
+];
+
+// Typical low-cost prices in rupees (matched to the catalog by name)
+const BASE_PRICES = {
+  'CBC (Complete Blood Count)': 250,
+  'Hemoglobin (Hb)': 100,
+  ESR: 100,
+  'CRP (C-Reactive Protein)': 400,
+  'Dengue NS1 Antigen': 600,
+  'Malaria Antigen': 300,
+  'Typhoid (Widal)': 200,
+  'Platelet Count': 150,
+  'Fasting Blood Sugar (FBS)': 60,
+  'Post Prandial Blood Sugar (PPBS)': 60,
+  'Random Blood Sugar (RBS)': 60,
+  HbA1c: 450,
+  TSH: 300,
+  'Thyroid Profile (T3, T4, TSH)': 500,
+  'Lipid Profile': 500,
+  'LFT (Liver Function Test)': 600,
+  'KFT (Kidney Function Test)': 600,
+  'Uric Acid': 200,
+  'Urine Routine': 120,
+  'Vitamin D': 900,
+  'Vitamin B12': 800,
+};
+
+// Placeholder files. Private documents point to nothing (there are no real documents);
+// public photos use a drawing in client/public/demo that says "Demo photo".
+const placeholderDoc = (name) => ({ publicId: `demo/${name}`, format: 'svg', isPrivate: true });
+const sitePhoto = (kind, at) => ({ file: { publicId: `demo/${kind}-photo`, url: `/demo/${kind}.svg`, format: 'svg' }, latitude: at.lat, longitude: at.lng });
+const point = (at) => ({ type: 'Point', coordinates: [at.lng, at.lat] }); // [longitude, latitude]!
+
+const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+const upsert = { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true };
+
+// Create or update a demo user. Only the two login accounts get a password anyone knows.
+const upsertUser = async ({ email, phone, name, role, canLogin, demoHash }) => {
+  const passwordHash = canLogin ? demoHash : await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+  return User.findOneAndUpdate(
+    { email },
+    { $set: { name, phone, role, phoneVerified: true, emailVerified: true, passwordHash, preferredLanguage: 'en' } },
+    upsert
+  );
+};
+
+const seed = async () => {
+  const password = process.env.DEMO_PASSWORD;
+  if (!password || password.length < 8) throw new Error('Set DEMO_PASSWORD (8+ characters) in server/.env first');
+  const demoHash = await bcrypt.hash(password, 10);
+  const now = new Date();
+
+  for (const [index, d] of DOCTORS.entries()) {
+    const n = index + 1;
+    const user = await upsertUser({ email: doctorEmail(n), phone: doctorPhone(n), name: `${d.name} (Demo)`, role: 'doctor', canLogin: n === 1, demoHash });
+    const profile = await DoctorProfile.findOneAndUpdate(
+      { user: user._id },
+      {
+        $set: {
+          isDemo: true,
+          registrationNumber: `DEMO-${1000 + n}`,
+          stateCouncil: 'Delhi Medical Council',
+          qualification: d.qualification,
+          specialty: d.specialty,
+          fee: d.fee,
+          languages: d.languages,
+          gender: d.gender,
+          timings: d.timings,
+          aadhaarLast4: '0000',
+          documents: { maskedAadhaar: placeholderDoc('masked-aadhaar'), selfie: placeholderDoc('selfie') },
+          verificationStatus: 'verified',
+          verifiedAt: now,
+          reVerifyBy: new Date(now.getTime() + ONE_YEAR_MS),
+        },
+      },
+      upsert
+    );
+    await Clinic.findOneAndUpdate(
+      { doctor: profile._id },
+      {
+        $set: {
+          name: `${d.clinic}, ${d.area.name}`,
+          address: `Demo address, ${d.area.name}, New Delhi`,
+          location: point(d.at),
+          photos: [sitePhoto('clinic', d.at)],
+          addressProof: placeholderDoc('address-proof'),
+        },
+      },
+      upsert
+    );
+  }
+  console.log(`Demo doctors: ${DOCTORS.length} (login: ${DEMO_DOCTOR_LOGIN})`);
+
+  const tests = await TestCatalog.find({ name: { $in: Object.keys(BASE_PRICES) } }).lean();
+  if (!tests.length) console.log('No tests in the catalog. Run `npm run seed-tests` first for lab prices.');
+
+  for (const [index, l] of LABS.entries()) {
+    const n = index + 1;
+    const user = await upsertUser({ email: labEmail(n), phone: labPhone(n), name: `${l.name} (Demo)`, role: 'lab', canLogin: n === 1, demoHash });
+    const lab = await Lab.findOneAndUpdate(
+      { user: user._id },
+      {
+        $set: {
+          isDemo: true,
+          name: `${l.name}, ${l.area.name}`,
+          address: `Demo address, ${l.area.name}, New Delhi`,
+          location: point(l.at),
+          timings: LAB_HOURS,
+          registrationNumber: `DEMO-LAB-${100 + n}`,
+          registeredWith: 'Demo registration (not a real lab)',
+          nablAccredited: false,
+          documents: { registrationCertificate: placeholderDoc('registration'), addressProof: placeholderDoc('address-proof') },
+          photos: [sitePhoto('lab', l.at)],
+          verificationStatus: 'verified',
+          submittedAt: now,
+          verifiedAt: now,
+          reVerifyBy: new Date(now.getTime() + ONE_YEAR_MS),
+        },
+      },
+      upsert
+    );
+    // Prices rounded to the nearest 10 rupees, different for each lab so "cheapest" means something
+    await LabTestPrice.bulkWrite(
+      tests.map((test) => ({
+        updateOne: {
+          filter: { lab: lab._id, test: test._id },
+          update: {
+            $set: {
+              price: Math.round((BASE_PRICES[test.name] * l.priceFactor) / 10) * 10,
+              reportTimeHours: l.reportHours,
+              homeCollection: l.homeCollection,
+            },
+          },
+          upsert: true,
+        },
+      }))
+    );
+  }
+  console.log(`Demo labs: ${LABS.length} with ${tests.length} test prices each (login: ${DEMO_LAB_LOGIN})`);
+};
+
+// Deletes every demo provider and everything linked to them
+const remove = async () => {
+  const profiles = await DoctorProfile.find({ isDemo: true }).select('_id user').lean();
+  const labs = await Lab.find({ isDemo: true }).select('_id user').lean();
+  const profileIds = profiles.map((p) => p._id);
+  const labIds = labs.map((l) => l._id);
+  const userIds = [...profiles, ...labs].map((x) => x.user);
+
+  const appointments = await Appointment.find({ $or: [{ doctor: { $in: profileIds } }, { lab: { $in: labIds } }] }).distinct('_id');
+  await Complaint.deleteMany({ $or: [{ target: { $in: [...profileIds, ...labIds] } }, { appointment: { $in: appointments } }] });
+  await Review.deleteMany({ doctor: { $in: profileIds } });
+  await Appointment.deleteMany({ _id: { $in: appointments } });
+  await LabTestPrice.deleteMany({ lab: { $in: labIds } });
+  await Clinic.deleteMany({ doctor: { $in: profileIds } });
+  await DoctorProfile.deleteMany({ _id: { $in: profileIds } });
+  await Lab.deleteMany({ _id: { $in: labIds } });
+  await Otp.deleteMany({ user: { $in: userIds } });
+  await User.deleteMany({ _id: { $in: userIds } });
+  // Audit log entries are never deleted (append-only), even for demo providers
+  console.log(`Removed ${profiles.length} demo doctors, ${labs.length} demo labs and ${appointments.length} bookings with them.`);
+};
+
+const run = async () => {
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI missing in server/.env');
+  await mongoose.connect(process.env.MONGO_URI);
+  try {
+    if (process.argv.includes('--remove')) await remove();
+    else await seed();
+  } finally {
+    await mongoose.disconnect();
+  }
+};
+
+// Run only when called directly (not when imported)
+if (process.argv[1]?.endsWith('seedDemo.js')) {
+  run().catch((error) => {
+    console.error('Demo seeding failed:', error.message);
+    process.exit(1);
+  });
+}

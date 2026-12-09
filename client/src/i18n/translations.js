@@ -464,6 +464,15 @@ const en = {
     cancelledByYou: 'You cancelled this visit.',
   },
 
+  demoData: {
+    badge: 'Demo',
+    badgeTitle: 'Sample data to show how FikrNot works. Not a real provider.',
+    title: 'Demo profile',
+    doctor:
+      'This is sample data to show how FikrNot works. It is not a real doctor and was not verified. You can try booking, but no real visit will happen.',
+    lab: 'This is sample data to show how FikrNot works. It is not a real lab and was not verified. You can try booking, but no real test will happen.',
+  },
+
   badge: {
     verified: 'Verified',
     pending: 'Under review',
@@ -1423,6 +1432,15 @@ const hi = {
     confirmCancel: 'विज़िट रद्द करें',
     cancelledByPatient: 'मरीज़ ने रद्द किया।',
     cancelledByYou: 'आपने यह विज़िट रद्द की।',
+  },
+
+  demoData: {
+    badge: 'डेमो',
+    badgeTitle: 'FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा। असली डॉक्टर या लैब नहीं।',
+    title: 'डेमो प्रोफ़ाइल',
+    doctor:
+      'यह FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा है। यह असली डॉक्टर नहीं है और वेरिफाई नहीं किया गया है। आप बुकिंग आज़मा सकते हैं, पर असली विज़िट नहीं होगी।',
+    lab: 'यह FikrNot कैसे काम करता है यह दिखाने के लिए नमूना डेटा है। यह असली लैब नहीं है और वेरिफाई नहीं की गई है। आप बुकिंग आज़मा सकते हैं, पर असली टेस्ट नहीं होगा।',
   },
 
   badge: {

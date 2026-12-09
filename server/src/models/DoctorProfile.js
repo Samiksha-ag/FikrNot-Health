@@ -52,6 +52,9 @@ const doctorProfileSchema = new mongoose.Schema(
     // Updated from reviews (Day 4)
     ratingAvg: { type: Number, default: 0, min: 0, max: 5 },
     ratingCount: { type: Number, default: 0, min: 0 },
+
+    // Sample data created by scripts/seedDemo.js. Shown with a "Demo" badge, never a real doctor.
+    isDemo: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

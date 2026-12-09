@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import StatusBadge from '../StatusBadge';
 import NablBadge from '../NablBadge';
+import DemoBadge from '../DemoBadge';
 import Icon from '../ui/Icon';
 import { btn, card } from '../ui/styles';
 import useLanguage from '../../hooks/useLanguage';
@@ -35,7 +36,7 @@ export function DoctorCard({ doctor, active = false, onHover = () => {} }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-bold text-slate-900">Dr. {doctor.name}</h3>
-            <StatusBadge status="verified" />
+            {doctor.isDemo ? <DemoBadge /> : <StatusBadge status="verified" />}
           </div>
           <p className="text-sm text-slate-600">
             {t(`specialties.${doctor.specialty}`)} · {doctor.qualification}
@@ -107,7 +108,7 @@ export function LabCard({ lab, testId, active = false, onHover = () => {} }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-bold text-slate-900">{lab.name}</h3>
-            <StatusBadge status="verified" />
+            {lab.isDemo ? <DemoBadge /> : <StatusBadge status="verified" />}
             {lab.nablAccredited && <NablBadge />}
           </div>
           <p className="mt-1 truncate text-sm text-slate-500">{lab.address}</p>

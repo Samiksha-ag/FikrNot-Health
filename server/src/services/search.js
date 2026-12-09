@@ -28,6 +28,7 @@ export const publicDoctor = (profile) => ({
   ratingAvg: profile.ratingAvg,
   ratingCount: profile.ratingCount,
   verifiedAt: profile.verifiedAt,
+  isDemo: Boolean(profile.isDemo), // sample data: the app shows a "Demo" badge
 });
 
 export const publicTest = (test) => ({
@@ -47,6 +48,7 @@ export const publicLab = (lab) => ({
   timings: lab.timings,
   nablAccredited: lab.nablAccredited,
   verifiedAt: lab.verifiedAt,
+  isDemo: Boolean(lab.isDemo), // sample data: the app shows a "Demo" badge
 });
 
 // Verified doctors whose clinic is within radiusKm, nearest first (or cheapest first with sort 'fee')
@@ -114,7 +116,7 @@ export const findNearbyLabs = async ({ testId, lat, lng, radiusKm = DEFAULT_RADI
       },
     },
     { $limit: MAX_SEARCH_RESULTS },
-    { $project: { name: 1, address: 1, location: 1, timings: 1, nablAccredited: 1, verifiedAt: 1, distanceMetres: 1 } },
+    { $project: { name: 1, address: 1, location: 1, timings: 1, nablAccredited: 1, verifiedAt: 1, isDemo: 1, distanceMetres: 1 } },
   ]);
 
   const results = labs.map((lab) => {
