@@ -2,6 +2,16 @@ import { Appointment, DoctorProfile, Clinic, Lab, LabTestPrice, Review, Complain
 import { isReviewable } from '../utils/rating.js';
 import { todayIST, toDate, toDateString } from '../utils/date.js';
 import { httpError, RED_FLAG_RESPONSE, checkBookingTime, checkPatientLimits } from '../utils/booking.js';
+import { demoPatientScope } from '../services/demo.js';
+
+// Demo and real data never mix: a demo patient books only demo providers, and a real patient
+// never books a demo provider (whose public demo login would then see the patient's details).
+const checkDemoMatch = (patient, provider, kind) => {
+  if (Boolean(patient.isDemo) === Boolean(provider.isDemo)) return;
+  throw patient.isDemo
+    ? httpError(403, `Demo accounts can only book demo ${kind}s`, { code: 'DEMO_ONLY' })
+    : httpError(403, `This is a demo ${kind}, not a real one. Use "Try demo" on the login page to test booking.`, { code: 'DEMO_PROVIDER' });
+};
 
 // Fields every view of an appointment shares
 const baseView = (a) => ({
@@ -80,6 +90,7 @@ export const createAppointment = async (req, res) => {
 
   const doctor = await DoctorProfile.findOne({ _id: doctorId, verificationStatus: 'verified' }).lean();
   if (!doctor) throw httpError(404, 'This doctor is not available for booking');
+  checkDemoMatch(req.user, doctor, 'doctor');
 
   checkBookingTime(doctor.timings, date, slot);
   await checkPatientLimits({
@@ -108,8 +119,9 @@ export const createLabBooking = async (req, res) => {
   const { labId, testId, date, slot, symptomsNote, homeCollection, collectionAddress, redFlags } = req.body;
   if (redFlags.length) return res.status(422).json(RED_FLAG_RESPONSE);
 
-  const lab = await Lab.findOne({ _id: labId, verificationStatus: 'verified' }).select('timings').lean();
+  const lab = await Lab.findOne({ _id: labId, verificationStatus: 'verified' }).select('timings isDemo').lean();
   if (!lab) throw httpError(404, 'This lab is not available for booking');
+  checkDemoMatch(req.user, lab, 'lab');
 
   // The lab must offer this test; the price is copied into the booking
   const price = await LabTestPrice.findOne({ lab: lab._id, test: testId }).lean();
@@ -171,7 +183,7 @@ export const getDoctorAppointments = async (req, res) => {
   const profile = await DoctorProfile.findOne({ user: req.user._id }).select('_id verificationStatus').lean();
   if (!profile) return res.json({ appointments: [], verificationStatus: null });
 
-  const appointments = await Appointment.find({ doctor: profile._id })
+  const appointments = await Appointment.find({ doctor: profile._id, ...(await demoPatientScope(req.user)) })
     .sort({ date: 1, createdAt: 1 })
     .limit(200)
     .populate('patient', 'name phone')
@@ -184,7 +196,7 @@ export const getLabBookings = async (req, res) => {
   const lab = await Lab.findOne({ user: req.user._id }).select('_id verificationStatus').lean();
   if (!lab) return res.json({ appointments: [], verificationStatus: null });
 
-  const appointments = await Appointment.find({ lab: lab._id })
+  const appointments = await Appointment.find({ lab: lab._id, ...(await demoPatientScope(req.user)) })
     .sort({ date: 1, createdAt: 1 })
     .limit(200)
     .populate('patient', 'name phone')
@@ -216,12 +228,12 @@ const ownerFilter = async (user) => {
   if (user.role === 'doctor') {
     const profile = await DoctorProfile.findOne({ user: user._id }).select('_id').lean();
     if (!profile) throw httpError(404, 'Appointment not found');
-    return { doctor: profile._id };
+    return { doctor: profile._id, ...(await demoPatientScope(user)) };
   }
   if (user.role === 'lab') {
     const lab = await Lab.findOne({ user: user._id }).select('_id').lean();
     if (!lab) throw httpError(404, 'Appointment not found');
-    return { lab: lab._id };
+    return { lab: lab._id, ...(await demoPatientScope(user)) };
   }
   return { patient: user._id };
 };

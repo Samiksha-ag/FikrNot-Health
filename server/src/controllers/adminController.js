@@ -1,11 +1,17 @@
 import mongoose from 'mongoose';
-import { DoctorProfile, Clinic, Lab, AuditLog, Complaint } from '../models/index.js';
+import { DoctorProfile, Clinic, Lab, AuditLog, Complaint, Feedback } from '../models/index.js';
 import { historyFor } from '../utils/audit.js';
 import { providerNames } from '../utils/names.js';
 import { countComplaints } from './complaintController.js';
+import { countNewFeedback } from './feedbackController.js';
 import { viewUrl, SIGNED_LINK_MINUTES } from '../services/storage.js';
 import { distanceInMetres } from '../utils/geo.js';
 import { NMC_REGISTER_URL, VERIFICATION_STATUS } from '../constants.js';
+import { demoScope, demoPatientScope } from '../services/demo.js';
+
+// A demo admin (one-click 'Try demo') works in a sandbox: it only sees demo applications,
+// complaints from demo patients and audit entries made by demo admins. Real documents,
+// real patients and real admin actions stay hidden from it.
 
 const REVERIFY_AFTER_DAYS = 365;
 const PHOTO_NEAR_PIN_METRES = 300;
@@ -23,8 +29,8 @@ const USER_FIELDS = 'name phone email phoneVerified emailVerified createdAt';
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
 // Count applications per status, e.g. { pending: 2, verified: 5, rejected: 0, suspended: 0 }
-const countByStatus = async (Model) => {
-  const counts = await Model.aggregate([{ $group: { _id: '$verificationStatus', count: { $sum: 1 } } }]);
+const countByStatus = async (Model, scope = {}) => {
+  const counts = await Model.aggregate([{ $match: scope }, { $group: { _id: '$verificationStatus', count: { $sum: 1 } } }]);
   const result = Object.fromEntries(VERIFICATION_STATUS.map((s) => [s, 0]));
   counts.forEach((c) => {
     result[c._id] = c.count;
@@ -49,11 +55,11 @@ const photosWithDistance = (photos = [], pinLat, pinLng) =>
 
 // Approve / reject / suspend / reinstate a doctor or lab.
 // The status change and its audit log entry are saved together in one transaction.
-const changeStatus = async ({ Model, targetType, id, action, reason, adminId }) => {
+const changeStatus = async ({ Model, targetType, id, action, reason, admin }) => {
   const rule = TRANSITIONS[action];
   let updated;
   await mongoose.connection.transaction(async (session) => {
-    const item = await Model.findById(id).session(session);
+    const item = await Model.findOne({ _id: id, ...demoScope(admin) }).session(session);
     if (!item) throw httpError(404, 'Application not found');
     if (!rule.from.includes(item.verificationStatus)) {
       throw httpError(409, `Cannot ${action} an application that is ${item.verificationStatus}`);
@@ -71,7 +77,7 @@ const changeStatus = async ({ Model, targetType, id, action, reason, adminId }) 
     updated = await item.save({ session });
 
     await AuditLog.create(
-      [{ admin: adminId, action, targetType, targetId: item._id, reason: reason || undefined }],
+      [{ admin: admin._id, action, targetType, targetId: item._id, reason: reason || undefined }],
       { session }
     );
   });
@@ -80,8 +86,14 @@ const changeStatus = async ({ Model, targetType, id, action, reason, adminId }) 
 
 // GET /api/admin/stats
 export const getStats = async (req, res) => {
-  const [doctors, labs, complaints] = await Promise.all([countByStatus(DoctorProfile), countByStatus(Lab), countComplaints()]);
-  res.json({ doctors, labs, complaints });
+  const scope = demoScope(req.user);
+  const [doctors, labs, complaints, newFeedback] = await Promise.all([
+    countByStatus(DoctorProfile, scope),
+    countByStatus(Lab, scope),
+    countComplaints(await demoPatientScope(req.user)),
+    countNewFeedback(await demoPatientScope(req.user, 'user')),
+  ]);
+  res.json({ doctors, labs, complaints, feedback: { new: newFeedback } });
 };
 
 // ===================== Doctors =====================
@@ -89,7 +101,7 @@ export const getStats = async (req, res) => {
 // GET /api/admin/doctors?status=pending
 export const listDoctors = async (req, res) => {
   const status = statusFromQuery(req.query.status);
-  const profiles = await DoctorProfile.find({ verificationStatus: status })
+  const profiles = await DoctorProfile.find({ verificationStatus: status, ...demoScope(req.user) })
     .sort({ submittedAt: status === 'pending' ? 1 : -1 }) // pending: oldest first (fair queue)
     .limit(100)
     .populate('user', USER_FIELDS)
@@ -120,7 +132,7 @@ export const listDoctors = async (req, res) => {
 
 // GET /api/admin/doctors/:id  - everything an admin needs to decide
 export const getDoctorDetail = async (req, res) => {
-  const profile = await DoctorProfile.findById(req.params.id).populate('user', USER_FIELDS).lean();
+  const profile = await DoctorProfile.findOne({ _id: req.params.id, ...demoScope(req.user) }).populate('user', USER_FIELDS).lean();
   if (!profile) return res.status(404).json({ message: 'Application not found' });
 
   const clinic = await Clinic.findOne({ doctor: profile._id }).lean();
@@ -161,7 +173,7 @@ export const getDoctorDetail = async (req, res) => {
       photos: photosWithDistance(clinic.photos, pinLat, pinLng),
     },
     nmcRegisterUrl: NMC_REGISTER_URL,
-    history: await historyFor('DoctorProfile', profile._id),
+    history: await historyFor('DoctorProfile', profile._id, await demoPatientScope(req.user, 'admin')),
   });
 };
 
@@ -173,7 +185,7 @@ export const updateDoctorStatus = async (req, res) => {
     id: req.params.id,
     action: req.body.action,
     reason: req.body.reason,
-    adminId: req.user._id,
+    admin: req.user,
   });
   res.json(result);
 };
@@ -183,7 +195,7 @@ export const updateDoctorStatus = async (req, res) => {
 // GET /api/admin/labs?status=pending
 export const listLabs = async (req, res) => {
   const status = statusFromQuery(req.query.status);
-  const labs = await Lab.find({ verificationStatus: status })
+  const labs = await Lab.find({ verificationStatus: status, ...demoScope(req.user) })
     .sort({ submittedAt: status === 'pending' ? 1 : -1 })
     .limit(100)
     .populate('user', USER_FIELDS)
@@ -208,7 +220,7 @@ export const listLabs = async (req, res) => {
 
 // GET /api/admin/labs/:id
 export const getLabDetail = async (req, res) => {
-  const lab = await Lab.findById(req.params.id).populate('user', USER_FIELDS).lean();
+  const lab = await Lab.findOne({ _id: req.params.id, ...demoScope(req.user) }).populate('user', USER_FIELDS).lean();
   if (!lab) return res.status(404).json({ message: 'Application not found' });
   const [pinLng, pinLat] = lab.location.coordinates;
 
@@ -238,7 +250,7 @@ export const getLabDetail = async (req, res) => {
       },
       photos: photosWithDistance(lab.photos, pinLat, pinLng),
     },
-    history: await historyFor('Lab', lab._id),
+    history: await historyFor('Lab', lab._id, await demoPatientScope(req.user, 'admin')),
   });
 };
 
@@ -250,7 +262,7 @@ export const updateLabStatus = async (req, res) => {
     id: req.params.id,
     action: req.body.action,
     reason: req.body.reason,
-    adminId: req.user._id,
+    admin: req.user,
   });
   res.json(result);
 };
@@ -259,7 +271,7 @@ export const updateLabStatus = async (req, res) => {
 
 // GET /api/admin/audit-logs
 export const listAuditLogs = async (req, res) => {
-  const logs = await AuditLog.find().sort({ timestamp: -1 }).limit(100).populate('admin', 'name').lean();
+  const logs = await AuditLog.find(await demoPatientScope(req.user, 'admin')).sort({ timestamp: -1 }).limit(100).populate('admin', 'name').lean();
 
   // Attach readable names: "Dr. <name>" for doctors, the lab name for labs,
   // and "Complaint about <doctor or lab>" for complaints
@@ -273,6 +285,14 @@ export const listAuditLogs = async (req, res) => {
   complaints.forEach((c) => {
     const about = nameById.get(String(c.target));
     nameById.set(String(c._id), about ? `Complaint about ${about}` : 'Complaint');
+  });
+  // Feedback: a short quote, e.g. 'Feedback (4/5): "Easy to book..."'
+  const feedback = await Feedback.find({ _id: { $in: logs.filter((l) => l.targetType === 'Feedback').map((l) => l.targetId) } })
+    .select('rating message')
+    .lean();
+  feedback.forEach((f) => {
+    const quote = f.message.length > 40 ? `${f.message.slice(0, 40)}…` : f.message;
+    nameById.set(String(f._id), `Feedback (${f.rating}/5): "${quote}"`);
   });
 
   res.json({

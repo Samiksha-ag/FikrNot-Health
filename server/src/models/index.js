@@ -12,3 +12,4 @@ export { default as Review } from './Review.js';
 export { default as Complaint } from './Complaint.js';
 export { default as AuditLog } from './AuditLog.js';
 export { default as Otp } from './Otp.js';
+export { default as Feedback } from './Feedback.js';

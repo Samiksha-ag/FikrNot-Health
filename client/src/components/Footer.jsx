@@ -35,6 +35,11 @@ export default function Footer() {
                 {t('nav.safety')}
               </a>
             </li>
+            <li>
+              <Link to="/feedback" className="hover:text-white">
+                {t('footer.feedback')}
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

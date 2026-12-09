@@ -89,15 +89,23 @@ Patient text
 
 ## Try the demo
 
-The live site has demo doctors and labs around a few Delhi neighbourhoods (Paharganj, Laxmi Nagar, Seelampur and others).
+The live site has demo doctors and labs around a few Delhi neighbourhoods (Paharganj, Laxmi Nagar, Seelampur and others). Open the [login page](https://fikrnot.vercel.app/login) and use **Try a demo in one click**. No sign-up, no password.
 
-| Role | Login | Password |
-|---|---|---|
-| Patient | Sign up with any mobile number. The OTP is shown on screen in demo mode. | your own |
-| Doctor (demo) | `demo.doctor@example.com` | `yashagrawal` |
-| Lab (demo) | `demo.lab@example.com` | `yashagrawal` |
+| Demo role | What you can try straight away |
+|---|---|
+| Patient | A fresh account with a finished visit ready to rate. Search, the danger-sign check, booking a demo doctor or lab, the AI assistant, a private complaint |
+| Doctor | A new booking request waiting: accept, complete or refer to hospital |
+| Lab | A test booking waiting, and the lab's price list |
+| Admin | A pending doctor and lab application to approve or reject, complaints and the audit log |
 
-A good flow to try: sign up as a patient → ask the assistant about a skin rash → book the demo dermatologist → log in as the demo doctor in another browser and accept the booking.
+A good flow: **Patient** → ask the assistant about a skin rash → book the demo dermatologist → **Exit demo** → **Doctor** → accept the request.
+
+How demo data is kept apart from real data:
+
+- Demo accounts only see records marked Demo. The demo admin cannot open, approve or suspend a real doctor or lab, and does not see real patients' complaints or real admins' actions.
+- A demo patient can book only demo providers, and a real patient cannot book a demo provider. So nobody using the shared demo doctor login can ever see a real patient's details.
+- Each "Patient" click creates a new temporary account, deleted with its bookings after 24 hours, so testers never see each other's data.
+- The doctor, lab and admin demos refill themselves: a new request or pending application appears when the old one has been handled.
 
 ## Tech stack
 
@@ -162,7 +170,7 @@ npm run dev                 # http://localhost:5173
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Document and photo uploads |
 | `AI_API_KEY`, `AI_MODEL` | Google Gemini key from Google AI Studio, and model name (optional) |
 | `SMS_PROVIDER`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM` | OTP delivery (`demo` shows the code on screen) |
-| `DEMO_PASSWORD` | Password for the two demo logins made by `seed-demo` |
+| `DEMO_LOGIN` | `on` shows the one-click demo buttons (demo data from `seed-demo`), `off` hides them |
 
 | Client (`client/.env`) | |
 |---|---|

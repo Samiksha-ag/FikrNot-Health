@@ -4,6 +4,7 @@ import api, { getErrorMessage } from '../api/client';
 import RedFlagCheck, { EmergencyPanel } from '../components/RedFlagCheck';
 import { VerifyPhoneCard, BookingSteps, DaySessionPicker, BookingSummary } from '../components/booking/BookingParts';
 import TextAreaField from '../components/TextAreaField';
+import DemoMismatchCard from '../components/booking/DemoMismatchCard';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -80,6 +81,8 @@ export default function BookVisit() {
       </div>
     );
   }
+  // Demo providers are for demo patients only (and the other way round)
+  if (Boolean(doctor.isDemo) !== Boolean(user.isDemo)) return <DemoMismatchCard kind="doctor" providerIsDemo={Boolean(doctor.isDemo)} />;
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950">

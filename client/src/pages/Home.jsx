@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import Icon from '../components/ui/Icon';
 import DemoWalkthrough from '../components/DemoWalkthrough';
+import Testimonials from '../components/Testimonials';
 import { btn } from '../components/ui/styles';
 import useAuth from '../hooks/useAuth';
 import useLanguage from '../hooks/useLanguage';
@@ -161,6 +162,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* What users say (hidden until an admin picks some feedback) */}
+      <Testimonials />
 
       {/* Final call to action (only for visitors) */}
       {!user && (

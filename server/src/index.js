@@ -14,6 +14,7 @@ import testRoutes from './routes/testRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
 import { multerMessage } from './middleware/upload.js';
 
 // Load variables from server/.env into process.env
@@ -63,6 +64,7 @@ app.use('/api/tests', testRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/feedback', feedbackRoutes);
 
 // Unknown routes
 app.use((req, res) => {
@@ -94,7 +96,9 @@ app.use((err, req, res, next) => {
 
   // Never leak internal error details to users in production
   const message = status >= 500 && isProduction ? 'Something went wrong' : err.message;
-  res.status(status).json({ message });
+  // Our own errors may carry a short code the client can react to (e.g. 'DEMO_PROVIDER')
+  const code = status < 500 && typeof err.code === 'string' ? err.code : undefined;
+  res.status(status).json({ message, ...(code && { code }) });
 });
 
 // Connect to the database first, then start accepting requests

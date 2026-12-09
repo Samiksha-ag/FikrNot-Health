@@ -135,6 +135,13 @@ export default function AdminDashboard() {
                 </span>
               )}
             </Link>
+            <Link to="/admin/feedback" className={`${btn.secondary} ${btn.sm}`}>
+              <Icon name="message" className="h-4 w-4" />
+              Feedback
+              {stats?.feedback?.new > 0 && (
+                <span className="rounded-full bg-sky-100 dark:bg-sky-900/40 px-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300">{stats.feedback.new}</span>
+              )}
+            </Link>
             <Link to="/admin/audit" className={`${btn.secondary} ${btn.sm}`}>
               <Icon name="list" className="h-4 w-4" />
               Audit log

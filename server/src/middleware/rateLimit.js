@@ -9,6 +9,15 @@ export const authLimiter = rateLimit({
   message: { message: 'Too many attempts. Please wait 15 minutes and try again.' },
 });
 
+// One-click demo login: each patient demo creates a temporary account, so keep it modest
+export const demoLoginLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'Too many demo logins. Please try again in an hour.' },
+});
+
 // OTP send/verify: an extra IP-level limit on top of the per-user limits in the controller
 export const otpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -67,4 +76,13 @@ export const aiUserLimiter = rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { message: 'You can ask the assistant 10 times an hour. Please use the normal search for now.' },
+});
+
+// App feedback: open to guests, so a tighter limit per IP
+export const appFeedbackLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'Thank you! You have sent a lot of feedback. Please try again in an hour.' },
 });

@@ -8,7 +8,12 @@ export const ACTION_STYLE = {
   suspend: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
   resolve_complaint: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
   dismiss_complaint: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
+  feature_feedback: 'bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300',
+  unfeature_feedback: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
 };
+
+// App feedback types in plain English for admins
+export const FEEDBACK_TYPE_LABELS = { suggestion: 'Idea', problem: 'Problem', praise: 'Praise', other: 'Other' };
 
 // 'resolve_complaint' -> 'resolve complaint'
 export const actionLabel = (action) => action.replaceAll('_', ' ');

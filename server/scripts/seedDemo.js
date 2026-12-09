@@ -5,21 +5,27 @@
 // Run from the server folder:
 //   npm run seed-demo                  add or update the demo data (safe to run again)
 //   npm run seed-demo -- --remove      delete all demo data (and bookings with demo providers)
+//   npm run seed-demo -- --rotate-passwords
+//                                      also give EXISTING demo accounts new random passwords
+//                                      (run once one-click demo login is live, so old shared
+//                                      demo passwords stop working)
 //
-// Needs DEMO_PASSWORD in server/.env (8+ characters). It becomes the password of the two
-// demo login accounts below, so an interviewer can see the doctor and lab side of the app.
+// Demo accounts have random passwords that nobody knows. Evaluators use the one-click
+// "Try demo" buttons on the login page instead (server/.env: DEMO_LOGIN=on), which only
+// ever show demo data. See src/services/demo.js.
 // Run `npm run seed-tests` first: lab prices need the test catalog.
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
-import { User, DoctorProfile, Clinic, Lab, LabTestPrice, TestCatalog, Appointment, Review, Complaint, Otp } from '../src/models/index.js';
+import { User, DoctorProfile, Clinic, Lab, LabTestPrice, TestCatalog, Appointment, Review, Complaint, Feedback, Otp } from '../src/models/index.js';
+import { DEMO_LOGINS, DEMO_SAMPLE_PATIENT, DEMO_APPLICANTS } from '../src/services/demo.js';
 
 dotenv.config({ quiet: true });
 
-// The only two demo accounts that can log in (password = DEMO_PASSWORD)
-export const DEMO_DOCTOR_LOGIN = 'demo.doctor@example.com';
-export const DEMO_LAB_LOGIN = 'demo.lab@example.com';
+// The demo doctor and lab used by the one-click login
+const DEMO_DOCTOR_LOGIN = DEMO_LOGINS.doctor;
+const DEMO_LAB_LOGIN = DEMO_LOGINS.lab;
 
 // example.com is reserved for examples, so no real inbox ever gets a demo email.
 // Phone numbers start with 90000 and are never sent real SMS (SMS_PROVIDER=demo).
@@ -101,25 +107,26 @@ const point = (at) => ({ type: 'Point', coordinates: [at.lng, at.lat] }); // [lo
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 const upsert = { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true };
 
-// Create or update a demo user. Only the two login accounts get a password anyone knows.
-const upsertUser = async ({ email, phone, name, role, canLogin, demoHash }) => {
-  const passwordHash = canLogin ? demoHash : await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+// Create or update a demo user. The password is random and never shown: demo accounts
+// are entered only through the one-click demo login.
+// New accounts always get one; existing accounts keep theirs unless --rotate-passwords is given.
+const ROTATE_PASSWORDS = process.argv.includes('--rotate-passwords');
+const upsertUser = async ({ email, phone, name, role }) => {
+  const passwordHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+  const fields = { name, phone, role, isDemo: true, phoneVerified: true, emailVerified: true, preferredLanguage: 'en' };
   return User.findOneAndUpdate(
     { email },
-    { $set: { name, phone, role, phoneVerified: true, emailVerified: true, passwordHash, preferredLanguage: 'en' } },
+    ROTATE_PASSWORDS ? { $set: { ...fields, passwordHash } } : { $set: fields, $setOnInsert: { passwordHash } },
     upsert
   );
 };
 
 const seed = async () => {
-  const password = process.env.DEMO_PASSWORD;
-  if (!password || password.length < 8) throw new Error('Set DEMO_PASSWORD (8+ characters) in server/.env first');
-  const demoHash = await bcrypt.hash(password, 10);
   const now = new Date();
 
   for (const [index, d] of DOCTORS.entries()) {
     const n = index + 1;
-    const user = await upsertUser({ email: doctorEmail(n), phone: doctorPhone(n), name: `${d.name} (Demo)`, role: 'doctor', canLogin: n === 1, demoHash });
+    const user = await upsertUser({ email: doctorEmail(n), phone: doctorPhone(n), name: `${d.name} (Demo)`, role: 'doctor' });
     const profile = await DoctorProfile.findOneAndUpdate(
       { user: user._id },
       {
@@ -163,7 +170,7 @@ const seed = async () => {
 
   for (const [index, l] of LABS.entries()) {
     const n = index + 1;
-    const user = await upsertUser({ email: labEmail(n), phone: labPhone(n), name: `${l.name} (Demo)`, role: 'lab', canLogin: n === 1, demoHash });
+    const user = await upsertUser({ email: labEmail(n), phone: labPhone(n), name: `${l.name} (Demo)`, role: 'lab' });
     const lab = await Lab.findOneAndUpdate(
       { user: user._id },
       {
@@ -204,6 +211,75 @@ const seed = async () => {
     );
   }
   console.log(`Demo labs: ${LABS.length} with ${tests.length} test prices each (login: ${DEMO_LAB_LOGIN})`);
+
+  // People and applications for the one-click demos (src/services/demo.js)
+  await upsertUser({ email: DEMO_SAMPLE_PATIENT, phone: '9000000301', name: 'Sunita (Demo patient)', role: 'patient' });
+  await upsertUser({ email: DEMO_LOGINS.admin, phone: '9000000401', name: 'Demo Admin', role: 'admin' });
+
+  // A doctor application waiting for the demo admin
+  const applicant = await upsertUser({ email: DEMO_APPLICANTS.doctor, phone: '9000000501', name: 'Kavita Rao (Demo applicant)', role: 'doctor' });
+  const applicantProfile = await DoctorProfile.findOneAndUpdate(
+    { user: applicant._id },
+    {
+      $set: {
+        isDemo: true,
+        registrationNumber: 'DEMO-2001',
+        stateCouncil: 'Delhi Medical Council',
+        qualification: 'MBBS',
+        specialty: 'General Physician',
+        fee: 200,
+        languages: ['Hindi', 'English'],
+        gender: 'female',
+        timings: MORNING_EVENING,
+        aadhaarLast4: '0000',
+        documents: { maskedAadhaar: placeholderDoc('masked-aadhaar'), selfie: placeholderDoc('selfie') },
+        verificationStatus: 'pending',
+        submittedAt: now,
+      },
+      $unset: { verifiedAt: 1, reVerifyBy: 1, rejectionReason: 1, suspensionReason: 1 },
+    },
+    upsert
+  );
+  const applicantAt = near(AREAS.kotla, 0.003, 0.003);
+  await Clinic.findOneAndUpdate(
+    { doctor: applicantProfile._id },
+    {
+      $set: {
+        name: `Demo Applicant Clinic, ${AREAS.kotla.name}`,
+        address: `Demo address, ${AREAS.kotla.name}, New Delhi`,
+        location: point(applicantAt),
+        photos: [sitePhoto('clinic', applicantAt)],
+        addressProof: placeholderDoc('address-proof'),
+      },
+    },
+    upsert
+  );
+
+  // A lab application waiting for the demo admin
+  const labApplicant = await upsertUser({ email: DEMO_APPLICANTS.lab, phone: '9000000502', name: 'Demo Applicant Lab (Demo)', role: 'lab' });
+  const labApplicantAt = near(AREAS.sangamVihar, 0.003, -0.003);
+  await Lab.findOneAndUpdate(
+    { user: labApplicant._id },
+    {
+      $set: {
+        isDemo: true,
+        name: `Demo Applicant Lab, ${AREAS.sangamVihar.name}`,
+        address: `Demo address, ${AREAS.sangamVihar.name}, New Delhi`,
+        location: point(labApplicantAt),
+        timings: LAB_HOURS,
+        registrationNumber: 'DEMO-LAB-201',
+        registeredWith: 'Demo registration (not a real lab)',
+        nablAccredited: false,
+        documents: { registrationCertificate: placeholderDoc('registration'), addressProof: placeholderDoc('address-proof') },
+        photos: [sitePhoto('lab', labApplicantAt)],
+        verificationStatus: 'pending',
+        submittedAt: now,
+      },
+      $unset: { verifiedAt: 1, reVerifyBy: 1, rejectionReason: 1, suspensionReason: 1 },
+    },
+    upsert
+  );
+  console.log('Demo admin, sample patient and 2 pending demo applications ready');
 };
 
 // Deletes every demo provider and everything linked to them
@@ -212,11 +288,13 @@ const remove = async () => {
   const labs = await Lab.find({ isDemo: true }).select('_id user').lean();
   const profileIds = profiles.map((p) => p._id);
   const labIds = labs.map((l) => l._id);
-  const userIds = [...profiles, ...labs].map((x) => x.user);
+  const userIds = await User.distinct('_id', { isDemo: true }); // providers, demo patients, demo admin
 
   const appointments = await Appointment.find({ $or: [{ doctor: { $in: profileIds } }, { lab: { $in: labIds } }] }).distinct('_id');
-  await Complaint.deleteMany({ $or: [{ target: { $in: [...profileIds, ...labIds] } }, { appointment: { $in: appointments } }] });
-  await Review.deleteMany({ doctor: { $in: profileIds } });
+  await Complaint.deleteMany({ $or: [{ target: { $in: [...profileIds, ...labIds] } }, { appointment: { $in: appointments } }, { patient: { $in: userIds } }] });
+  await Review.deleteMany({ $or: [{ doctor: { $in: profileIds } }, { patient: { $in: userIds } }] });
+  await Appointment.deleteMany({ patient: { $in: userIds } });
+  await Feedback.deleteMany({ user: { $in: userIds } });
   await Appointment.deleteMany({ _id: { $in: appointments } });
   await LabTestPrice.deleteMany({ lab: { $in: labIds } });
   await Clinic.deleteMany({ doctor: { $in: profileIds } });

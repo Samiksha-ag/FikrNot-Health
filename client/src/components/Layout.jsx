@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { Outlet } from 'react-router';
 import EmergencyBar from './EmergencyBar';
+import DemoAccountBar from './DemoAccountBar';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import FloatingAssistant from './FloatingAssistant';
@@ -12,6 +13,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-svh flex-col">
       <EmergencyBar />
+      <DemoAccountBar />
       <Navbar />
       <main className="flex-1">
         <Suspense

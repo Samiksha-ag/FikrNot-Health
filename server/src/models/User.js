@@ -36,6 +36,12 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ROLES, default: 'patient' },
     preferredLanguage: { type: String, enum: LANGUAGES, default: 'en' },
+
+    // Demo accounts (made by scripts/seedDemo.js or the "Try demo" buttons). They only see and
+    // touch demo data, and can never book or review a real provider.
+    isDemo: { type: Boolean, default: false },
+    // One-click demo patients are temporary: deleted with their bookings after this time
+    demoExpiresAt: Date,
   },
   { timestamps: true }
 );

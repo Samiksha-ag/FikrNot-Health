@@ -12,6 +12,8 @@ import {
 import { listComplaints, getComplaintDetail, closeComplaint } from '../controllers/complaintController.js';
 import { idParamRule, statusChangeRules } from '../validators/adminValidators.js';
 import { closeComplaintRules } from '../validators/complaintValidators.js';
+import { listFeedback, updateFeedback } from '../controllers/feedbackController.js';
+import { updateFeedbackRules } from '../validators/feedbackValidators.js';
 import { validate } from '../middleware/validate.js';
 import { protect, authorize } from '../middleware/auth.js';
 
@@ -30,6 +32,8 @@ router.patch('/labs/:id/status', statusChangeRules, validate, updateLabStatus);
 router.get('/complaints', listComplaints);
 router.get('/complaints/:id', idParamRule, validate, getComplaintDetail);
 router.patch('/complaints/:id', closeComplaintRules, validate, closeComplaint);
+router.get('/feedback', listFeedback);
+router.patch('/feedback/:id', updateFeedbackRules, validate, updateFeedback);
 router.get('/audit-logs', listAuditLogs);
 
 export default router;

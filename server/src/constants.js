@@ -100,6 +100,12 @@ export const URGENT_COMPLAINT_CATEGORIES = ['not_genuine', 'unsafe', 'harassment
 export const REVIEW_SCORES = ['behaviour', 'waitTime', 'explanation', 'feeFairness'];
 export const REVIEW_WINDOW_DAYS = 30; // a visit can be rated up to 30 days after its date
 
+// App feedback: about FikrNot itself (not about a doctor; that is a rating or a complaint).
+// Giving feedback is always optional, and only the 1-5 rating is required in the form.
+export const FEEDBACK_TYPES = ['suggestion', 'problem', 'praise', 'other'];
+export const FEEDBACK_STATUS = ['new', 'read'];
+export const MAX_FEATURED_FEEDBACK = 6; // shown on the home page, chosen by an admin
+
 export const TEST_CATEGORIES = [
   'Blood',
   'Diabetes',
@@ -119,9 +125,11 @@ export const AUDIT_ACTIONS = [
   'reinstate',
   'resolve_complaint',
   'dismiss_complaint',
+  'feature_feedback',
+  'unfeature_feedback',
 ];
 
-export const AUDIT_TARGET_TYPES = ['DoctorProfile', 'Lab', 'Complaint', 'User'];
+export const AUDIT_TARGET_TYPES = ['DoctorProfile', 'Lab', 'Complaint', 'User', 'Feedback'];
 
 export const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 

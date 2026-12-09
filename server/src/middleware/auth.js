@@ -57,3 +57,18 @@ export const authorize =
     }
     next();
   };
+
+// optionalAuth: like protect, but guests are allowed too.
+// A valid token sets req.user; no token (or a bad one) just continues as a guest.
+export const optionalAuth = async (req, res, next) => {
+  const [scheme, token] = (req.headers.authorization || '').split(' ');
+  if (scheme === 'Bearer' && token) {
+    try {
+      const user = await User.findById(verifyToken(token).id);
+      if (user) req.user = user;
+    } catch {
+      // expired or invalid token: treat as a guest
+    }
+  }
+  next();
+};

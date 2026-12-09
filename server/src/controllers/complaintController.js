@@ -5,6 +5,7 @@ import { providerNames } from '../utils/names.js';
 import { historyFor } from '../utils/audit.js';
 import { toDateString } from '../utils/date.js';
 import { COMPLAINT_STATUS, URGENT_COMPLAINT_CATEGORIES } from '../constants.js';
+import { demoPatientScope } from '../services/demo.js';
 
 const MAX_OPEN_COMPLAINTS = 5; // per patient, stops one account flooding the admin queue
 
@@ -82,19 +83,19 @@ export const getMyComplaints = async (req, res) => {
 // ===================== Admin =====================
 
 // Count complaints per status, e.g. { open: 3, resolved: 10, dismissed: 2 }
-export const countComplaints = async () => {
-  const counts = await Complaint.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]);
+export const countComplaints = async (scope = {}) => {
+  const counts = await Complaint.aggregate([{ $match: scope }, { $group: { _id: '$status', count: { $sum: 1 } } }]);
   const result = Object.fromEntries(COMPLAINT_STATUS.map((s) => [s, 0]));
   counts.forEach((c) => {
     result[c._id] = c.count;
   });
-  return { ...result, urgentOpen: await Complaint.countDocuments({ status: 'open', category: { $in: URGENT_COMPLAINT_CATEGORIES } }) };
+  return { ...result, urgentOpen: await Complaint.countDocuments({ ...scope, status: 'open', category: { $in: URGENT_COMPLAINT_CATEGORIES } }) };
 };
 
 // GET /api/admin/complaints?status=open
 export const listComplaints = async (req, res) => {
   const status = COMPLAINT_STATUS.includes(req.query.status) ? req.query.status : 'open';
-  const complaints = await Complaint.find({ status })
+  const complaints = await Complaint.find({ status, ...(await demoPatientScope(req.user)) })
     .sort(status === 'open' ? { createdAt: 1 } : { closedAt: -1 }) // open: oldest first (fair queue)
     .limit(200)
     .populate('patient', 'name')
@@ -123,7 +124,7 @@ export const listComplaints = async (req, res) => {
 
 // GET /api/admin/complaints/:id   - everything an admin needs to act
 export const getComplaintDetail = async (req, res) => {
-  const complaint = await Complaint.findById(req.params.id)
+  const complaint = await Complaint.findOne({ _id: req.params.id, ...(await demoPatientScope(req.user)) })
     .populate('patient', 'name phone email')
     .populate({ path: 'appointment', populate: { path: 'test', select: 'name' } })
     .lean();
@@ -140,7 +141,7 @@ export const getComplaintDetail = async (req, res) => {
       .select('category status createdAt')
       .lean(),
     complaint.appointment ? Review.findOne({ appointment: complaint.appointment._id }).lean() : null,
-    historyFor('Complaint', complaint._id),
+    historyFor('Complaint', complaint._id, await demoPatientScope(req.user, 'admin')),
   ]);
 
   const a = complaint.appointment;
@@ -201,7 +202,7 @@ export const closeComplaint = async (req, res) => {
   let updated;
 
   await mongoose.connection.transaction(async (session) => {
-    const complaint = await Complaint.findById(req.params.id).session(session);
+    const complaint = await Complaint.findOne({ _id: req.params.id, ...(await demoPatientScope(req.user)) }).session(session);
     if (!complaint) throw httpError(404, 'Complaint not found');
     if (complaint.status !== 'open') throw httpError(409, `This complaint is already ${complaint.status}`);
 

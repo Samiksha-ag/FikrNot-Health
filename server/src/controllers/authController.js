@@ -2,6 +2,15 @@ import bcrypt from 'bcrypt';
 import { User } from '../models/index.js';
 import { signToken } from '../utils/token.js';
 import { normalizePhone, isValidPhone } from '../utils/phone.js';
+import {
+  DEMO_LOGINS,
+  demoLoginEnabled,
+  cleanupExpiredDemoPatients,
+  createDemoPatient,
+  prepareDemoDoctor,
+  prepareDemoLab,
+  prepareDemoAdmin,
+} from '../services/demo.js';
 
 const SALT_ROUNDS = 10;
 
@@ -64,4 +73,30 @@ export const login = async (req, res) => {
 // GET /api/auth/me  (protected)
 export const getMe = async (req, res) => {
   res.json({ user: req.user });
+};
+
+// GET /api/auth/demo-status   lets the login page decide whether to show the demo buttons
+export const demoStatus = (req, res) => res.json({ enabled: demoLoginEnabled() });
+
+// POST /api/auth/demo-login   body: { role: 'patient' | 'doctor' | 'lab' | 'admin' }
+// One click, no password. Patients get a new temporary account; the others share a demo
+// account that can only see demo data (see services/demo.js).
+export const demoLogin = async (req, res) => {
+  if (!demoLoginEnabled()) return res.status(404).json({ message: 'Demo login is switched off' });
+  const { role } = req.body;
+
+  await cleanupExpiredDemoPatients();
+
+  let user;
+  if (role === 'patient') {
+    user = await createDemoPatient();
+  } else {
+    user = await User.findOne({ email: DEMO_LOGINS[role], role, isDemo: true });
+    if (!user) return res.status(503).json({ message: 'The demo is not set up yet. Please try again later.' });
+    if (role === 'doctor') await prepareDemoDoctor(user);
+    if (role === 'lab') await prepareDemoLab(user);
+    if (role === 'admin') await prepareDemoAdmin();
+  }
+
+  res.json({ token: signToken(user), user });
 };

@@ -14,9 +14,10 @@ const TARGET_LINK = {
   DoctorProfile: (id) => `/admin/doctors/${id}`,
   Lab: (id) => `/admin/labs/${id}`,
   Complaint: (id) => `/admin/complaints/${id}`,
+  Feedback: () => '/admin/feedback?status=all',
 };
 
-const TARGET_KIND = { DoctorProfile: 'Doctor', Lab: 'Lab', Complaint: 'Complaint' };
+const TARGET_KIND = { DoctorProfile: 'Doctor', Lab: 'Lab', Complaint: 'Complaint', Feedback: 'App feedback' };
 
 export default function AuditLog() {
   const [logs, setLogs] = useState(null);

@@ -108,8 +108,8 @@ export default function MyAppointments() {
   const location = useLocation();
   const [appointments, setAppointments] = useState(null);
   const [error, setError] = useState(null);
-  // After rating, open the Past tab where that visit is
-  const [tab, setTab] = useState(location.state?.justRated ? 'past' : 'upcoming');
+  // null = choose automatically (below). After rating, open the Past tab where that visit is.
+  const [tab, setTab] = useState(location.state?.justRated ? 'past' : null);
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
 
@@ -140,7 +140,9 @@ export default function MyAppointments() {
 
   const upcoming = (appointments || []).filter(isUpcoming).sort((a, b) => a.date.localeCompare(b.date));
   const past = (appointments || []).filter((a) => !isUpcoming(a));
-  const shown = tab === 'upcoming' ? upcoming : past;
+  // Nothing upcoming but something past (e.g. a visit to rate)? Open Past so it is not hidden.
+  const activeTab = tab ?? (upcoming.length === 0 && past.length > 0 ? 'past' : 'upcoming');
+  const shown = activeTab === 'upcoming' ? upcoming : past;
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950">
@@ -183,9 +185,9 @@ export default function MyAppointments() {
             <button
               key={name}
               type="button"
-              aria-pressed={tab === name}
+              aria-pressed={activeTab === name}
               onClick={() => setTab(name)}
-              className={`h-10 rounded-lg text-sm font-semibold ${tab === name ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow' : 'text-slate-600 dark:text-slate-400'}`}
+              className={`h-10 rounded-lg text-sm font-semibold ${activeTab === name ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow' : 'text-slate-600 dark:text-slate-400'}`}
             >
               {t(`appointments.tabs.${name}`)} ({count})
             </button>
@@ -203,7 +205,7 @@ export default function MyAppointments() {
           ) : shown.length === 0 ? (
             <div className={`${card} p-8 text-center`}>
               <Icon name="calendar" className="mx-auto h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-slate-600 dark:text-slate-400">{t(`appointments.empty.${tab}`)}</p>
+              <p className="mt-3 text-slate-600 dark:text-slate-400">{t(`appointments.empty.${activeTab}`)}</p>
             </div>
           ) : (
             shown.map((a) => <AppointmentCard key={a.id} appointment={a} onCancel={cancel} busy={busyId === a.id} />)

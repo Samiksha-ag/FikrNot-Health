@@ -44,6 +44,7 @@ const en = {
     about:
       'FikrNot helps families find verified doctors and affordable lab tests in their neighbourhood.',
     product: 'Product',
+    feedback: 'Give feedback',
     disclaimer:
       'FikrNot does not diagnose or prescribe. In an emergency, call 108 or go to the nearest hospital.',
     rights: '© {year} FikrNot. A demo project.',
@@ -102,6 +103,13 @@ const en = {
       title: 'Your safety comes first',
       desc: 'Before every booking we check for danger signs like chest pain or breathing trouble. If anything looks serious, we guide you to a hospital or 108 instead of a clinic visit.',
       call: 'Call 108',
+    },
+    testimonials: {
+      eyebrow: 'From our users',
+      title: 'What people say about FikrNot',
+      anonymous: 'A FikrNot user',
+      roles: { patient: 'Patient', doctor: 'Doctor', lab: 'Lab', admin: 'FikrNot team', guest: 'Visitor' },
+      outOf5: '{rating} out of 5',
     },
     cta: {
       title: 'Ready to find a doctor you can trust?',
@@ -969,6 +977,60 @@ const en = {
     limitNote: 'Free for everyone. Up to 10 questions an hour.',
   },
 
+  demoLogin: {
+    title: 'Try a demo in one click',
+    subtitle: 'No sign-up, no password. Pick a role to explore FikrNot with sample data.',
+    roles: {
+      patient: { label: 'Patient', desc: 'Book, rate, report' },
+      doctor: { label: 'Doctor', desc: 'Accept and complete visits' },
+      lab: { label: 'Lab', desc: 'Handle test bookings' },
+      admin: { label: 'Admin', desc: 'Verify doctors and labs' },
+    },
+    note: 'Demo accounts see only sample data marked "Demo". A demo patient is deleted after 24 hours.',
+    bar: {
+      patient: 'Demo patient: sample data only, deleted after 24 hours. Please do not enter real health details.',
+      shared: 'Shared demo account: sample data only. Please do not enter real details.',
+      exit: 'Exit demo',
+    },
+    mismatch: {
+      demoProvider: {
+        doctor: 'This is a demo doctor',
+        lab: 'This is a demo lab',
+        desc: 'It is sample data, not a real provider, so real accounts cannot book it. Try the booking as a demo patient instead.',
+      },
+      demoPatient: {
+        title: 'Demo accounts can book only demo providers',
+        desc: 'This is a real provider. Please pick a doctor or lab marked "Demo".',
+      },
+      tryDemo: 'Try as demo patient',
+      backToSearch: 'Back to search',
+    },
+  },
+
+  feedback: {
+    title: 'Tell us what you think',
+    subtitle: 'Optional. It takes 10 seconds and helps us make FikrNot better.',
+    ratingQuestion: 'How was FikrNot for you?',
+    ratingError: 'Please tap a face',
+    ratings: { 1: 'Very bad', 2: 'Bad', 3: 'Okay', 4: 'Good', 5: 'Very good' },
+    optional: 'Optional',
+    typeLabel: 'What is it about?',
+    types: { suggestion: 'Idea', problem: 'Problem', praise: 'Praise', other: 'Other' },
+    messageLabel: 'Anything you want to tell us?',
+    messagePlaceholder: 'What did you like? What should we fix?',
+    privacy: 'Please do not write your health problem, phone number or ID numbers here.',
+    complaintHint: 'Problem with a doctor or lab? Use "Report a problem" in My bookings. That goes privately to our team.',
+    nameLabel: 'Your name, to show with your words',
+    namePlaceholder: 'e.g. Asha, Laxmi Nagar',
+    allowPublic: 'FikrNot may show my words on the home page',
+    allowPublicHint: 'Only if our team picks it. Your phone and email are never shown.',
+    send: 'Send feedback',
+    sending: 'Sending…',
+    thanksTitle: 'Thank you!',
+    thanksText: 'We read every message.',
+    backHome: 'Back to home',
+  },
+
   notFound: {
     title: 'Page not found',
     desc: 'The page you are looking for does not exist or was moved.',
@@ -1024,6 +1086,7 @@ const hi = {
     about:
       'FikrNot परिवारों को उनके इलाके में वेरिफाइड डॉक्टर और सस्ते लैब टेस्ट ढूँढने में मदद करता है।',
     product: 'प्रोडक्ट',
+    feedback: 'अपनी राय दें',
     disclaimer:
       'FikrNot बीमारी की पहचान नहीं करता और दवा नहीं बताता। इमरजेंसी में 108 पर कॉल करें या नज़दीकी अस्पताल जाएँ।',
     rights: '© {year} FikrNot. एक डेमो प्रोजेक्ट।',
@@ -1081,6 +1144,13 @@ const hi = {
       title: 'आपकी सुरक्षा सबसे पहले',
       desc: 'हर बुकिंग से पहले हम खतरे के लक्षण जाँचते हैं, जैसे सीने में दर्द या साँस की तकलीफ़। अगर कुछ गंभीर लगे, तो हम क्लिनिक की जगह अस्पताल या 108 की सलाह देते हैं।',
       call: '108 पर कॉल करें',
+    },
+    testimonials: {
+      eyebrow: 'हमारे यूज़र्स से',
+      title: 'लोग FikrNot के बारे में क्या कहते हैं',
+      anonymous: 'एक FikrNot यूज़र',
+      roles: { patient: 'मरीज़', doctor: 'डॉक्टर', lab: 'लैब', admin: 'FikrNot टीम', guest: 'विज़िटर' },
+      outOf5: '5 में से {rating}',
     },
     cta: {
       title: 'भरोसेमंद डॉक्टर ढूँढने के लिए तैयार हैं?',
@@ -1946,6 +2016,60 @@ const hi = {
     nearestDoctor: 'सबसे पास का वेरिफाइड डॉक्टर',
     cheapestLab: 'सबसे सस्ता लैब टेस्ट',
     limitNote: 'सबके लिए मुफ़्त। एक घंटे में 10 सवाल तक।',
+  },
+
+  demoLogin: {
+    title: 'एक क्लिक में डेमो देखें',
+    subtitle: 'न साइन-अप, न पासवर्ड। कोई रोल चुनें और सैंपल डेटा के साथ FikrNot देखें।',
+    roles: {
+      patient: { label: 'मरीज़', desc: 'बुक करें, रेट करें, शिकायत करें' },
+      doctor: { label: 'डॉक्टर', desc: 'विज़िट स्वीकार और पूरी करें' },
+      lab: { label: 'लैब', desc: 'टेस्ट बुकिंग संभालें' },
+      admin: { label: 'एडमिन', desc: 'डॉक्टर और लैब वेरिफ़ाई करें' },
+    },
+    note: 'डेमो अकाउंट सिर्फ़ "Demo" लिखा सैंपल डेटा देखते हैं। डेमो मरीज़ 24 घंटे बाद हटा दिया जाता है।',
+    bar: {
+      patient: 'डेमो मरीज़: सिर्फ़ सैंपल डेटा, 24 घंटे बाद हट जाएगा। कृपया असली सेहत की जानकारी न डालें।',
+      shared: 'साझा डेमो अकाउंट: सिर्फ़ सैंपल डेटा। कृपया असली जानकारी न डालें।',
+      exit: 'डेमो बंद करें',
+    },
+    mismatch: {
+      demoProvider: {
+        doctor: 'यह एक डेमो डॉक्टर है',
+        lab: 'यह एक डेमो लैब है',
+        desc: 'यह सैंपल डेटा है, असली नहीं, इसलिए असली अकाउंट इसे बुक नहीं कर सकते। डेमो मरीज़ बनकर बुकिंग आज़माएँ।',
+      },
+      demoPatient: {
+        title: 'डेमो अकाउंट सिर्फ़ डेमो डॉक्टर और लैब बुक कर सकते हैं',
+        desc: 'यह असली डॉक्टर या लैब है। कृपया "Demo" लिखा कोई डॉक्टर या लैब चुनें।',
+      },
+      tryDemo: 'डेमो मरीज़ बनकर आज़माएँ',
+      backToSearch: 'खोज पर वापस जाएँ',
+    },
+  },
+
+  feedback: {
+    title: 'अपनी राय बताएँ',
+    subtitle: 'ज़रूरी नहीं है। सिर्फ़ 10 सेकंड लगेंगे और FikrNot बेहतर बनेगा।',
+    ratingQuestion: 'FikrNot आपको कैसा लगा?',
+    ratingError: 'कृपया एक चेहरा चुनें',
+    ratings: { 1: 'बहुत खराब', 2: 'खराब', 3: 'ठीक-ठाक', 4: 'अच्छा', 5: 'बहुत अच्छा' },
+    optional: 'ज़रूरी नहीं',
+    typeLabel: 'किस बारे में है?',
+    types: { suggestion: 'सुझाव', problem: 'समस्या', praise: 'तारीफ़', other: 'और कुछ' },
+    messageLabel: 'कुछ कहना चाहते हैं?',
+    messagePlaceholder: 'क्या अच्छा लगा? क्या ठीक करें?',
+    privacy: 'यहाँ अपनी बीमारी, फ़ोन नंबर या ID नंबर न लिखें।',
+    complaintHint: 'किसी डॉक्टर या लैब से समस्या है? "मेरी बुकिंग" में "समस्या बताएँ" दबाएँ। वह सिर्फ़ हमारी टीम को जाती है।',
+    nameLabel: 'आपका नाम, आपकी बात के साथ दिखाने के लिए',
+    namePlaceholder: 'जैसे आशा, लक्ष्मी नगर',
+    allowPublic: 'FikrNot मेरी बात होम पेज पर दिखा सकता है',
+    allowPublicHint: 'सिर्फ़ तभी जब हमारी टीम इसे चुने। आपका फ़ोन और ईमेल कभी नहीं दिखेगा।',
+    send: 'राय भेजें',
+    sending: 'भेज रहे हैं…',
+    thanksTitle: 'धन्यवाद!',
+    thanksText: 'हम हर संदेश पढ़ते हैं।',
+    backHome: 'होम पर वापस जाएँ',
   },
 
   notFound: {

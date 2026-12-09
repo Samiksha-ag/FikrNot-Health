@@ -39,6 +39,8 @@ const DoctorReviews = lazy(() => import('./pages/doctor/DoctorReviews'));
 const AdminComplaints = lazy(() => import('./pages/admin/AdminComplaints'));
 const AdminComplaintDetail = lazy(() => import('./pages/admin/AdminComplaintDetail'));
 const Assistant = lazy(() => import('./pages/Assistant'));
+const Feedback = lazy(() => import('./pages/Feedback'));
+const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
 
 export default function App() {
   return (
@@ -56,6 +58,7 @@ export default function App() {
                 <Route path="/doctors/:id" element={<DoctorProfile />} />
                 <Route path="/tests" element={<FindTests />} />
                 <Route path="/labs/:id" element={<LabProfile />} />
+                <Route path="/feedback" element={<Feedback />} />
   
                 {/* Logged-in users only */}
                 <Route element={<ProtectedRoute />}>
@@ -97,6 +100,7 @@ export default function App() {
                   <Route path="/admin/labs/:id" element={<AdminLabReview />} />
                   <Route path="/admin/complaints" element={<AdminComplaints />} />
                   <Route path="/admin/complaints/:id" element={<AdminComplaintDetail />} />
+                  <Route path="/admin/feedback" element={<AdminFeedback />} />
                   <Route path="/admin/audit" element={<AuditLog />} />
                 </Route>
   

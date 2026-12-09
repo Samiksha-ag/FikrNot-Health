@@ -1,5 +1,6 @@
 import { body } from 'express-validator';
 import { LANGUAGES } from '../constants.js';
+import { DEMO_ROLES } from '../services/demo.js';
 import { normalizePhone, isValidPhone } from '../utils/phone.js';
 
 // Roles a person can pick at signup. 'admin' is deliberately NOT here:
@@ -61,3 +62,6 @@ export const loginRules = [
     .withMessage('Enter your mobile number or email'),
   body('password').isString().notEmpty().withMessage('Enter your password'),
 ];
+
+// POST /api/auth/demo-login
+export const demoLoginRules = [body('role').isIn(DEMO_ROLES).withMessage('Choose patient, doctor, lab or admin')];
