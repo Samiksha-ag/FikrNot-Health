@@ -123,14 +123,15 @@ export default function OtpCard({ channel, target, required, verified, onVerifie
             {t('verify.sentTo', { target: isPhone ? `+91 ${target}` : target })}
           </p>
 
-          {/* Demo mode: nothing is really sent, so the code is shown here - clearly labelled */}
+          {/* Demo mode for this channel (the server only returns demoCode when nothing is really sent):
+              the code is shown here, clearly labelled */}
           {demoCode && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
               <p>
                 <span className="mr-1 rounded bg-amber-200 dark:bg-amber-800/60 px-1.5 py-0.5 text-[11px] font-bold uppercase">
                   {t('verify.demoTitle')}
                 </span>{' '}
-                {t('verify.demoText')} <strong className="font-mono tracking-widest">{demoCode}</strong>
+                {t(isPhone ? 'verify.demoTextPhone' : 'verify.demoTextEmail')} <strong className="font-mono tracking-widest">{demoCode}</strong>
               </p>
               <button
                 type="button"

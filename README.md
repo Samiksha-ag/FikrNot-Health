@@ -118,8 +118,8 @@ The live site has demo doctors and labs around a few Delhi neighbourhoods (Pahar
 | 1 | Login page → **Patient** | One-click demo account with sample data |
 | 2 | **Assistant** → tick **Chest pain** | Danger signs block everything and show only **Call 108** |
 | 3 | Go back, tick nothing, type "skin rash and itching for a week" | Doctor **type** only, no diagnosis or medicine, results honestly labelled Demo |
-| 4 | Book the demo dermatologist | Danger-sign check again, then day and time |
-| 5 | **Exit demo** → **Doctor** → accept the request | The doctor side of the same booking |
+| 4 | **Find doctors** → book **Dr. Anjali Verma (Demo)**, the General Physician (the doctor behind the **Doctor** demo button) | Danger-sign check again, then day and time |
+| 5 | **Exit demo** → **Doctor** → accept your request | The doctor side of the same booking |
 | 6 | **Exit demo** → **Admin** → open the pending doctor | Documents, NMC register link, checklist, approve or reject with a reason, audit log |
 
 How demo data is kept apart from real data:
