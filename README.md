@@ -84,7 +84,7 @@ Patient text
 | Problem | Fix |
 |---|---|
 | The model "thinks" before answering | Thinking level set to `LOW`: the task is simple |
-| The main model is often busy on the free tier (503) | A small, fast fallback model answers instead. After a failure, the main model is skipped for 2 minutes (circuit breaker), so nobody waits for it to fail again |
+| The main model is often busy (503) or out of free quota (429) | Two small, fast fallback models are tried in turn. After a failure, the main model is skipped for 2 minutes (circuit breaker), so nobody waits for it to fail again. A model that rejects our request settings (400) is asked once more with a plain JSON request, and answers with the wrong shape are thrown away |
 | The same questions come up again and again | Answers are cached for 30 minutes, keyed by a hash of the text (the patient's words are not stored). Doctors and labs are always looked up fresh |
 | A wait feels like a hang | The chat shows what is happening ("Reading your message…", "Finding doctors near you…") |
 
@@ -190,7 +190,7 @@ npm run dev                 # http://localhost:5173
 | `JWT_SECRET` | 32+ random characters |
 | `CLIENT_URL` | Frontend URL allowed by CORS |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Document and photo uploads |
-| `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` | Google Gemini key from Google AI Studio, the main model, and a fast model used when the main one is busy (both optional; `AI_FALLBACK_MODEL=off` turns the fallback off) |
+| `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` | Google Gemini key from Google AI Studio, the main model, and fast models (comma-separated) tried when the main one is busy (both optional; `AI_FALLBACK_MODEL=off` turns the fallback off) |
 | `SMS_PROVIDER`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM` | OTP delivery (`demo` shows verification codes on screen). Password reset codes are only ever emailed, so set `EMAIL_PROVIDER=brevo` for "Forgot password" to work |
 | `DEMO_LOGIN` | `on` shows the one-click demo buttons (demo data from `seed-demo`), `off` hides them |
 

@@ -6,18 +6,26 @@ import { SPECIALTIES } from '../constants.js';
 // The models can be changed on Render with AI_MODEL / AI_FALLBACK_MODEL, without touching the code.
 // Read when used (not at import time), because dotenv loads .env after the imports run.
 const modelName = () => process.env.AI_MODEL || 'gemini-4-hydrogen';
-// A small, fast model used when the main one is busy (503), out of free quota (429) or slow.
-// Set AI_FALLBACK_MODEL=off to switch the fallback off.
-const fallbackModelName = () => {
-  const name = process.env.AI_FALLBACK_MODEL ?? 'gemini-flash-lite-latest';
-  return name && name !== 'off' && name !== modelName() ? name : null;
-};
+// Small, fast models used (in this order) when the main one is busy (503), out of free quota (429)
+// or fails. Comma-separated list; AI_FALLBACK_MODEL=off switches the fallback off.
+const fallbackModelNames = () =>
+  (process.env.AI_FALLBACK_MODEL ?? 'gemini-flash-lite-latest,gemini-3.5-flash-lite')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name && name !== 'off' && name !== modelName());
 export const NO_DOCTOR = 'None';
 
-// Time limits: the main model gets 8 s, the fallback 6 s, so a patient waits at most ~15 s
-// even on a bad day (it used to be up to 24 s). A normal answer takes 1-5 s.
+// Time limits: the main model gets 8 s, each fallback 5 s. A normal answer takes 1-5 s.
 const MAIN_TIMEOUT_MS = 8_000;
-const FALLBACK_TIMEOUT_MS = 6_000;
+const FALLBACK_TIMEOUT_MS = 5_000;
+
+// Short reason for the server log, e.g. "429 You exceeded your current quota". Google's error
+// messages describe the request settings, not the patient's text.
+const errorReason = (err) => {
+  const text = String(err?.message || '');
+  const googleMessage = text.match(/"message"\s*:\s*"([^"]*)/)?.[1] || text;
+  return `${err?.status ?? err?.name ?? 'error'} ${googleMessage.replace(/\s+/g, ' ').slice(0, 160)}`;
+};
 
 // Circuit breaker: when the main model is busy (503), out of quota (429) or too slow, skip it for
 // 2 minutes and go straight to the fallback, instead of making every patient wait for it to fail
@@ -66,7 +74,8 @@ You must NEVER:
   the app adds that information itself
 - answer questions that are not about finding a doctor or a lab test
 If the patient asks for any of these, politely say you can only help find the right type of doctor.
-Reply with JSON only.`;
+Reply with JSON only, in exactly this shape:
+{"needsHospital": true or false, "doctorType": "<one type from the list>", "tests": ["<test name>"], "message": "<text>"}`;
 
 // JSON schema: Gemini can only answer with these fields, and only with values from our lists
 const responseSchema = (testNames) => ({
@@ -81,33 +90,50 @@ const responseSchema = (testNames) => ({
   additionalProperties: false,
 });
 
-// Models "think" before answering by default, which is slow. Our task is simple, so we ask for
-// a LOW thinking level. Models that don't support it are remembered and asked without it.
-const noThinkingLevel = new Set();
-const isThinkingNotSupported = (err) => err?.status === 400 && /thinking/i.test(String(err.message));
+// The main model "thinks" before answering by default, which is slow. Our task is simple, so we
+// ask it for a LOW thinking level. The small fallback models don't need this setting.
+// A model that rejects our settings (400) is remembered and asked again with the plainest
+// request: JSON only, no schema and no thinking setting. The controller still checks every field.
+const plainOnly = new Set();
 
-const callModel = async (model, timeout, { text, language, testNames }) => {
-  const config = {
+const callModel = async (model, timeout, { text, language, testNames }, { lowThinking }) => {
+  const plain = {
     systemInstruction: systemPrompt(language, testNames),
     responseMimeType: 'application/json',
-    responseJsonSchema: responseSchema(testNames),
     temperature: 0.2, // steady, predictable answers
     httpOptions: { timeout },
-    ...(!noThinkingLevel.has(model) && { thinkingConfig: { thinkingLevel: 'LOW' } }),
   };
+  const full = {
+    ...plain,
+    responseJsonSchema: responseSchema(testNames),
+    ...(lowThinking && { thinkingConfig: { thinkingLevel: 'LOW' } }),
+  };
+  const ask = (config) => getClient().models.generateContent({ model, contents: text, config });
+
+  if (plainOnly.has(model)) return ask(plain);
   try {
-    return await getClient().models.generateContent({ model, contents: text, config });
+    return await ask(full);
   } catch (err) {
-    if (!config.thinkingConfig || !isThinkingNotSupported(err)) throw err;
-    noThinkingLevel.add(model);
-    const { thinkingConfig, ...withoutThinking } = config; // eslint-disable-line no-unused-vars
-    return getClient().models.generateContent({ model, contents: text, config: withoutThinking });
+    if (err?.status !== 400) throw err;
+    console.error(`Gemini ${model} rejected our settings (${errorReason(err)}), trying a plain request`);
+    plainOnly.add(model);
+    return ask(plain);
   }
 };
 
+// An answer with the wrong shape is thrown away (the next model is tried). This matters most for
+// a plain request without the schema: e.g. a missing needsHospital must never count as "safe".
 const parseAnswer = (response) => {
   const data = JSON.parse(response.text);
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
+  const ok =
+    data &&
+    typeof data === 'object' &&
+    !Array.isArray(data) &&
+    typeof data.needsHospital === 'boolean' &&
+    typeof data.doctorType === 'string' &&
+    Array.isArray(data.tests) &&
+    typeof data.message === 'string';
+  if (!ok) throw new Error('answer has the wrong shape');
   return data;
 };
 
@@ -144,22 +170,22 @@ export const askAssistant = async ({ text, language, testNames }) => {
   if (cached) return cached;
 
   const started = Date.now();
-  const fallback = fallbackModelName();
-  const skipMain = fallback && Date.now() < mainBusyUntil;
+  const fallbacks = fallbackModelNames();
+  const skipMain = fallbacks.length > 0 && Date.now() < mainBusyUntil;
   const models = [
-    [skipMain ? null : modelName(), MAIN_TIMEOUT_MS],
-    [fallback, FALLBACK_TIMEOUT_MS],
-  ].filter(([model]) => model);
+    ...(skipMain ? [] : [[modelName(), MAIN_TIMEOUT_MS, true]]),
+    ...fallbacks.map((name) => [name, FALLBACK_TIMEOUT_MS, false]),
+  ];
 
-  for (const [model, timeout] of models) {
+  for (const [model, timeout, lowThinking] of models) {
     try {
-      const answer = parseAnswer(await callModel(model, timeout, { text, language, testNames }));
+      const answer = parseAnswer(await callModel(model, timeout, { text, language, testNames }, { lowThinking }));
       // Log only the model and the time, never the patient's text
       console.log(`AI answer from ${model} in ${Date.now() - started} ms`);
       saveToCache(key, answer);
       return answer;
     } catch (err) {
-      console.error(`Gemini ${model} failed (${err.status ?? err.name ?? 'error'})`);
+      console.error(`Gemini ${model} failed (${errorReason(err)})`);
       if (model === modelName() && isBusyError(err)) mainBusyUntil = Date.now() + BUSY_PAUSE_MS;
     }
   }
