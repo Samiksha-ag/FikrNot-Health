@@ -16,6 +16,8 @@ const fallbackModelNames = () =>
 export const NO_DOCTOR = 'None';
 
 // Time limits: the main model gets 8 s, each fallback 5 s. A normal answer takes 1-5 s.
+// They are enforced HERE with an AbortSignal, not sent to Google: Google refuses any request
+// whose deadline is under 10 s ("Manually set deadline 5s is too short").
 const MAIN_TIMEOUT_MS = 8_000;
 const FALLBACK_TIMEOUT_MS = 5_000;
 
@@ -92,8 +94,9 @@ const responseSchema = (testNames) => ({
 
 // The main model "thinks" before answering by default, which is slow. Our task is simple, so we
 // ask it for a LOW thinking level. The small fallback models don't need this setting.
-// A model that rejects our settings (400) is remembered and asked again with the plainest
-// request: JSON only, no schema and no thinking setting. The controller still checks every field.
+// A model that rejects our settings (400) is asked again with the plainest request: JSON only,
+// no schema and no thinking setting. If that works, the model is remembered as "plain only".
+// The controller still checks every field of the answer.
 const plainOnly = new Set();
 
 const callModel = async (model, timeout, { text, language, testNames }, { lowThinking }) => {
@@ -101,7 +104,8 @@ const callModel = async (model, timeout, { text, language, testNames }, { lowThi
     systemInstruction: systemPrompt(language, testNames),
     responseMimeType: 'application/json',
     temperature: 0.2, // steady, predictable answers
-    httpOptions: { timeout },
+    // One time budget for this model (also covers the plain retry). Client-side only.
+    abortSignal: AbortSignal.timeout(timeout),
   };
   const full = {
     ...plain,
@@ -116,8 +120,9 @@ const callModel = async (model, timeout, { text, language, testNames }, { lowThi
   } catch (err) {
     if (err?.status !== 400) throw err;
     console.error(`Gemini ${model} rejected our settings (${errorReason(err)}), trying a plain request`);
+    const response = await ask(plain);
     plainOnly.add(model);
-    return ask(plain);
+    return response;
   }
 };
 
