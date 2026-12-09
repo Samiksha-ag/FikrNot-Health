@@ -1,6 +1,6 @@
 import { matchedData } from 'express-validator';
 import { Lab, LabTestPrice, TestCatalog } from '../models/index.js';
-import { findNearbyLabs, publicLab, publicTest } from '../services/search.js';
+import { findNearbyLabs, searchExpanding, publicLab, publicTest } from '../services/search.js';
 
 // Only verified labs are ever shown to patients. Documents are never included.
 
@@ -11,8 +11,12 @@ export const searchLabs = async (req, res) => {
   const test = await TestCatalog.findById(query.testId).lean();
   if (!test) return res.status(404).json({ message: 'This test is not in our catalog' });
 
-  const labs = await findNearbyLabs({ ...query, testId: test._id });
-  res.json({ test: publicTest(test), labs });
+  // No distance chosen and nothing nearby -> the search widens by itself (and says so)
+  const { results: labs, radiusKm, expanded } = await searchExpanding(
+    (km) => findNearbyLabs({ ...query, testId: test._id, radiusKm: km }),
+    query.radiusKm
+  );
+  res.json({ test: publicTest(test), labs, radiusKm, expanded });
 };
 
 // GET /api/labs/:id   - public profile of one verified lab, with all its test prices

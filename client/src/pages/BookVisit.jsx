@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import api, { getErrorMessage } from '../api/client';
-import RedFlagCheck, { EmergencyPanel } from '../components/RedFlagCheck';
+import RedFlagCheck, { EmergencyScreen } from '../components/RedFlagCheck';
 import { VerifyPhoneCard, BookingSteps, DaySessionPicker, BookingSummary } from '../components/booking/BookingParts';
 import TextAreaField from '../components/TextAreaField';
 import DemoMismatchCard from '../components/booking/DemoMismatchCard';
@@ -83,6 +83,8 @@ export default function BookVisit() {
   }
   // Demo providers are for demo patients only (and the other way round)
   if (Boolean(doctor.isDemo) !== Boolean(user.isDemo)) return <DemoMismatchCard kind="doctor" providerIsDemo={Boolean(doctor.isDemo)} />;
+  // Danger signs: the whole page becomes the emergency screen (no booking details around it)
+  if (step === 'emergency') return <EmergencyScreen onBack={() => setStep('safety')} />;
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950">
@@ -103,9 +105,7 @@ export default function BookVisit() {
         <BookingSteps step={step} />
 
         <div className={`${card} mt-4 p-6 sm:p-8`}>
-          {step === 'safety' && <RedFlagCheck onPass={() => setStep('details')} />}
-
-          {step === 'emergency' && <EmergencyPanel onBack={() => setStep('safety')} />}
+          {step === 'safety' && <RedFlagCheck onPass={() => setStep('details')} onEmergency={() => setStep('emergency')} />}
 
           {step === 'details' && (
             <div className="space-y-7">

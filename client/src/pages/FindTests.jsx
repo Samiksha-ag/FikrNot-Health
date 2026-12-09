@@ -13,6 +13,7 @@ import { btn, card } from '../components/ui/styles';
 import useLanguage from '../hooks/useLanguage';
 import useSearchLocation from '../hooks/useSearchLocation';
 import { RADIUS_OPTIONS, DEFAULT_RADIUS } from '../constants/search';
+import WidenedNote from '../components/search/WidenedNote';
 import { TEST_CATEGORIES } from '../constants/lab';
 import { hindiNameOf, matchesTest } from '../utils/tests';
 
@@ -107,7 +108,9 @@ export default function FindTests() {
   // Choices live in the URL, so "Back" from a lab page keeps them
   const testId = params.get('test') || '';
   const sort = params.get('sort') || 'price';
-  const radiusKm = params.get('radiusKm') || String(DEFAULT_RADIUS);
+  // Empty = not chosen: the server starts at 10 km and widens by itself if nothing is nearby
+  const chosenRadius = params.get('radiusKm') || '';
+  const radiusKm = chosenRadius || String(DEFAULT_RADIUS);
   const homeOnly = params.get('home') === '1';
 
   const setParam = (key, value) => {
@@ -125,16 +128,20 @@ export default function FindTests() {
   }, []);
 
   // Search labs whenever the test, location or a filter changes
-  const searchKey = testId && `${testId}|${origin.lat}|${origin.lng}|${sort}|${radiusKm}|${homeOnly}`;
+  const searchKey = testId && `${testId}|${origin.lat}|${origin.lng}|${sort}|${chosenRadius}|${homeOnly}`;
   useEffect(() => {
     if (!searchKey) return undefined;
     let active = true;
     setError(null);
     api
       .get('/labs/search', {
-        params: { testId, lat: origin.lat, lng: origin.lng, sort, radiusKm, homeCollection: homeOnly || undefined },
+        params: { testId, lat: origin.lat, lng: origin.lng, sort, radiusKm: chosenRadius || undefined, homeCollection: homeOnly || undefined },
       })
-      .then(({ data }) => active && setResult({ key: searchKey, test: data.test, labs: data.labs }))
+      .then(
+        ({ data }) =>
+          active &&
+          setResult({ key: searchKey, test: data.test, labs: data.labs, radiusKm: data.radiusKm, expanded: Boolean(data.expanded) })
+      )
       .catch((err) => active && setError(err));
     return () => {
       active = false;
@@ -146,7 +153,9 @@ export default function FindTests() {
   const loading = Boolean(testId) && result.key !== searchKey && !error;
   const labs = result.key === searchKey ? result.labs : NO_LABS;
   const chosenTest = tests?.find((test) => test.id === testId) || result.test;
-  const radius = Number(radiusKm);
+  const current = result.key === searchKey ? result : {};
+  // The distance the server really searched (it may have widened the search)
+  const radius = current.radiusKm || Number(radiusKm);
   const widerRadius = RADIUS_OPTIONS.find((r) => r > radius);
 
   return (
@@ -241,7 +250,7 @@ export default function FindTests() {
             <ListMapSwitch view={view} onChange={setView} />
 
             <div className="mt-5 grid gap-6 lg:grid-cols-5">
-              <section className={`space-y-4 lg:col-span-3 ${view === 'map' ? 'hidden lg:block' : ''}`} aria-live="polite">
+              <section className={`min-w-0 space-y-4 lg:col-span-3 ${view === 'map' ? 'hidden lg:block' : ''}`} aria-live="polite">
                 {error ? (
                   <Alert>{getErrorMessage(error, t)}</Alert>
                 ) : loading ? (
@@ -266,6 +275,7 @@ export default function FindTests() {
                         ? t('demoData.labCount', { count: labs.length, km: radius })
                         : t(labs.length === 1 ? 'tests.countOne' : 'tests.count', { count: labs.length, km: radius })}
                     </p>
+                    {current.expanded && <WidenedNote km={radius} />}
                     <DemoResultsNote results={labs} />
                     {labs.map((lab) => (
                       <LabCard key={lab.id} lab={lab} testId={testId} active={lab.id === activeId} onHover={setActiveId} />
@@ -275,7 +285,7 @@ export default function FindTests() {
                 )}
               </section>
 
-              <aside className={`lg:col-span-2 ${view === 'list' ? 'hidden lg:block' : ''}`}>
+              <aside className={`min-w-0 lg:col-span-2 ${view === 'list' ? 'hidden lg:block' : ''}`}>
                 <div className="lg:sticky lg:top-24">
                   <ResultsMap
                     origin={origin}

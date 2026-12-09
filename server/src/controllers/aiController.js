@@ -2,7 +2,7 @@ import { matchedData } from 'express-validator';
 import { TestCatalog } from '../models/index.js';
 import { SPECIALTIES } from '../constants.js';
 import { askAssistant, AiUnavailableError, NO_DOCTOR } from '../services/ai.js';
-import { findNearbyDoctors, findNearbyLabs, publicTest } from '../services/search.js';
+import { findNearbyDoctors, findNearbyLabs, searchExpanding, publicTest } from '../services/search.js';
 import { hasRedFlagWords, maskPersonalInfo, isUnsafeMessage } from '../utils/aiSafety.js';
 
 // Every patient-facing sentence the server writes, in English and Hindi
@@ -52,7 +52,6 @@ const resultsKind = (providers) => {
 
 const MAX_DOCTORS = 5;
 const MAX_LABS_PER_TEST = 3;
-const RADIUS_STEPS_KM = [10, 25]; // look nearby first, then a little wider
 
 // The test catalog rarely changes, so it is kept in memory for 10 minutes
 const CATALOG_TTL_MS = 10 * 60 * 1000;
@@ -64,14 +63,8 @@ const getCatalog = async () => {
   return catalogCache.tests;
 };
 
-// Run a nearby search at 10 km, and at 25 km only if nothing was found
-const searchWider = async (find) => {
-  for (const radiusKm of RADIUS_STEPS_KM) {
-    const results = await find(radiusKm);
-    if (results.length) return results;
-  }
-  return [];
-};
+// Nearby search at 10 km, widening (25, then 50 km) only if nothing was found
+const searchWider = async (find) => (await searchExpanding(find)).results;
 
 // POST /api/ai/assist   (patient with a verified mobile number)
 // 1) red flags in code  2) Gemini with a strict prompt + JSON schema  3) validate its answer

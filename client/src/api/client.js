@@ -21,9 +21,18 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const isLoginCall = error.config?.url?.startsWith('/auth/login');
-    if (error.response?.status === 401 && !isLoginCall && localStorage.getItem(TOKEN_KEY)) {
-      localStorage.removeItem(TOKEN_KEY);
-      window.dispatchEvent(new Event('auth:logout'));
+    if (error.response?.status === 401 && !isLoginCall) {
+      const sent = String(error.config?.headers?.Authorization || '').replace(/^Bearer /, '');
+      const current = localStorage.getItem(TOKEN_KEY);
+      // Only act on the token that was actually refused. A slow request sent with an old token
+      // (or with none) must not throw away a new login that happened meanwhile.
+      if (current && sent === current) {
+        localStorage.removeItem(TOKEN_KEY);
+        window.dispatchEvent(new Event('auth:logout'));
+      } else if (!current) {
+        // No token at all any more (e.g. logged out in another tab): show the logged-out app
+        window.dispatchEvent(new Event('auth:logout'));
+      }
     }
     return Promise.reject(error);
   }

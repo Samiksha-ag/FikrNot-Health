@@ -66,6 +66,9 @@ const UNSAFE_MESSAGE = new RegExp(
     'paracetamol', 'crocin', 'dolo', 'calpol', 'ibuprofen', 'combiflam', 'aspirin', 'disprin', 'azithro',
     'amoxi', 'cipro', 'metformin', 'cetirizine', 'pantoprazole', 'omeprazole', 'metronidazole', 'ofloxacin',
     'pan ?40', 'pan ?d',
+    // Home remedies and "give / drink this" advice (also treatment, which the AI may not give)
+    '\\bors\\b', 'ओआरएस', 'घोल', 'home remed', 'gharelu', 'घरेलू', 'nuskh', 'नुस्ख', 'kadha', 'काढ़',
+    'haldi', 'हल्दी', 'garg', 'गरारे', 'steam', 'भाप', '\\bdrink', 'pila(o|ye|yen|en|na)\\b', 'पिला',
     // Doses like "500 mg", "2 times a day"
     '\\d+ ?(mg|ml|mcg|g)\\b', 'times a day', 'din me \\d', 'बार रोज',
     // Diagnosis or "best doctor" claims

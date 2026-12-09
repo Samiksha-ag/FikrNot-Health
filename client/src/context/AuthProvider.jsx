@@ -6,17 +6,35 @@ export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   // If a token is saved, we are "loading" until the server confirms who it belongs to
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  // True when we have a token but could not reach the server to check it (e.g. Render waking
+  // up, or no internet). The token is kept: being offline must not log anyone out.
+  const [offline, setOffline] = useState(false);
 
-  // On page load: if we have a saved token, ask the server who we are
-  useEffect(() => {
-    if (!localStorage.getItem(TOKEN_KEY)) return;
-
-    api
-      .get('/auth/me')
-      .then((res) => setUser(res.data.user))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
-      .finally(() => setLoading(false));
+  // Ask the server who the saved token belongs to.
+  // Only a 401 (token really invalid) logs out - the Axios client removes the token then.
+  const checkSession = useCallback(async () => {
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setOffline(false);
+    try {
+      const { data } = await api.get('/auth/me');
+      setUser(data.user);
+    } catch (error) {
+      if (error.response?.status === 401) setUser(null);
+      else setOffline(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  // On page load: if we have a saved token, check it
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
 
   // The Axios client fires this when the server rejects our token
   useEffect(() => {
@@ -25,8 +43,20 @@ export default function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:logout', handleLogout);
   }, []);
 
+  // Login / logout in ANOTHER tab changes the shared token. Follow it here, so this tab never
+  // shows one account while its requests go out as another one (or as nobody).
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key !== TOKEN_KEY && e.key !== null) return; // null = storage cleared
+      checkSession();
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [checkSession]);
+
   const saveSession = ({ token, user: loggedInUser }) => {
     localStorage.setItem(TOKEN_KEY, token);
+    setOffline(false);
     setUser(loggedInUser);
     return loggedInUser;
   };
@@ -56,6 +86,7 @@ export default function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
+    setOffline(false);
     setUser(null);
   }, []);
 
@@ -63,8 +94,8 @@ export default function AuthProvider({ children }) {
   const updateUser = useCallback((freshUser) => setUser(freshUser), []);
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, demoLogin, resetPassword, logout, updateUser }),
-    [user, loading, login, signup, demoLogin, resetPassword, logout, updateUser]
+    () => ({ user, loading, offline, retrySession: checkSession, login, signup, demoLogin, resetPassword, logout, updateUser }),
+    [user, loading, offline, checkSession, login, signup, demoLogin, resetPassword, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import api, { getErrorMessage } from '../api/client';
-import RedFlagCheck, { EmergencyPanel } from '../components/RedFlagCheck';
+import RedFlagCheck, { EmergencyScreen } from '../components/RedFlagCheck';
 import { VerifyPhoneCard } from '../components/booking/BookingParts';
 import LocationBar from '../components/search/LocationBar';
 import { DoctorCard, LabCard } from '../components/search/ResultCards';
@@ -45,6 +45,31 @@ function PlainSearch() {
         </Link>
       </div>
     </section>
+  );
+}
+
+// While waiting for the answer: say what is happening, so a few seconds don't feel like a hang
+const PROGRESS_STEPS = [
+  { after: 0, key: 'reading' },
+  { after: 2, key: 'choosing' },
+  { after: 5, key: 'searching' },
+  { after: 10, key: 'slow' },
+];
+
+function AskingProgress() {
+  const { t } = useLanguage();
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const step = PROGRESS_STEPS.filter((s) => seconds >= s.after).pop();
+
+  return (
+    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400" role="status" data-ai-progress={step.key}>
+      <Spinner className="h-4 w-4" />
+      {t(`assistant.progress.${step.key}`)}
+    </span>
   );
 }
 
@@ -197,6 +222,19 @@ export default function Assistant() {
   };
 
   if (!user.phoneVerified) return <VerifyPhoneCard />;
+  // Danger signs (ticked, or found in the text): the whole page becomes the emergency screen
+  if (step === 'emergency') {
+    return (
+      <EmergencyScreen
+        // Came from the typed text -> "change what I wrote"; from the checklist -> the default text
+        backLabel={question ? t('assistant.changeText') : undefined}
+        onBack={() => {
+          setStep('safety');
+          startOver();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950">
@@ -218,25 +256,10 @@ export default function Assistant() {
         {/* Step 1: the same danger-sign check as booking, before the AI is used */}
         {step === 'safety' && (
           <div className={`${card} mt-6 p-6 sm:p-8`}>
-            <RedFlagCheck onPass={() => setStep('ask')} />
+            <RedFlagCheck onPass={() => setStep('ask')} onEmergency={() => setStep('emergency')} />
           </div>
         )}
 
-        {step === 'emergency' && (
-          <div className="mt-6 space-y-3">
-            <EmergencyPanel />
-            <button
-              type="button"
-              onClick={() => {
-                setStep('safety');
-                startOver();
-              }}
-              className="w-full text-center text-sm font-semibold text-slate-600 dark:text-slate-400 underline"
-            >
-              {t('assistant.changeText')}
-            </button>
-          </div>
-        )}
 
         {/* Step 2: describe the problem */}
         {step === 'ask' && (
@@ -287,10 +310,7 @@ export default function Assistant() {
 
                 {asking && (
                   <Bubble who="helper">
-                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                      <Spinner className="h-4 w-4" />
-                      {t('assistant.thinking')}
-                    </span>
+                    <AskingProgress />
                   </Bubble>
                 )}
 

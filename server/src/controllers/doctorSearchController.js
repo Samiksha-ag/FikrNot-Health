@@ -1,6 +1,6 @@
 import { matchedData } from 'express-validator';
 import { DoctorProfile, Clinic } from '../models/index.js';
-import { findNearbyDoctors, publicDoctor, publicClinic } from '../services/search.js';
+import { findNearbyDoctors, searchExpanding, publicDoctor, publicClinic } from '../services/search.js';
 
 // Only verified doctors are ever shown to patients. Documents are never included.
 
@@ -10,8 +10,13 @@ const USER_FIELDS = 'name';
 export const searchDoctors = async (req, res) => {
   // matchedData = only the checked + cleaned values (numbers are numbers, empty filters are left out).
   // (In Express 5 req.query is read-only, so the cleaned values are not stored there.)
-  const doctors = await findNearbyDoctors(matchedData(req, { locations: ['query'] }));
-  res.json({ doctors });
+  const query = matchedData(req, { locations: ['query'] });
+  // No distance chosen and nothing nearby -> the search widens by itself (and says so)
+  const { results: doctors, radiusKm, expanded } = await searchExpanding(
+    (km) => findNearbyDoctors({ ...query, radiusKm: km }),
+    query.radiusKm
+  );
+  res.json({ doctors, radiusKm, expanded });
 };
 
 // GET /api/doctors/:id   - public profile of one verified doctor

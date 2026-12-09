@@ -77,7 +77,18 @@ Patient text
 ```
 
 - The API key stays on the server only. The route is for logged-in patients with a verified phone, and is rate-limited per user and per IP.
-- If Gemini is busy or slow, the patient gets plain **"Nearest verified doctor"** and **"Cheapest lab test"** buttons. The app works fully without the AI.
+- The filter also blocks home remedies and "give / drink this" advice (ORS, kadha, steam...), because that is treatment too.
+
+**Speed.** Answers usually take 1 to 5 seconds (an early version took up to 18):
+
+| Problem | Fix |
+|---|---|
+| The model "thinks" before answering | Thinking level set to `LOW`: the task is simple |
+| The main model is often busy on the free tier (503) | A small, fast fallback model answers instead. After a failure, the main model is skipped for 2 minutes (circuit breaker), so nobody waits for it to fail again |
+| The same questions come up again and again | Answers are cached for 30 minutes, keyed by a hash of the text (the patient's words are not stored). Doctors and labs are always looked up fresh |
+| A wait feels like a hang | The chat shows what is happening ("Reading your message…", "Finding doctors near you…") |
+
+If both models fail, the patient gets plain **"Nearest doctor"** and **"Cheapest lab test"** buttons. The app works fully without the AI.
 
 ## Screenshots
 
@@ -100,7 +111,16 @@ The live site has demo doctors and labs around a few Delhi neighbourhoods (Pahar
 | Lab | A test booking waiting, and the lab's price list |
 | Admin | A pending doctor and lab application to approve or reject, complaints and the audit log |
 
-A good flow: **Patient** → ask the assistant about a skin rash → book the demo dermatologist → **Exit demo** → **Doctor** → accept the request.
+**A 3-minute path for reviewers** (open the API [health check](https://fikrnot-api.onrender.com/api/health) first if the server is asleep):
+
+| # | Do this | What it shows |
+|---|---|---|
+| 1 | Login page → **Patient** | One-click demo account with sample data |
+| 2 | **Assistant** → tick **Chest pain** | Danger signs block everything and show only **Call 108** |
+| 3 | Go back, tick nothing, type "skin rash and itching for a week" | Doctor **type** only, no diagnosis or medicine, results honestly labelled Demo |
+| 4 | Book the demo dermatologist | Danger-sign check again, then day and time |
+| 5 | **Exit demo** → **Doctor** → accept the request | The doctor side of the same booking |
+| 6 | **Exit demo** → **Admin** → open the pending doctor | Documents, NMC register link, checklist, approve or reject with a reason, audit log |
 
 How demo data is kept apart from real data:
 
@@ -170,7 +190,7 @@ npm run dev                 # http://localhost:5173
 | `JWT_SECRET` | 32+ random characters |
 | `CLIENT_URL` | Frontend URL allowed by CORS |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Document and photo uploads |
-| `AI_API_KEY`, `AI_MODEL` | Google Gemini key from Google AI Studio, and model name (optional) |
+| `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` | Google Gemini key from Google AI Studio, the main model, and a fast model used when the main one is busy (both optional; `AI_FALLBACK_MODEL=off` turns the fallback off) |
 | `SMS_PROVIDER`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM` | OTP delivery (`demo` shows verification codes on screen). Password reset codes are only ever emailed, so set `EMAIL_PROVIDER=brevo` for "Forgot password" to work |
 | `DEMO_LOGIN` | `on` shows the one-click demo buttons (demo data from `seed-demo`), `off` hides them |
 
@@ -181,6 +201,22 @@ npm run dev                 # http://localhost:5173
 `.env` files are never committed. Each folder has a `.env.example` with placeholders.
 
 Remove the demo data any time with `npm run seed-demo -- --remove`.
+
+## Known limitations
+
+Being honest about what this demo does not do yet:
+
+| Area | Today | Why |
+|---|---|---|
+| Providers | Only sample **Demo** doctors and labs are listed. No real doctor has been verified yet | Real doctors must apply and pass the admin checks; no data is scraped |
+| Mobile OTP | Shown on screen in a "Demo" box, not sent by SMS | Indian SMS needs TRAI DLT registration (a registered business). Email codes are really sent (Brevo) |
+| Forgot password | Works only for accounts with a verified email | Reset by SMS comes with real SMS delivery |
+| Verification | Admins check documents and the NMC register by hand | No public NMC API; Aadhaar e-KYC needs licensed access |
+| Danger-sign list | A first version, not yet reviewed by a doctor | Must be signed off by practising doctors before real use |
+| AI | Free-tier Gemini: sometimes busy; a smaller fallback model answers then | No paid plan in a demo project |
+| Server | Render free plan sleeps; the first request can take up to a minute | Free hosting |
+| Languages | English and Hindi only; translations not yet checked with real users | |
+| Payments, SMS reminders, chat with the doctor | Not built | Out of the MVP scope |
 
 ## Future scope
 

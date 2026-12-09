@@ -1,10 +1,25 @@
 import { DoctorProfile, Clinic, Lab, LabTestPrice } from '../models/index.js';
-import { MAX_SEARCH_RESULTS } from '../constants.js';
+import { MAX_SEARCH_RESULTS, SEARCH_RADIUS_KM } from '../constants.js';
 
 // Nearby search, shared by the search pages and the AI assistant.
 // Only VERIFIED doctors and labs are ever returned. Documents are never included.
 
 export const DEFAULT_RADIUS_KM = 10;
+
+// Nothing found at the default distance? Look wider (25 km, then 50 km) instead of showing an
+// empty page. A distance the patient picked themselves is always respected as it is.
+// find(radiusKm) runs one search. Returns { results, radiusKm (the one used), expanded }.
+export const searchExpanding = async (find, chosenRadiusKm) => {
+  if (chosenRadiusKm) return { results: await find(chosenRadiusKm), radiusKm: chosenRadiusKm, expanded: false };
+
+  const steps = SEARCH_RADIUS_KM.filter((km) => km >= DEFAULT_RADIUS_KM);
+  let results = [];
+  for (const radiusKm of steps) {
+    results = await find(radiusKm);
+    if (results.length) return { results, radiusKm, expanded: radiusKm !== DEFAULT_RADIUS_KM };
+  }
+  return { results, radiusKm: steps.at(-1), expanded: true };
+};
 
 const oneDecimalKm = (metres) => Math.round(metres / 100) / 10;
 

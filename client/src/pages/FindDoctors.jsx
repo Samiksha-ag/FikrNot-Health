@@ -14,6 +14,7 @@ import useLanguage from '../hooks/useLanguage';
 import useSearchLocation from '../hooks/useSearchLocation';
 import { SPECIALTIES, DOCTOR_LANGUAGES, GENDERS } from '../constants/doctor';
 import { RADIUS_OPTIONS, DEFAULT_RADIUS } from '../constants/search';
+import WidenedNote from '../components/search/WidenedNote';
 
 const FEE_OPTIONS = [100, 200, 300, 500];
 const NO_DOCTORS = []; // one fixed empty list, so the map doesn't re-zoom on every render
@@ -28,6 +29,8 @@ export default function FindDoctors() {
   const { origin } = location;
 
   const [doctors, setDoctors] = useState([]);
+  // The distance the server really searched (it widens by itself when nothing is nearby)
+  const [found, setFound] = useState({ radiusKm: null, expanded: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeId, setActiveId] = useState(null);
@@ -59,7 +62,11 @@ export default function FindDoctors() {
     const query = Object.fromEntries(new URLSearchParams(filterKey));
     api
       .get('/doctors', { params: { lat: origin.lat, lng: origin.lng, ...query } })
-      .then(({ data }) => active && setDoctors(data.doctors))
+      .then(({ data }) => {
+        if (!active) return;
+        setDoctors(data.doctors);
+        setFound({ radiusKm: data.radiusKm, expanded: Boolean(data.expanded) });
+      })
       .catch((err) => active && setError(err))
       .finally(() => active && setLoading(false));
     return () => {
@@ -67,7 +74,7 @@ export default function FindDoctors() {
     };
   }, [origin.lat, origin.lng, filterKey]);
 
-  const radius = Number(filters.radiusKm);
+  const radius = found.radiusKm || Number(filters.radiusKm);
   const widerRadius = RADIUS_OPTIONS.find((r) => r > radius);
   const any = { value: '', label: t('search.any') };
 
@@ -133,7 +140,7 @@ export default function FindDoctors() {
 
         {/* Results */}
         <div className="mt-5 grid gap-6 lg:grid-cols-5">
-          <section className={`space-y-4 lg:col-span-3 ${view === 'map' ? 'hidden lg:block' : ''}`} aria-live="polite">
+          <section className={`min-w-0 space-y-4 lg:col-span-3 ${view === 'map' ? 'hidden lg:block' : ''}`} aria-live="polite">
             {loading ? (
               <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
                 <Spinner /> {t('search.searching')}
@@ -162,6 +169,7 @@ export default function FindDoctors() {
                     ? t('demoData.doctorCount', { count: doctors.length, km: radius })
                     : t(doctors.length === 1 ? 'search.countOne' : 'search.count', { count: doctors.length, km: radius })}
                 </p>
+                {found.expanded && <WidenedNote km={radius} />}
                 <DemoResultsNote results={doctors} />
                 {doctors.map((doctor) => (
                   <DoctorCard key={doctor.id} doctor={doctor} active={doctor.id === activeId} onHover={setActiveId} />
@@ -170,7 +178,7 @@ export default function FindDoctors() {
             )}
           </section>
 
-          <aside className={`lg:col-span-2 ${view === 'list' ? 'hidden lg:block' : ''}`}>
+          <aside className={`min-w-0 lg:col-span-2 ${view === 'list' ? 'hidden lg:block' : ''}`}>
             <div className="lg:sticky lg:top-24">
               <ResultsMap
                 origin={origin}
