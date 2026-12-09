@@ -36,7 +36,7 @@ function ClosePanel({ onClose }) {
 
   return (
     <Section title="Decision" icon="checkCircle">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-slate-600 dark:text-slate-400">
         If the doctor or lab may be fake or unsafe, <strong>suspend them first</strong> from their review page, then resolve this complaint.
       </p>
       <div className="mt-4">
@@ -102,7 +102,7 @@ function ComplaintDetail({ id }) {
   }
   if (!data) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> Loading…
       </div>
     );
@@ -111,9 +111,9 @@ function ComplaintDetail({ id }) {
   const { complaint: c, patient, target, appointment: a, review, otherComplaints, history } = data;
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/admin/complaints" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/admin/complaints" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           Complaints
         </Link>
@@ -122,10 +122,10 @@ function ComplaintDetail({ id }) {
           {c.urgent && c.status === 'open' && (
             <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Urgent</span>
           )}
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{COMPLAINT_LABELS[c.category] || c.category}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{COMPLAINT_LABELS[c.category] || c.category}</h1>
           <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold capitalize ${COMPLAINT_STATUS_STYLE[c.status]}`}>{c.status}</span>
         </div>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-slate-600 dark:text-slate-400">
           About {target?.name || 'a deleted provider'} · reported {formatDateTime(c.createdAt)}
         </p>
         <SuccessNotice text={success} />
@@ -133,11 +133,11 @@ function ComplaintDetail({ id }) {
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <div className="space-y-6 lg:col-span-3">
             <Section title="What the patient said" icon="flag">
-              <p className="whitespace-pre-line text-slate-800">{c.description}</p>
+              <p className="whitespace-pre-line text-slate-800 dark:text-slate-200">{c.description}</p>
               {c.adminNote && (
-                <div className="mt-4 rounded-xl border-l-4 border-emerald-500 bg-emerald-50/60 p-3 text-sm">
-                  <p className="font-semibold text-slate-900">Note sent to the patient · {formatDateTime(c.closedAt)}</p>
-                  <p className="mt-1 text-slate-700">{c.adminNote}</p>
+                <div className="mt-4 rounded-xl border-l-4 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 p-3 text-sm">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">Note sent to the patient · {formatDateTime(c.closedAt)}</p>
+                  <p className="mt-1 text-slate-700 dark:text-slate-300">{c.adminNote}</p>
                 </div>
               )}
             </Section>
@@ -156,7 +156,7 @@ function ComplaintDetail({ id }) {
                     ...(a.referredToHospital ? [['Referred to hospital', 'Yes']] : []),
                   ]}
                 />
-                <p className="mt-3 text-xs text-slate-500">The patient&apos;s health note is not shown here on purpose.</p>
+                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">The patient&apos;s health note is not shown here on purpose.</p>
               </Section>
             )}
 
@@ -171,7 +171,7 @@ function ComplaintDetail({ id }) {
                     ['Fair fee', review.feeFairness],
                   ]}
                 />
-                {review.comment && <p className="mt-3 text-sm text-slate-700">“{review.comment}”</p>}
+                {review.comment && <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">“{review.comment}”</p>}
               </Section>
             )}
 
@@ -182,7 +182,7 @@ function ComplaintDetail({ id }) {
             {target && (
               <Section title={target.type === 'Lab' ? 'Lab' : 'Doctor'} icon={target.type === 'Lab' ? 'flask' : 'stethoscope'}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-slate-900">{target.name}</p>
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">{target.name}</p>
                   <StatusBadge status={target.verificationStatus} />
                 </div>
                 <div className="mt-3">
@@ -216,12 +216,12 @@ function ComplaintDetail({ id }) {
 
             <Section title={`Other complaints about them (${otherComplaints.length})`} icon="list">
               {otherComplaints.length === 0 ? (
-                <p className="text-sm text-slate-500">None.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">None.</p>
               ) : (
-                <ul className="divide-y divide-slate-100 text-sm">
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                   {otherComplaints.map((o) => (
                     <li key={o.id}>
-                      <Link to={`/admin/complaints/${o.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-emerald-700">
+                      <Link to={`/admin/complaints/${o.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-emerald-700 dark:hover:text-emerald-400">
                         <span>{COMPLAINT_LABELS[o.category] || o.category}</span>
                         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${COMPLAINT_STATUS_STYLE[o.status]}`}>{o.status}</span>
                       </Link>

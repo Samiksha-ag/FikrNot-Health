@@ -21,8 +21,8 @@ const MAX_LENGTH = 500;
 // "Not medical advice" note, shown with every answer
 function Disclaimer({ text }) {
   return (
-    <p className="flex gap-2 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
-      <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+    <p className="flex gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
+      <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
       <span>{text}</span>
     </p>
   );
@@ -33,14 +33,14 @@ function PlainSearch() {
   const { t } = useLanguage();
   return (
     <section className={`${card} p-5`}>
-      <h2 className="font-semibold text-slate-900">{t('assistant.plainTitle')}</h2>
+      <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('assistant.plainTitle')}</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Link to="/doctors" className={`${btn.secondary} ${btn.lg}`}>
-          <Icon name="mapPin" className="h-5 w-5 text-emerald-600" />
+          <Icon name="mapPin" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           {t('assistant.nearestDoctor')}
         </Link>
         <Link to="/tests?sort=price" className={`${btn.secondary} ${btn.lg}`}>
-          <Icon name="flask" className="h-5 w-5 text-emerald-600" />
+          <Icon name="flask" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           {t('assistant.cheapestLab')}
         </Link>
       </div>
@@ -55,12 +55,12 @@ function Bubble({ who, children }) {
   return (
     <div className={`flex gap-3 ${mine ? 'flex-row-reverse' : ''}`}>
       <span
-        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${mine ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white'}`}
+        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${mine ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300' : 'bg-emerald-600 text-white'}`}
       >
         <Icon name={mine ? 'user' : 'sparkles'} className="h-4 w-4" />
       </span>
-      <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${mine ? 'rounded-tr-sm bg-slate-800 text-white' : 'rounded-tl-sm bg-emerald-50 text-slate-900'}`}>
-        <p className={`text-xs font-semibold ${mine ? 'text-slate-300' : 'text-emerald-700'}`}>
+      <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${mine ? 'rounded-tr-sm bg-slate-800 text-white' : 'rounded-tl-sm bg-emerald-50 dark:bg-emerald-950/40 text-slate-900 dark:text-slate-100'}`}>
+        <p className={`text-xs font-semibold ${mine ? 'text-slate-300' : 'text-emerald-700 dark:text-emerald-400'}`}>
           {mine ? t('assistant.you') : t('assistant.helper')}
         </p>
         <div className="mt-0.5 whitespace-pre-line">{children}</div>
@@ -79,12 +79,12 @@ function Answer({ answer }) {
       {answer.doctorType && (
         <section>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-slate-600">
-              {t('assistant.doctorType')}: <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800">{typeLabel}</span>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {t('assistant.doctorType')}: <span className="rounded-full bg-emerald-100 dark:bg-emerald-900/40 px-3 py-1 font-semibold text-emerald-800 dark:text-emerald-300">{typeLabel}</span>
             </p>
             <Link
               to={`/doctors?specialty=${encodeURIComponent(answer.doctorType)}`}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
             >
               {t('assistant.seeAll')}
               <Icon name="arrowRight" className="h-4 w-4" />
@@ -100,7 +100,7 @@ function Answer({ answer }) {
                   ))}
                 </>
               ) : (
-                <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{t('assistant.noDoctors', { type: typeLabel })}</p>
+                <p className="rounded-xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">{t('assistant.noDoctors', { type: typeLabel })}</p>
               )}
             </div>
           )}
@@ -109,18 +109,18 @@ function Answer({ answer }) {
 
       {answer.tests.length > 0 && (
         <section>
-          <h2 className="font-semibold text-slate-900">{t('assistant.testsTitle')}</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('assistant.testsTitle')}</h2>
           <div className="mt-3 space-y-5">
             {answer.tests.map((test) => (
               <div key={test.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-800 dark:text-slate-200">
                     {test.name}
-                    {language === 'hi' && hindiNameOf(test) && <span className="font-normal text-slate-500"> · {hindiNameOf(test)}</span>}
+                    {language === 'hi' && hindiNameOf(test) && <span className="font-normal text-slate-500 dark:text-slate-400"> · {hindiNameOf(test)}</span>}
                   </p>
                   <Link
                     to={`/tests?test=${test.id}&sort=price`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                   >
                     {t('assistant.compareAll')}
                     <Icon name="arrowRight" className="h-4 w-4" />
@@ -136,7 +136,7 @@ function Answer({ answer }) {
                         ))}
                       </>
                     ) : (
-                      <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{t('assistant.noLabs')}</p>
+                      <p className="rounded-xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">{t('assistant.noLabs')}</p>
                     )}
                   </div>
                 )}
@@ -146,7 +146,7 @@ function Answer({ answer }) {
         </section>
       )}
 
-      {!answer.hasLocation && <p className="text-sm text-slate-600">{t('assistant.noLocation')}</p>}
+      {!answer.hasLocation && <p className="text-sm text-slate-600 dark:text-slate-400">{t('assistant.noLocation')}</p>}
     </div>
   );
 }
@@ -199,18 +199,18 @@ export default function Assistant() {
   if (!user.phoneVerified) return <VerifyPhoneCard />;
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
         <div className="flex items-center gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white">
             <Icon name="sparkles" className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{t('assistant.title')}</h1>
-            <p className="text-slate-600">{t('assistant.subtitle')}</p>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('assistant.title')}</h1>
+            <p className="text-slate-600 dark:text-slate-400">{t('assistant.subtitle')}</p>
           </div>
         </div>
-        <p className="mt-4 flex gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
+        <p className="mt-4 flex gap-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 px-4 py-3 text-sm text-blue-900 dark:text-blue-200">
           <Icon name="shieldCheck" className="mt-0.5 h-4 w-4 shrink-0" />
           {t('assistant.never')}
         </p>
@@ -231,7 +231,7 @@ export default function Assistant() {
                 setStep('safety');
                 startOver();
               }}
-              className="w-full text-center text-sm font-semibold text-slate-600 underline"
+              className="w-full text-center text-sm font-semibold text-slate-600 dark:text-slate-400 underline"
             >
               {t('assistant.changeText')}
             </button>
@@ -245,8 +245,8 @@ export default function Assistant() {
 
             {!question && (
               <form onSubmit={ask} className={`${card} space-y-4 p-6`}>
-                <p className="flex gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                  <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <p className="flex gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+                  <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                   {t('assistant.privacy')}
                 </p>
                 <TextAreaField
@@ -259,14 +259,14 @@ export default function Assistant() {
                   onChange={(e) => setText(e.target.value)}
                 />
                 <div>
-                  <p className="text-sm font-medium text-slate-600">{t('assistant.examplesTitle')}</p>
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{t('assistant.examplesTitle')}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {t('assistant.examples').map((example) => (
                       <button
                         key={example}
                         type="button"
                         onClick={() => setText(example)}
-                        className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:border-emerald-400 hover:bg-emerald-50"
+                        className="rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm text-slate-700 dark:text-slate-300 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                       >
                         {example}
                       </button>
@@ -277,7 +277,7 @@ export default function Assistant() {
                   <Icon name="sparkles" className="h-5 w-5" />
                   {t('assistant.ask')}
                 </button>
-                <p className="text-center text-xs text-slate-500">{t('assistant.limitNote')}</p>
+                <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t('assistant.limitNote')}</p>
               </form>
             )}
 
@@ -287,7 +287,7 @@ export default function Assistant() {
 
                 {asking && (
                   <Bubble who="helper">
-                    <span className="inline-flex items-center gap-2 text-slate-600">
+                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400">
                       <Spinner className="h-4 w-4" />
                       {t('assistant.thinking')}
                     </span>

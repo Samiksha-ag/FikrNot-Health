@@ -28,7 +28,7 @@ export default function AdminDoctorReview() {
 
   if (!data && !loadError) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> Loading…
       </div>
     );
@@ -58,18 +58,18 @@ export default function AdminDoctorReview() {
   const copyRegistration = () => navigator.clipboard?.writeText(doctor.registrationNumber);
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           All applications
         </Link>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Dr. {name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">Dr. {name}</h1>
           <StatusBadge status={status} size="lg" />
         </div>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-slate-600 dark:text-slate-400">
           {doctor.specialty} · Submitted {formatDateTime(doctor.submittedAt)}
         </p>
 
@@ -103,7 +103,7 @@ export default function AdminDoctorReview() {
                   Copy reg. number
                 </button>
               </div>
-              <p className="mt-3 text-xs text-slate-500">
+              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                 Search by registration number and council. The name on the register must match the Aadhaar name.
               </p>
             </Section>
@@ -120,7 +120,7 @@ export default function AdminDoctorReview() {
                   <MapPicker value={{ lat: clinic.latitude, lng: clinic.longitude }} readOnly heightClass="h-60" />
                 </div>
 
-                <h3 className="mt-5 text-sm font-semibold text-slate-900">Clinic photos</h3>
+                <h3 className="mt-5 text-sm font-semibold text-slate-900 dark:text-slate-100">Clinic photos</h3>
                 <PhotoGrid photos={clinic.photos} altPrefix="Clinic photo" who="doctor" />
 
                 <div className="mt-5 max-w-sm">

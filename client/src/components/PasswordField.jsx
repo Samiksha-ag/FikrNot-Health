@@ -18,7 +18,7 @@ export default function PasswordField(props) {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
           aria-pressed={visible}
-          className="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+          className="grid h-9 w-9 place-items-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-300"
         >
           <Icon name={visible ? 'eyeOff' : 'eye'} className="h-5 w-5" />
         </button>

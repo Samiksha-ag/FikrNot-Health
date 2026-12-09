@@ -12,11 +12,11 @@ export function VerifyPhoneCard() {
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
       <div className={`${card} p-8 text-center`}>
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
           <Icon name="smartphone" className="h-7 w-7" />
         </span>
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">{t('booking.verifyFirst.title')}</h1>
-        <p className="mt-2 text-slate-600">{t('booking.verifyFirst.desc')}</p>
+        <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-slate-100">{t('booking.verifyFirst.title')}</h1>
+        <p className="mt-2 text-slate-600 dark:text-slate-400">{t('booking.verifyFirst.desc')}</p>
         <Link to="/verify" className={`${btn.primary} ${btn.md} mt-6`}>
           {t('verify.banner.button')}
         </Link>
@@ -37,7 +37,7 @@ export function BookingSteps({ step }) {
           <li
             key={name}
             className={`flex flex-1 items-center gap-2 rounded-xl px-3 py-2 ${
-              current ? 'bg-emerald-600 text-white' : done ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-slate-500'
+              current ? 'bg-emerald-600 text-white' : done ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'
             }`}
           >
             <span className="grid h-6 w-6 place-items-center rounded-full bg-white/25 text-xs">
@@ -64,9 +64,9 @@ export function DaySessionPicker({ days, date, slot, onChange, sessionHint }) {
   return (
     <>
       <section>
-        <h2 className="font-semibold text-slate-900">{t('booking.chooseDay')}</h2>
+        <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('booking.chooseDay')}</h2>
         {days.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">{t('booking.noDays')}</p>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('booking.noDays')}</p>
         ) : (
           <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-2">
             {days.map((day) => {
@@ -78,7 +78,7 @@ export function DaySessionPicker({ days, date, slot, onChange, sessionHint }) {
                   aria-pressed={selected}
                   onClick={() => onChange(day.date, day.sessions.length === 1 ? day.sessions[0] : '')}
                   className={`flex w-20 shrink-0 flex-col items-center rounded-2xl border-2 px-2 py-3 transition ${
-                    selected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300'
+                    selected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700'
                   }`}
                 >
                   <span className="text-xs font-semibold">{dayLabel(day)}</span>
@@ -93,7 +93,7 @@ export function DaySessionPicker({ days, date, slot, onChange, sessionHint }) {
 
       {chosenDay && (
         <section>
-          <h2 className="font-semibold text-slate-900">{t('booking.chooseTime')}</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('booking.chooseTime')}</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {chosenDay.sessions.map((session) => (
               <button
@@ -102,7 +102,7 @@ export function DaySessionPicker({ days, date, slot, onChange, sessionHint }) {
                 aria-pressed={slot === session}
                 onClick={() => onChange(date, session)}
                 className={`flex h-14 items-center justify-center gap-2 rounded-xl border-2 text-base font-semibold transition ${
-                  slot === session ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300'
+                  slot === session ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700'
                 }`}
               >
                 <Icon name="clock" className="h-4 w-4" />
@@ -110,7 +110,7 @@ export function DaySessionPicker({ days, date, slot, onChange, sessionHint }) {
               </button>
             ))}
           </div>
-          {sessionHint && <p className="mt-2 text-sm text-slate-500">{sessionHint}</p>}
+          {sessionHint && <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{sessionHint}</p>}
         </section>
       )}
     </>
@@ -121,13 +121,13 @@ export function DaySessionPicker({ days, date, slot, onChange, sessionHint }) {
 export function BookingSummary({ rows }) {
   const { t } = useLanguage();
   return (
-    <section className="rounded-2xl bg-slate-50 p-5">
-      <h2 className="font-semibold text-slate-900">{t('booking.summary')}</h2>
+    <section className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-5">
+      <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('booking.summary')}</h2>
       <dl className="mt-3 space-y-2 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
-            <dt className="text-slate-500">{label}</dt>
-            <dd className="text-right font-medium text-slate-900">{value}</dd>
+            <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+            <dd className="text-right font-medium text-slate-900 dark:text-slate-100">{value}</dd>
           </div>
         ))}
       </dl>

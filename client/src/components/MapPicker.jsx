@@ -67,7 +67,7 @@ export default function MapPicker({ value, onChange, readOnly = false, error, he
       {/* "isolate" keeps Leaflet's layers below our sticky navbar */}
       <div
         className={`relative isolate overflow-hidden rounded-xl border ${
-          error ? 'border-red-400' : 'border-slate-300'
+          error ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'
         } ${heightClass}`}
       >
         <MapContainer center={center} zoom={value ? 16 : 12} scrollWheelZoom={!readOnly} className="h-full w-full">
@@ -91,12 +91,12 @@ export default function MapPicker({ value, onChange, readOnly = false, error, he
             {locating ? <Spinner className="h-4 w-4" /> : <Icon name="locate" className="h-4 w-4" />}
             {locating ? t('map.locating') : t('map.useMyLocation')}
           </button>
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-slate-500 dark:text-slate-400">
             {value ? t('map.pinned', { lat: value.lat.toFixed(5), lng: value.lng.toFixed(5) }) : t('map.tapToPin')}
           </span>
         </div>
       )}
-      {(locationError || error) && <p className="text-sm font-medium text-red-600">{locationError || error}</p>}
+      {(locationError || error) && <p className="text-sm font-medium text-red-600 dark:text-red-400">{locationError || error}</p>}
     </div>
   );
 }

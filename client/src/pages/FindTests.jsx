@@ -43,12 +43,12 @@ function TestPicker({ tests, onPick }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('labPrices.search')}
-          className="block h-14 w-full rounded-2xl border border-slate-300 bg-white pl-12 pr-4 text-lg text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"
+          className="block h-14 w-full rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 pl-12 pr-4 text-lg text-slate-900 dark:text-slate-100 shadow-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"
         />
       </label>
 
       {groups.length === 0 ? (
-        <div className={`${card} mt-5 p-8 text-center text-slate-600`}>
+        <div className={`${card} mt-5 p-8 text-center text-slate-600 dark:text-slate-400`}>
           <Icon name="flask" className="mx-auto h-10 w-10 text-slate-300" />
           <p className="mt-2">{t('labPrices.noMatch')}</p>
         </div>
@@ -56,10 +56,10 @@ function TestPicker({ tests, onPick }) {
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           {groups.map((group) => (
             <section key={group.category} className={`${card} overflow-hidden`}>
-              <h2 className="border-b border-slate-100 bg-slate-50 px-5 py-3 text-sm font-bold uppercase tracking-wide text-slate-600">
+              <h2 className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-5 py-3 text-sm font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
                 {t(`testCategories.${group.category}`)}
               </h2>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {group.tests.map((test) => {
                   const hindiName = language === 'hi' ? hindiNameOf(test) : null;
                   return (
@@ -68,16 +68,16 @@ function TestPicker({ tests, onPick }) {
                         type="button"
                         data-test-id={test.id}
                         onClick={() => onPick(test.id)}
-                        className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-emerald-50"
+                        className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block font-semibold text-slate-900">
+                          <span className="block font-semibold text-slate-900 dark:text-slate-100">
                             {test.name}
-                            {hindiName && <span className="ml-2 font-normal text-slate-500">({hindiName})</span>}
+                            {hindiName && <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">({hindiName})</span>}
                           </span>
-                          <span className="block text-sm text-slate-500">{test.description}</span>
+                          <span className="block text-sm text-slate-500 dark:text-slate-400">{test.description}</span>
                         </span>
-                        <Icon name="arrowRight" className="h-5 w-5 shrink-0 text-emerald-600" />
+                        <Icon name="arrowRight" className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       </button>
                     </li>
                   );
@@ -150,13 +150,13 @@ export default function FindTests() {
   const widerRadius = RADIUS_OPTIONS.find((r) => r > radius);
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{t('tests.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('tests.subtitle')}</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('tests.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{t('tests.subtitle')}</p>
 
         {/* We never tell a patient which test they need */}
-        <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3 text-sm text-amber-900 dark:text-amber-200">
           <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             {t('tests.askDoctor')}{' '}
@@ -177,7 +177,7 @@ export default function FindTests() {
             <TestPicker tests={tests} onPick={(id) => setParam('test', id)} />
           ) : (
             !testsError && (
-              <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+              <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
                 <Spinner /> {t('common.loading')}
               </div>
             )
@@ -186,18 +186,18 @@ export default function FindTests() {
           <>
             {/* The chosen test */}
             <section className={`${card} mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center`}>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
                 <Icon name="flask" className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-slate-500">{t('tests.selected')}</p>
-                <p className="font-bold text-slate-900">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('tests.selected')}</p>
+                <p className="font-bold text-slate-900 dark:text-slate-100">
                   {chosenTest?.name || '…'}
                   {language === 'hi' && chosenTest && hindiNameOf(chosenTest) && (
-                    <span className="ml-2 font-normal text-slate-500">({hindiNameOf(chosenTest)})</span>
+                    <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">({hindiNameOf(chosenTest)})</span>
                   )}
                 </p>
-                {chosenTest?.description && <p className="text-sm text-slate-500">{chosenTest.description}</p>}
+                {chosenTest?.description && <p className="text-sm text-slate-500 dark:text-slate-400">{chosenTest.description}</p>}
               </div>
               <button type="button" onClick={() => setParam('test', '')} className={`${btn.secondary} ${btn.sm}`}>
                 {t('tests.change')}
@@ -225,7 +225,7 @@ export default function FindTests() {
                     options={RADIUS_OPTIONS.map((r) => ({ value: String(r), label: t('search.withinKm', { km: r }) }))}
                   />
                 </div>
-                <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800">
+                <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-800 dark:text-slate-200">
                   <input
                     id="homeOnly"
                     type="checkbox"
@@ -245,14 +245,14 @@ export default function FindTests() {
                 {error ? (
                   <Alert>{getErrorMessage(error, t)}</Alert>
                 ) : loading ? (
-                  <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+                  <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
                     <Spinner /> {t('search.searching')}
                   </div>
                 ) : labs.length === 0 ? (
                   <div className={`${card} p-8 text-center`}>
                     <Icon name="search" className="mx-auto h-10 w-10 text-slate-300" />
-                    <h2 className="mt-3 font-semibold text-slate-900">{t('tests.empty.title', { km: radius })}</h2>
-                    <p className="mt-1 text-sm text-slate-600">{t('tests.empty.desc')}</p>
+                    <h2 className="mt-3 font-semibold text-slate-900 dark:text-slate-100">{t('tests.empty.title', { km: radius })}</h2>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('tests.empty.desc')}</p>
                     {widerRadius && (
                       <button type="button" onClick={() => setParam('radiusKm', String(widerRadius))} className={`${btn.primary} ${btn.md} mt-5`}>
                         {t('search.empty.wider', { km: widerRadius })}
@@ -261,7 +261,7 @@ export default function FindTests() {
                   </div>
                 ) : (
                   <>
-                    <p className="text-sm font-medium text-slate-600">
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                       {labs.some((lab) => lab.isDemo)
                         ? t('demoData.labCount', { count: labs.length, km: radius })
                         : t(labs.length === 1 ? 'tests.countOne' : 'tests.count', { count: labs.length, km: radius })}
@@ -270,7 +270,7 @@ export default function FindTests() {
                     {labs.map((lab) => (
                       <LabCard key={lab.id} lab={lab} testId={testId} active={lab.id === activeId} onHover={setActiveId} />
                     ))}
-                    <p className="text-xs text-slate-500">{t('tests.priceNote')}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t('tests.priceNote')}</p>
                   </>
                 )}
               </section>
@@ -288,8 +288,8 @@ export default function FindTests() {
                       <>
                         <p className="font-semibold">{lab.name}</p>
                         <p>₹{lab.price}</p>
-                        <p className="text-slate-500">{t('search.kmAway', { km: lab.distanceKm })}</p>
-                        <Link to={`/labs/${lab.id}?test=${testId}`} className="font-semibold text-emerald-700">
+                        <p className="text-slate-500 dark:text-slate-400">{t('search.kmAway', { km: lab.distanceKm })}</p>
+                        <Link to={`/labs/${lab.id}?test=${testId}`} className="font-semibold text-emerald-700 dark:text-emerald-400">
                           {t('tests.viewLab')} →
                         </Link>
                       </>

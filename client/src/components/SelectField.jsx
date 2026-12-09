@@ -7,7 +7,7 @@ export default function SelectField({ id, label, hint, error, placeholder, optio
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
         {label}
       </label>
       <div className="relative">
@@ -16,10 +16,10 @@ export default function SelectField({ id, label, hint, error, placeholder, optio
           name={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`block h-12 w-full appearance-none rounded-xl border bg-white pl-4 pr-10 text-base text-slate-900 shadow-xs outline-none transition focus:ring-4 ${
+          className={`block h-12 w-full appearance-none rounded-xl border bg-white dark:bg-slate-900 pl-4 pr-10 text-base text-slate-900 dark:text-slate-100 shadow-xs outline-none transition focus:ring-4 ${
             error
               ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
-              : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/15'
+              : 'border-slate-300 dark:border-slate-600 focus:border-emerald-500 focus:ring-emerald-500/15'
           }`}
           {...selectProps}
         >
@@ -40,12 +40,12 @@ export default function SelectField({ id, label, hint, error, placeholder, optio
         />
       </div>
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-sm text-slate-500">
+        <p id={`${id}-hint`} className="text-sm text-slate-500 dark:text-slate-400">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm font-medium text-red-600">
+        <p id={`${id}-error`} className="text-sm font-medium text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

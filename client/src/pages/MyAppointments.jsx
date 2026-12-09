@@ -22,8 +22,8 @@ function AppointmentCard({ appointment, onCancel, busy }) {
     <article className={`${card} p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-lg font-bold text-slate-900">{formatDay(a.date, language, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <p className="flex items-center gap-1.5 text-sm text-slate-600">
+          <p className="text-lg font-bold text-slate-900 dark:text-slate-100">{formatDay(a.date, language, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <p className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
             <Icon name="clock" className="h-4 w-4 text-slate-400" />
             {prettySlot(a.slot)}
           </p>
@@ -34,16 +34,16 @@ function AppointmentCard({ appointment, onCancel, busy }) {
       <ProviderBox appointment={a} />
 
       {a.status === 'requested' && (
-        <p className="mt-3 text-sm text-amber-800">{t(a.type === 'lab' ? 'appointments.waitingLab' : 'appointments.waiting')}</p>
+        <p className="mt-3 text-sm text-amber-800 dark:text-amber-300">{t(a.type === 'lab' ? 'appointments.waitingLab' : 'appointments.waiting')}</p>
       )}
       {a.status === 'accepted' && (
-        <p className="mt-3 text-sm text-emerald-800">
+        <p className="mt-3 text-sm text-emerald-800 dark:text-emerald-300">
           {t(a.type === 'lab' ? (a.homeCollection ? 'appointments.confirmedHome' : 'appointments.confirmedLab') : 'appointments.confirmedNote')}
         </p>
       )}
 
       {a.referredToHospital && (
-        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+        <div className="mt-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-900 dark:text-red-200">
           <p className="font-semibold">{t('appointments.referred')}</p>
           {a.doctorNote && <p className="mt-1">“{a.doctorNote}”</p>}
           <a href={`tel:${EMERGENCY_NUMBER}`} className="mt-2 inline-flex items-center gap-1.5 font-semibold underline">
@@ -54,14 +54,14 @@ function AppointmentCard({ appointment, onCancel, busy }) {
       )}
 
       {a.status === 'cancelled' && (
-        <p className="mt-3 text-sm text-slate-600">
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
           {t(`appointments.cancelledBy.${a.cancelledBy || 'patient'}`)}
-          {a.cancelReason && <span className="block text-slate-500">“{a.cancelReason}”</span>}
+          {a.cancelReason && <span className="block text-slate-500 dark:text-slate-400">“{a.cancelReason}”</span>}
         </p>
       )}
 
       {a.review && (
-        <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
+        <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
           <Icon name="star" className="h-4 w-4 fill-amber-400 text-amber-400" />
           {t('appointments.yourRating', { stars: a.review.overall.toFixed(1) })}
         </p>
@@ -75,7 +75,7 @@ function AppointmentCard({ appointment, onCancel, busy }) {
           </Link>
         )}
         {canCancel && (
-          <button type="button" onClick={() => onCancel(a)} disabled={busy} className={`${btn.ghost} ${btn.sm} text-red-700`}>
+          <button type="button" onClick={() => onCancel(a)} disabled={busy} className={`${btn.ghost} ${btn.sm} text-red-700 dark:text-red-400`}>
             {busy ? <Spinner className="h-4 w-4" /> : <Icon name="xCircle" className="h-4 w-4" />}
             {t(a.type === 'lab' ? 'appointments.cancelBooking' : 'appointments.cancel')}
           </button>
@@ -85,7 +85,7 @@ function AppointmentCard({ appointment, onCancel, busy }) {
           <Link
             to="/complaints"
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              a.complaint.status === 'open' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'
+              a.complaint.status === 'open' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
             }`}
           >
             <Icon name="flag" className="h-3.5 w-3.5" />
@@ -93,7 +93,7 @@ function AppointmentCard({ appointment, onCancel, busy }) {
           </Link>
         ) : null}
         {a.complaint?.status !== 'open' && (
-          <Link to={`/report/${a.id}`} className={`${btn.ghost} ${btn.sm} text-slate-500`}>
+          <Link to={`/report/${a.id}`} className={`${btn.ghost} ${btn.sm} text-slate-500 dark:text-slate-400`}>
             <Icon name="flag" className="h-4 w-4" />
             {t('appointments.report')}
           </Link>
@@ -143,12 +143,12 @@ export default function MyAppointments() {
   const shown = tab === 'upcoming' ? upcoming : past;
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{t('appointments.title')}</h1>
-            <p className="mt-1 text-slate-600">{t('appointments.subtitle')}</p>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('appointments.title')}</h1>
+            <p className="mt-1 text-slate-600 dark:text-slate-400">{t('appointments.subtitle')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/doctors" className={`${btn.primary} ${btn.sm}`}>
@@ -163,19 +163,19 @@ export default function MyAppointments() {
         </div>
 
         {location.state?.justBooked && (
-          <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+          <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm font-medium text-emerald-800 dark:text-emerald-300">
             <Icon name="checkCircle" className="mt-0.5 h-5 w-5 shrink-0" />
             {t(location.state.justBooked === 'lab' ? 'appointments.justBookedLab' : 'appointments.justBooked')}
           </div>
         )}
         {location.state?.justRated && (
-          <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+          <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm font-medium text-emerald-800 dark:text-emerald-300">
             <Icon name="checkCircle" className="mt-0.5 h-5 w-5 shrink-0" />
             {t('appointments.justRated')}
           </div>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
+        <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-700/70 p-1">
           {[
             ['upcoming', upcoming.length],
             ['past', past.length],
@@ -185,7 +185,7 @@ export default function MyAppointments() {
               type="button"
               aria-pressed={tab === name}
               onClick={() => setTab(name)}
-              className={`h-10 rounded-lg text-sm font-semibold ${tab === name ? 'bg-white text-slate-900 shadow' : 'text-slate-600'}`}
+              className={`h-10 rounded-lg text-sm font-semibold ${tab === name ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow' : 'text-slate-600 dark:text-slate-400'}`}
             >
               {t(`appointments.tabs.${name}`)} ({count})
             </button>
@@ -197,20 +197,20 @@ export default function MyAppointments() {
           {error ? (
             <Alert>{getErrorMessage(error, t)}</Alert>
           ) : !appointments ? (
-            <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+            <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
               <Spinner /> {t('common.loading')}
             </div>
           ) : shown.length === 0 ? (
             <div className={`${card} p-8 text-center`}>
               <Icon name="calendar" className="mx-auto h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-slate-600">{t(`appointments.empty.${tab}`)}</p>
+              <p className="mt-3 text-slate-600 dark:text-slate-400">{t(`appointments.empty.${tab}`)}</p>
             </div>
           ) : (
             shown.map((a) => <AppointmentCard key={a.id} appointment={a} onCancel={cancel} busy={busyId === a.id} />)
           )}
         </div>
 
-        <Link to="/complaints" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/complaints" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="flag" className="h-4 w-4" />
           {t('appointments.myComplaints')}
         </Link>

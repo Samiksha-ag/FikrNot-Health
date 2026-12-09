@@ -1,6 +1,6 @@
 # FikrNot: pakka doctor, paas mein
 
-FikrNot is a full-stack web app that helps families in low-income urban neighbourhoods in India find **verified** doctors and labs nearby, compare lab test prices and book a visit. It is built for people with low digital literacy: Hindi and English, big buttons, little text, and mobile-first.
+FikrNot is a full-stack web app that helps families in low-income urban neighbourhoods in India find **verified** doctors and labs nearby, compare lab test prices and book a visit. It is built for people with low digital literacy: Hindi and English, big buttons, little text, mobile-first, and light and dark mode.
 
 **Live app:** [fikrnot.vercel.app](https://fikrnot.vercel.app) · **API health check:** [fikrnot-api.onrender.com/api/health](https://fikrnot-api.onrender.com/api/health)
 

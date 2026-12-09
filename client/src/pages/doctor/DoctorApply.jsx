@@ -105,7 +105,7 @@ const invalidFields = (step, { form, files, pin, consent }) => {
 function ChoiceChips({ options, selected, onToggle, error, label }) {
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-slate-700">{label}</legend>
+      <legend className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
           const active = selected.includes(option.value);
@@ -118,7 +118,7 @@ function ChoiceChips({ options, selected, onToggle, error, label }) {
               className={`inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition ${
                 active
                   ? 'border-emerald-600 bg-emerald-600 text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-400'
+                  : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-emerald-400'
               }`}
             >
               {active && <Icon name="check" className="h-4 w-4" />}
@@ -127,7 +127,7 @@ function ChoiceChips({ options, selected, onToggle, error, label }) {
           );
         })}
       </div>
-      {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+      {error && <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
     </fieldset>
   );
 }
@@ -292,7 +292,7 @@ export default function DoctorApply() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner />
         {t('common.loading')}
       </div>
@@ -312,17 +312,17 @@ export default function DoctorApply() {
   const councilOptions = STATE_COUNCILS.map((c) => ({ value: c, label: c }));
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           {t('common.backToDashboard')}
         </Link>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{t('apply.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('apply.subtitle')}</p>
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('apply.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{t('apply.subtitle')}</p>
 
         {previous && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mt-5 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-800 dark:text-red-300">
             <p className="font-semibold">{t('apply.rejectedBefore')}</p>
             <p className="mt-1">
               {t('apply.reason')}: {previous.rejectionReason}
@@ -333,7 +333,7 @@ export default function DoctorApply() {
         <Stepper names={stepNames} icons={STEP_ICONS} step={step} />
 
         <form onSubmit={submit} noValidate className={`${card} mt-6 p-6 sm:p-8`}>
-          <p className="mb-1 text-sm font-semibold text-emerald-700">
+          <p className="mb-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
             {t('apply.stepOf', { current: step + 1, total: stepNames.length })}
           </p>
 
@@ -415,8 +415,8 @@ export default function DoctorApply() {
           {step === 1 && (
             <div>
               <SectionTitle title={t('apply.identity.title')} desc={t('apply.identity.desc')} />
-              <div className="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
-                <Icon name="shieldCheck" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+              <div className="mb-6 flex gap-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm text-emerald-900 dark:text-emerald-200">
+                <Icon name="shieldCheck" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <p>{t('apply.identity.privacy')}</p>
               </div>
               <div className="space-y-6">
@@ -476,8 +476,8 @@ export default function DoctorApply() {
                 />
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-slate-700">{t('apply.clinic.pin')}</p>
-                  <p className="text-sm text-slate-500">{t('apply.clinic.pinHint')}</p>
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('apply.clinic.pin')}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('apply.clinic.pinHint')}</p>
                   <MapPicker
                     value={pin}
                     onChange={(value) => {
@@ -506,7 +506,7 @@ export default function DoctorApply() {
                   capture="environment"
                 />
                 {files.clinicPhotos.length > 0 && (
-                  <p className={`-mt-3 text-xs ${photoGps ? 'text-emerald-700' : 'text-slate-500'}`}>
+                  <p className={`-mt-3 text-xs ${photoGps ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
                     {photoGps ? t('apply.clinic.gpsSaved') : t('apply.clinic.gpsMissing')}
                   </p>
                 )}
@@ -586,7 +586,7 @@ export default function DoctorApply() {
 
             {submitting && <UploadProgress progress={progress} />}
 
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-6">
+            <div className="flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-6">
               {step > 0 ? (
                 <button type="button" onClick={() => goTo(step - 1)} disabled={submitting} className={`${btn.secondary} ${btn.md}`}>
                   <Icon name="chevronLeft" className="h-4 w-4" />

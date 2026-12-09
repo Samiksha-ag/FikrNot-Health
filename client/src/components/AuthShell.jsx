@@ -7,7 +7,7 @@ export default function AuthShell({ children }) {
   const points = t('auth.side.points');
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">
         <aside className="relative hidden overflow-hidden rounded-3xl bg-linear-to-br from-emerald-600 to-teal-700 p-10 text-white lg:flex lg:flex-col lg:justify-between">
           <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10" />

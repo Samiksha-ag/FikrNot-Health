@@ -4,6 +4,7 @@ import Logo from './ui/Logo';
 import Icon from './ui/Icon';
 import { btn } from './ui/styles';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 import useAuth from '../hooks/useAuth';
 import useLanguage from '../hooks/useLanguage';
 import useClickOutside from '../hooks/useClickOutside';
@@ -39,31 +40,31 @@ function UserMenu({ user, onLogout }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('nav.account')}
-        className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white pl-1 pr-3 transition hover:bg-slate-50"
+        className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-1 pr-3 transition hover:bg-slate-50 dark:hover:bg-slate-800"
       >
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-600 text-sm font-semibold text-white">
           {initialsOf(user.name)}
         </span>
-        <span className="max-w-32 truncate text-sm font-medium text-slate-700">{user.name}</span>
+        <span className="max-w-32 truncate text-sm font-medium text-slate-700 dark:text-slate-300">{user.name}</span>
         <Icon name="chevronDown" className="h-4 w-4 text-slate-400" />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+          className="absolute right-0 z-30 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg"
         >
-          <div className="border-b border-slate-100 px-3 py-2.5">
-            <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
-            <p className="truncate text-xs text-slate-500">{user.email || user.phone}</p>
+          <div className="border-b border-slate-100 dark:border-slate-800 px-3 py-2.5">
+            <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{user.name}</p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email || user.phone}</p>
           </div>
           <Link
             to="/dashboard"
             role="menuitem"
             onClick={close}
-            className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+            className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
-            <Icon name="layout" className="h-4 w-4 text-slate-500" />
+            <Icon name="layout" className="h-4 w-4 text-slate-500 dark:text-slate-400" />
             {t('nav.dashboard')}
           </Link>
           <button
@@ -73,7 +74,7 @@ function UserMenu({ user, onLogout }) {
               close();
               onLogout();
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
           >
             <Icon name="logOut" className="h-4 w-4" />
             {t('nav.logout')}
@@ -100,24 +101,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/" aria-label={t('nav.home')} onClick={closeMobile}>
           <Logo />
         </Link>
 
         {/* Desktop */}
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           <Link
             to="/doctors"
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
           >
             <Icon name="search" className="h-4 w-4" />
             {t('nav.findDoctors')}
           </Link>
           <Link
             to="/tests"
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
           >
             <Icon name="flask" className="h-4 w-4" />
             {t('nav.labTests')}
@@ -125,7 +126,7 @@ export default function Navbar() {
           {showAssistant && (
             <Link
               to="/assistant"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
               <Icon name="sparkles" className="h-4 w-4" />
               {t('nav.assistant')}
@@ -135,49 +136,53 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition xl:inline-block hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-slate-100"
             >
               {t(link.key)}
             </a>
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           <LanguageSwitcher />
           {user ? (
             <UserMenu user={user} onLogout={handleLogout} />
           ) : (
             <>
-              <Link to="/login" className={`${btn.ghost} ${btn.sm}`}>
+              <Link to="/login" className={`${btn.ghost} ${btn.sm} whitespace-nowrap`}>
                 {t('nav.login')}
               </Link>
-              <Link to="/signup" className={`${btn.primary} ${btn.sm}`}>
+              <Link to="/signup" className={`${btn.primary} ${btn.sm} whitespace-nowrap`}>
                 {t('nav.signup')}
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-menu"
-          aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-          className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 md:hidden"
-        >
-          <Icon name={mobileOpen ? 'x' : 'menu'} className="h-5 w-5" />
-        </button>
+        {/* Mobile: light/dark button stays visible next to the menu button */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+            className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+          >
+            <Icon name={mobileOpen ? 'x' : 'menu'} className="h-5 w-5" />
+          </button>
+        </div>
       </nav>
 
       {/* Mobile menu panel */}
       {mobileOpen && (
-        <div id="mobile-menu" className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 md:hidden">
+        <div id="mobile-menu" className="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 pb-5 pt-3 lg:hidden">
           {user && (
-            <div className="mb-3 rounded-xl bg-slate-50 px-3 py-2.5">
-              <p className="truncate font-semibold text-slate-900">{user.name}</p>
-              <p className="truncate text-sm text-slate-500">{user.email || user.phone}</p>
+            <div className="mb-3 rounded-xl bg-slate-50 dark:bg-slate-950 px-3 py-2.5">
+              <p className="truncate font-semibold text-slate-900 dark:text-slate-100">{user.name}</p>
+              <p className="truncate text-sm text-slate-500 dark:text-slate-400">{user.email || user.phone}</p>
             </div>
           )}
 
@@ -185,7 +190,7 @@ export default function Navbar() {
             <Link
               to="/doctors"
               onClick={closeMobile}
-              className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 hover:bg-emerald-50"
+              className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
               <Icon name="search" className="h-4 w-4" />
               {t('nav.findDoctors')}
@@ -193,7 +198,7 @@ export default function Navbar() {
             <Link
               to="/tests"
               onClick={closeMobile}
-              className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 hover:bg-emerald-50"
+              className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
               <Icon name="flask" className="h-4 w-4" />
               {t('nav.labTests')}
@@ -202,7 +207,7 @@ export default function Navbar() {
               <Link
                 to="/assistant"
                 onClick={closeMobile}
-                className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 hover:bg-emerald-50"
+                className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
               >
                 <Icon name="sparkles" className="h-4 w-4" />
                 {t('nav.assistant')}
@@ -213,7 +218,7 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={closeMobile}
-                className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg px-3 py-3 font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 {t(link.key)}
               </a>
@@ -222,14 +227,14 @@ export default function Navbar() {
               <Link
                 to="/dashboard"
                 onClick={closeMobile}
-                className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg px-3 py-3 font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 {t('nav.dashboard')}
               </Link>
             )}
           </div>
 
-          <div className="mt-3 border-t border-slate-100 pt-4">
+          <div className="mt-3 border-t border-slate-100 dark:border-slate-800 pt-4">
             <LanguageSwitcher align="left" />
           </div>
 

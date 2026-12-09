@@ -2,12 +2,12 @@
 
 // Badge colour for each admin action
 export const ACTION_STYLE = {
-  approve: 'bg-emerald-100 text-emerald-800',
-  reinstate: 'bg-emerald-100 text-emerald-800',
-  reject: 'bg-red-100 text-red-700',
-  suspend: 'bg-slate-200 text-slate-700',
-  resolve_complaint: 'bg-emerald-100 text-emerald-800',
-  dismiss_complaint: 'bg-slate-200 text-slate-700',
+  approve: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
+  reinstate: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
+  reject: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400',
+  suspend: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
+  resolve_complaint: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
+  dismiss_complaint: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
 };
 
 // 'resolve_complaint' -> 'resolve complaint'
@@ -26,9 +26,9 @@ export const COMPLAINT_LABELS = {
 };
 
 export const COMPLAINT_STATUS_STYLE = {
-  open: 'bg-amber-100 text-amber-800',
-  resolved: 'bg-emerald-100 text-emerald-800',
-  dismissed: 'bg-slate-200 text-slate-700',
+  open: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300',
+  resolved: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
+  dismissed: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
 };
 
 // "8 Dec 2026, 09:30 pm"

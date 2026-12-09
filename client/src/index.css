@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode: dark: classes apply when <html> has the "dark" class (set by ThemeProvider) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* System fonts that also render Hindi (Devanagari) well on Windows, Android and iOS */
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial,
@@ -35,5 +38,15 @@ html {
 }
 
 body {
-  @apply bg-white text-slate-900 antialiased;
+  @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}
+
+/* Native parts (date pickers, dropdown lists, scrollbars) follow the theme too */
+html.dark {
+  color-scheme: dark;
+}
+
+/* Map tiles are always light; dim them a little so they don't glare in dark mode */
+.dark .leaflet-tile-pane {
+  filter: brightness(0.8) contrast(1.05);
 }

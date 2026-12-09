@@ -2,11 +2,11 @@ import Icon from './ui/Icon';
 import useLanguage from '../hooks/useLanguage';
 
 const STYLES = {
-  requested: { box: 'bg-amber-100 text-amber-800', icon: 'clock' },
-  accepted: { box: 'bg-emerald-100 text-emerald-800', icon: 'checkCircle' },
-  completed: { box: 'bg-slate-100 text-slate-700', icon: 'check' },
-  cancelled: { box: 'bg-red-50 text-red-700', icon: 'xCircle' },
-  referred: { box: 'bg-red-100 text-red-800', icon: 'alert' },
+  requested: { box: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300', icon: 'clock' },
+  accepted: { box: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300', icon: 'checkCircle' },
+  completed: { box: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300', icon: 'check' },
+  cancelled: { box: 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400', icon: 'xCircle' },
+  referred: { box: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300', icon: 'alert' },
 };
 
 // Status pill for a visit or lab booking. A referred visit shows "Referred to hospital" instead of "Done".

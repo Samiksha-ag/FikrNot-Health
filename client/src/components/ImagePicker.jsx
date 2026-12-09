@@ -14,13 +14,13 @@ function Thumb({ file, onRemove, removeLabel }) {
   }, [file]);
 
   return (
-    <div className="group relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+    <div className="group relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
       {url && <img src={url} alt="" className="h-full w-full object-cover" />}
       <button
         type="button"
         onClick={onRemove}
         aria-label={removeLabel}
-        className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white/95 text-slate-700 shadow hover:text-red-600"
+        className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-300 shadow hover:text-red-600 dark:hover:text-red-400"
       >
         <Icon name="x" className="h-4 w-4" />
       </button>
@@ -60,7 +60,7 @@ export default function ImagePicker({ id, label, hint, error, files, onChange, m
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-sm font-medium text-slate-700">{label}</p>
+        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</p>
         {max > 1 && (
           <span className="text-xs text-slate-400">
             {files.length}/{max}
@@ -84,8 +84,8 @@ export default function ImagePicker({ id, label, hint, error, files, onChange, m
             onClick={() => inputRef.current?.click()}
             className={`flex h-24 w-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-xs font-semibold transition ${
               shownError
-                ? 'border-red-300 bg-red-50 text-red-600'
-                : 'border-slate-300 bg-slate-50 text-slate-600 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700'
+                ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400'
+                : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-400'
             }`}
           >
             <Icon name={capture ? 'camera' : 'upload'} className="h-6 w-6" />
@@ -107,8 +107,8 @@ export default function ImagePicker({ id, label, hint, error, files, onChange, m
         aria-hidden="true"
       />
 
-      {hint && !shownError && <p className="text-sm text-slate-500">{hint}</p>}
-      {shownError && <p className="text-sm font-medium text-red-600">{shownError}</p>}
+      {hint && !shownError && <p className="text-sm text-slate-500 dark:text-slate-400">{hint}</p>}
+      {shownError && <p className="text-sm font-medium text-red-600 dark:text-red-400">{shownError}</p>}
     </div>
   );
 }

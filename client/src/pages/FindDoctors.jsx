@@ -72,10 +72,10 @@ export default function FindDoctors() {
   const any = { value: '', label: t('search.any') };
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{t('search.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('search.subtitle')}</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('search.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{t('search.subtitle')}</p>
 
         <LocationBar location={location} />
 
@@ -135,7 +135,7 @@ export default function FindDoctors() {
         <div className="mt-5 grid gap-6 lg:grid-cols-5">
           <section className={`space-y-4 lg:col-span-3 ${view === 'map' ? 'hidden lg:block' : ''}`} aria-live="polite">
             {loading ? (
-              <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+              <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
                 <Spinner /> {t('search.searching')}
               </div>
             ) : error ? (
@@ -143,8 +143,8 @@ export default function FindDoctors() {
             ) : doctors.length === 0 ? (
               <div className={`${card} p-8 text-center`}>
                 <Icon name="search" className="mx-auto h-10 w-10 text-slate-300" />
-                <h2 className="mt-3 font-semibold text-slate-900">{t('search.empty.title', { km: radius })}</h2>
-                <p className="mt-1 text-sm text-slate-600">{t('search.empty.desc')}</p>
+                <h2 className="mt-3 font-semibold text-slate-900 dark:text-slate-100">{t('search.empty.title', { km: radius })}</h2>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('search.empty.desc')}</p>
                 {widerRadius && (
                   <button
                     type="button"
@@ -157,7 +157,7 @@ export default function FindDoctors() {
               </div>
             ) : (
               <>
-                <p className="text-sm font-medium text-slate-600">
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                   {doctors.some((doctor) => doctor.isDemo)
                     ? t('demoData.doctorCount', { count: doctors.length, km: radius })
                     : t(doctors.length === 1 ? 'search.countOne' : 'search.count', { count: doctors.length, km: radius })}
@@ -182,8 +182,8 @@ export default function FindDoctors() {
                     <p>
                       {t(`specialties.${doctor.specialty}`)} · ₹{doctor.fee}
                     </p>
-                    <p className="text-slate-500">{t('search.kmAway', { km: doctor.distanceKm })}</p>
-                    <Link to={`/doctors/${doctor.id}`} className="font-semibold text-emerald-700">
+                    <p className="text-slate-500 dark:text-slate-400">{t('search.kmAway', { km: doctor.distanceKm })}</p>
+                    <Link to={`/doctors/${doctor.id}`} className="font-semibold text-emerald-700 dark:text-emerald-400">
                       {t('search.viewProfile')} →
                     </Link>
                   </>

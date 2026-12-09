@@ -22,9 +22,9 @@ export default function LanguageSwitcher({ align = 'right' }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${t('nav.language')}: ${current.label}`}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+        className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-medium text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800"
       >
-        <Icon name="globe" className="h-4 w-4 text-slate-500" />
+        <Icon name="globe" className="h-4 w-4 text-slate-500 dark:text-slate-400" />
         <span lang={current.code}>{current.label}</span>
         <Icon
           name="chevronDown"
@@ -36,7 +36,7 @@ export default function LanguageSwitcher({ align = 'right' }) {
         <ul
           role="menu"
           aria-label={t('nav.language')}
-          className={`absolute z-30 mt-2 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg ${
+          className={`absolute z-30 mt-2 w-44 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -54,8 +54,8 @@ export default function LanguageSwitcher({ align = 'right' }) {
                   }}
                   className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm ${
                     selected
-                      ? 'bg-emerald-50 font-semibold text-emerald-700'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 font-semibold text-emerald-700 dark:text-emerald-400'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <span lang={lang.code}>{lang.label}</span>

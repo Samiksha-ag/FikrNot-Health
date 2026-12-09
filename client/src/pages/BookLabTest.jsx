@@ -20,7 +20,7 @@ function CollectionChoice({ value, onChange }) {
   const { t } = useLanguage();
   return (
     <section>
-      <h2 className="font-semibold text-slate-900">{t('labBooking.where')}</h2>
+      <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('labBooking.where')}</h2>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {[
           [false, 'flask', t('labBooking.atLab')],
@@ -32,7 +32,7 @@ function CollectionChoice({ value, onChange }) {
             aria-pressed={value === home}
             onClick={() => onChange(home)}
             className={`flex h-14 items-center justify-center gap-2 rounded-xl border-2 text-base font-semibold transition ${
-              value === home ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300'
+              value === home ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700'
             }`}
           >
             <Icon name={icon} className="h-4 w-4" />
@@ -123,25 +123,25 @@ export default function BookLabTest() {
   }
   if (!lab) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> {t('common.loading')}
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
         <Link
           to={`/labs/${labId}${testId ? `?test=${testId}` : ''}`}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
         >
           <Icon name="chevronLeft" className="h-4 w-4" />
           {t('labBooking.backToLab')}
         </Link>
 
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{t('labBooking.title')}</h1>
-        <p className="mt-1 text-slate-600">
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('labBooking.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">
           {lab.name}
           {chosen && ` · ${chosen.test.name} · ₹${chosen.price}`}
         </p>
@@ -225,7 +225,7 @@ export default function BookLabTest() {
                         {submitting ? <Spinner className="h-5 w-5" /> : <Icon name="calendar" className="h-5 w-5" />}
                         {t('labBooking.confirm')}
                       </button>
-                      <p className="text-center text-xs text-slate-500">{t('labBooking.afterConfirm')}</p>
+                      <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t('labBooking.afterConfirm')}</p>
                     </>
                   )}
                 </>

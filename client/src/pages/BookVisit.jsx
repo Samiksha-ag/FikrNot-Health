@@ -75,25 +75,25 @@ export default function BookVisit() {
   }
   if (!doctor) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> {t('common.loading')}
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
         <Link
           to={`/doctors/${doctorId}`}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
         >
           <Icon name="chevronLeft" className="h-4 w-4" />
           {t('booking.backToProfile')}
         </Link>
 
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{t('booking.title')}</h1>
-        <p className="mt-1 text-slate-600">
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('booking.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">
           Dr. {doctor.name} · {t(`specialties.${doctor.specialty}`)} · ₹{doctor.fee}
         </p>
 
@@ -143,7 +143,7 @@ export default function BookVisit() {
                     {submitting ? <Spinner className="h-5 w-5" /> : <Icon name="calendar" className="h-5 w-5" />}
                     {t('booking.confirm')}
                   </button>
-                  <p className="text-center text-xs text-slate-500">{t('booking.afterConfirm')}</p>
+                  <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t('booking.afterConfirm')}</p>
                 </>
               )}
             </div>

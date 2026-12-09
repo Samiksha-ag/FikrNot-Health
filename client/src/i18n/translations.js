@@ -35,6 +35,11 @@ const en = {
     assistant: 'Assistant',
   },
 
+  theme: {
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
+  },
+
   footer: {
     about:
       'FikrNot helps families find verified doctors and affordable lab tests in their neighbourhood.',
@@ -1008,6 +1013,11 @@ const hi = {
     account: 'अकाउंट मेन्यू',
     home: 'FikrNot होम',
     assistant: 'सहायक',
+  },
+
+  theme: {
+    toDark: 'डार्क मोड चालू करें',
+    toLight: 'लाइट मोड चालू करें',
   },
 
   footer: {

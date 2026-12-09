@@ -17,7 +17,7 @@ const HEADER_ICON = { pending: 'clock', verified: 'shieldCheck', rejected: 'xCir
 export function BackToDashboard() {
   const { t } = useLanguage();
   return (
-    <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+    <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
       <Icon name="chevronLeft" className="h-4 w-4" />
       {t('common.backToDashboard')}
     </Link>
@@ -26,7 +26,7 @@ export function BackToDashboard() {
 
 export function JustSubmitted({ text }) {
   return (
-    <div className="mt-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+    <div className="mt-4 flex items-start gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm font-medium text-emerald-800 dark:text-emerald-300">
       <Icon name="checkCircle" className="mt-0.5 h-5 w-5 shrink-0" />
       {text}
     </div>
@@ -56,7 +56,7 @@ export function StatusHero({ status, title, desc, reason, retryTo, retryLabel })
       {status === 'rejected' && retryTo && (
         <Link
           to={retryTo}
-          className={`${btn.md} relative mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 font-semibold text-red-700 hover:bg-red-50`}
+          className={`${btn.md} relative mt-5 inline-flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 px-5 font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40`}
         >
           {retryLabel}
           <Icon name="arrowRight" className="h-4 w-4" />
@@ -70,13 +70,13 @@ export function StatusHero({ status, title, desc, reason, retryTo, retryLabel })
 export function ChecksCard({ title, checks, verified }) {
   return (
     <section className={`${card} p-6`}>
-      <h2 className="font-semibold text-slate-900">{title}</h2>
+      <h2 className="font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
       <ul className="mt-4 space-y-3">
         {checks.map((check) => (
-          <li key={check} className="flex gap-3 text-sm text-slate-700">
+          <li key={check} className="flex gap-3 text-sm text-slate-700 dark:text-slate-300">
             <span
               className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${
-                verified ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'
+                verified ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
               }`}
             >
               <Icon name={verified ? 'check' : 'clock'} className="h-3 w-3" strokeWidth={3} />
@@ -94,19 +94,19 @@ export function DocumentsCard({ documents }) {
   const { t } = useLanguage();
   return (
     <section className={`${card} p-6`}>
-      <h2 className="font-semibold text-slate-900">{t('doctorStatus.documents')}</h2>
-      <ul className="mt-4 divide-y divide-slate-100">
+      <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('doctorStatus.documents')}</h2>
+      <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
         {documents.map(([label, ok]) => (
           <li key={label} className="flex items-center justify-between gap-4 py-3 text-sm">
-            <span className="text-slate-700">{label}</span>
-            <span className={`inline-flex items-center gap-1 font-semibold ${ok ? 'text-emerald-700' : 'text-red-600'}`}>
+            <span className="text-slate-700 dark:text-slate-300">{label}</span>
+            <span className={`inline-flex items-center gap-1 font-semibold ${ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               <Icon name={ok ? 'checkCircle' : 'xCircle'} className="h-4 w-4" />
               {ok ? t('doctorStatus.received') : t('doctorStatus.missing')}
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-slate-500">{t('doctorStatus.privateNote')}</p>
+      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t('doctorStatus.privateNote')}</p>
     </section>
   );
 }
@@ -116,14 +116,14 @@ export function SummaryCard({ status, rows, children }) {
   return (
     <aside className={`${card} h-fit p-6`}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold text-slate-900">{t('doctorStatus.summary')}</h2>
+        <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t('doctorStatus.summary')}</h2>
         <StatusBadge status={status} />
       </div>
-      <dl className="mt-4 divide-y divide-slate-100 text-sm">
+      <dl className="mt-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 py-2.5">
-            <dt className="text-slate-500">{label}</dt>
-            <dd className="text-right font-medium text-slate-900">{value || '—'}</dd>
+            <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+            <dd className="text-right font-medium text-slate-900 dark:text-slate-100">{value || '—'}</dd>
           </div>
         ))}
       </dl>
@@ -138,11 +138,11 @@ export function NotAppliedCard({ applyTo, desc }) {
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
       <div className={`${card} p-8 text-center`}>
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
           <Icon name="fileCheck" className="h-7 w-7" />
         </span>
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">{t('doctorStatus.notApplied.title')}</h1>
-        <p className="mt-2 text-slate-600">{desc}</p>
+        <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-slate-100">{t('doctorStatus.notApplied.title')}</h1>
+        <p className="mt-2 text-slate-600 dark:text-slate-400">{desc}</p>
         <Link to={applyTo} className={`${btn.primary} ${btn.md} mt-6`}>
           {t('doctorStatus.notApplied.button')}
         </Link>

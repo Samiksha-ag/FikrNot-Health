@@ -16,7 +16,7 @@ import { formatDay, prettySlot } from '../utils/date';
 function BackLink() {
   const { t } = useLanguage();
   return (
-    <Link to="/appointments" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+    <Link to="/appointments" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
       <Icon name="chevronLeft" className="h-4 w-4" />
       {t('rateVisit.back')}
     </Link>
@@ -59,7 +59,7 @@ export default function RateVisit() {
   }
   if (a === undefined) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> {t('common.loading')}
       </div>
     );
@@ -71,26 +71,26 @@ export default function RateVisit() {
         <BackLink />
         <div className={`${card} mt-4 p-8 text-center`}>
           <Icon name={a?.review ? 'checkCircle' : 'star'} className={`mx-auto h-10 w-10 ${a?.review ? 'text-emerald-500' : 'text-slate-300'}`} />
-          <p className="mt-3 text-slate-700">{a?.review ? t('rateVisit.already') : t('rateVisit.cannot')}</p>
+          <p className="mt-3 text-slate-700 dark:text-slate-300">{a?.review ? t('rateVisit.already') : t('rateVisit.cannot')}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:py-12">
         <BackLink />
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{t('rateVisit.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('rateVisit.subtitle')}</p>
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('rateVisit.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{t('rateVisit.subtitle')}</p>
 
         <div className={`${card} mt-6 p-6 sm:p-8`}>
-          <p className="font-semibold text-slate-900">
+          <p className="font-semibold text-slate-900 dark:text-slate-100">
             {formatDay(a.date, language, { weekday: 'long', day: 'numeric', month: 'long' })} · {prettySlot(a.slot)}
           </p>
           <ProviderBox appointment={a} />
 
-          <p className="mt-5 flex items-start gap-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">
+          <p className="mt-5 flex items-start gap-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 p-3 text-sm text-sky-900 dark:text-sky-200">
             <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
             {t('rateVisit.notAbout')}
           </p>
@@ -127,7 +127,7 @@ export default function RateVisit() {
           </div>
         </div>
 
-        <Link to={`/report/${a.id}`} className="mt-4 flex items-center justify-center gap-1.5 text-sm font-semibold text-red-700 hover:underline">
+        <Link to={`/report/${a.id}`} className="mt-4 flex items-center justify-center gap-1.5 text-sm font-semibold text-red-700 dark:text-red-400 hover:underline">
           <Icon name="flag" className="h-4 w-4" />
           {t('rateVisit.seriousProblem')}
         </Link>

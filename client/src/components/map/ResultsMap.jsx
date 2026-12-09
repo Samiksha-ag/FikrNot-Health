@@ -54,7 +54,7 @@ export default function ResultsMap({ origin, places, getPosition, renderPopup, a
   const { t } = useLanguage();
 
   return (
-    <div className={`relative isolate overflow-hidden rounded-2xl border border-slate-200 ${heightClass}`}>
+    <div className={`relative isolate overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 ${heightClass}`}>
       <MapContainer center={[origin.lat, origin.lng]} zoom={13} className="h-full w-full">
         <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} />
         <FitToMarkers origin={origin} places={places} getPosition={getPosition} />

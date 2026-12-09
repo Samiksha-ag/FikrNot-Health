@@ -29,28 +29,28 @@ function ReviewsSection({ doctorId }) {
 
   return (
     <section id="reviews" className={`${card} p-6`}>
-      <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+      <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
         <Icon name="star" className="h-5 w-5 text-amber-500" />
         {t('ratings.title')}
       </h2>
-      <p className="mt-1 text-xs text-slate-500">{t('ratings.whatWeRate')}</p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('ratings.whatWeRate')}</p>
 
       {error ? (
         <div className="mt-4">
           <Alert>{getErrorMessage(error, t)}</Alert>
         </div>
       ) : loading ? (
-        <div className="flex items-center justify-center gap-3 py-8 text-slate-500">
+        <div className="flex items-center justify-center gap-3 py-8 text-slate-500 dark:text-slate-400">
           <Spinner /> {t('common.loading')}
         </div>
       ) : data.summary.count === 0 ? (
-        <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t('ratings.none')}</p>
+        <p className="mt-4 rounded-xl bg-slate-50 dark:bg-slate-950 p-4 text-sm text-slate-600 dark:text-slate-400">{t('ratings.none')}</p>
       ) : (
         <>
           <div className="mt-5">
             <RatingSummary summary={data.summary} />
           </div>
-          <div className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+          <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
             {reviews.map((review) => (
               <ReviewCard key={review.id} review={review} />
             ))}
@@ -96,7 +96,7 @@ export default function DoctorProfile() {
   }
   if (!doctor) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> {t('common.loading')}
       </div>
     );
@@ -124,9 +124,9 @@ export default function DoctorProfile() {
     : null;
 
   return (
-    <div className="bg-slate-50 pb-24 lg:pb-0">
+    <div className="bg-slate-50 dark:bg-slate-950 pb-24 lg:pb-0">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/doctors" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/doctors" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           {t('profile.backToSearch')}
         </Link>
@@ -134,26 +134,26 @@ export default function DoctorProfile() {
         {/* Header */}
         <section className={`${card} mt-3 p-6 sm:p-8`}>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-emerald-100 text-2xl font-bold text-emerald-700">
+            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-emerald-100 dark:bg-emerald-900/40 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
               {initialsOf(doctor.name)}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Dr. {doctor.name}</h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">Dr. {doctor.name}</h1>
                 {doctor.isDemo ? <DemoBadge size="lg" /> : <StatusBadge status="verified" size="lg" />}
               </div>
-              <p className="mt-1 text-slate-600">
+              <p className="mt-1 text-slate-600 dark:text-slate-400">
                 {t(`specialties.${doctor.specialty}`)} · {doctor.qualification}
               </p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {doctor.ratingCount > 0
                   ? t(doctor.ratingCount === 1 ? 'profile.ratingOne' : 'profile.rating', { avg: doctor.ratingAvg.toFixed(1), count: doctor.ratingCount })
                   : t('profile.noRatings')}
               </p>
             </div>
             <div className="hidden text-right lg:block">
-              <p className="text-sm text-slate-500">{t('search.fee')}</p>
-              <p className="text-3xl font-bold text-slate-900">₹{doctor.fee}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{t('search.fee')}</p>
+              <p className="text-3xl font-bold text-slate-900 dark:text-slate-100">₹{doctor.fee}</p>
               <Link to={`/book/${doctor.id}`} className={`${btn.primary} ${btn.lg} mt-3`}>
                 <Icon name="calendar" className="h-5 w-5" />
                 {t('search.book')}
@@ -166,9 +166,9 @@ export default function DoctorProfile() {
               [t('profile.languages'), doctor.languages.join(', ')],
               [t('profile.gender'), t(`genders.${doctor.gender}`)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-slate-50 p-3">
-                <dt className="text-xs text-slate-500">{label}</dt>
-                <dd className="font-semibold text-slate-900">{value}</dd>
+              <div key={label} className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3">
+                <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
+                <dd className="font-semibold text-slate-900 dark:text-slate-100">{value}</dd>
               </div>
             ))}
           </dl>
@@ -180,39 +180,39 @@ export default function DoctorProfile() {
             {doctor.isDemo ? (
               <DemoNotice kind="doctor" />
             ) : (
-            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
-              <h2 className="flex items-center gap-2 font-semibold text-emerald-900">
+            <section className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/40 p-6">
+              <h2 className="flex items-center gap-2 font-semibold text-emerald-900 dark:text-emerald-200">
                 <Icon name="shieldCheck" className="h-5 w-5" />
                 {t('profile.whatWeVerified')}
               </h2>
               <ul className="mt-4 space-y-4">
                 {checks.map((check) => (
                   <li key={check.title} className="flex gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">
                       <Icon name={check.icon} className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="flex items-center gap-1.5 font-semibold text-slate-900">
+                      <p className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
                         {check.title}
-                        <Icon name="checkCircle" className="h-4 w-4 text-emerald-600" />
+                        <Icon name="checkCircle" className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                       </p>
-                      <p className="text-sm text-slate-600">{check.desc}</p>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">{check.desc}</p>
                     </div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-xs text-emerald-900/80">{t('profile.verifiedOn', { date: verifiedOn })}</p>
+              <p className="mt-4 text-xs text-emerald-900/80 dark:text-emerald-200/80">{t('profile.verifiedOn', { date: verifiedOn })}</p>
             </section>
             )}
 
             {/* Clinic */}
             {clinic && (
               <section className={`${card} p-6`}>
-                <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-                  <Icon name="clinic" className="h-5 w-5 text-emerald-600" />
+                <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                  <Icon name="clinic" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   {clinic.name}
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">{clinic.address}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{clinic.address}</p>
                 <div className="mt-4">
                   <MapPicker value={{ lat: clinic.latitude, lng: clinic.longitude }} readOnly heightClass="h-56" />
                 </div>
@@ -223,7 +223,7 @@ export default function DoctorProfile() {
                 {clinic.photos.length > 0 && (
                   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {clinic.photos.map((url, index) => (
-                      <a key={url} href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-slate-100">
+                      <a key={url} href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
                         <img
                           src={url}
                           alt={t('profile.clinicPhoto', { n: index + 1 })}
@@ -242,33 +242,33 @@ export default function DoctorProfile() {
 
           {/* Timings */}
           <aside className={`${card} h-fit p-6 lg:col-span-2`}>
-            <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-              <Icon name="clock" className="h-5 w-5 text-emerald-600" />
+            <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+              <Icon name="clock" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
               {t('profile.timings')}
             </h2>
-            <ul className="mt-4 divide-y divide-slate-100 text-sm">
+            <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm">
               {WEEK_DAYS.map((day) => {
                 const sessions = sessionsOn(doctor.timings, day);
                 return (
                   <li key={day} className={`flex justify-between gap-4 py-2.5 ${day === today ? 'font-semibold' : ''}`}>
-                    <span className="text-slate-700">
+                    <span className="text-slate-700 dark:text-slate-300">
                       {t(`days.${day}`)}
-                      {day === today && <span className="ml-2 text-xs text-emerald-700">{t('profile.today')}</span>}
+                      {day === today && <span className="ml-2 text-xs text-emerald-700 dark:text-emerald-400">{t('profile.today')}</span>}
                     </span>
-                    <span className={sessions.length ? 'text-slate-900' : 'text-slate-400'}>
+                    <span className={sessions.length ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400'}>
                       {sessions.length ? sessions.map(prettySlot).join(', ') : t('profile.closed')}
                     </span>
                   </li>
                 );
               })}
             </ul>
-            <p className="mt-4 text-xs text-slate-500">{t('profile.sessionNote')}</p>
+            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t('profile.sessionNote')}</p>
           </aside>
         </div>
       </div>
 
       {/* Mobile: Book button always within reach */}
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 p-3 backdrop-blur lg:hidden">
         <Link to={`/book/${doctor.id}`} className={`${btn.primary} ${btn.lg} w-full`}>
           <Icon name="calendar" className="h-5 w-5" />
           {t('profile.bookFor', { fee: doctor.fee })}

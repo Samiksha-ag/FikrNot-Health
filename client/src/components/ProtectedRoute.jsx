@@ -12,7 +12,7 @@ export default function ProtectedRoute({ roles }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner />
         {t('common.loading')}
       </div>

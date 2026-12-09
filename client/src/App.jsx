@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import LanguageProvider from './i18n/LanguageProvider';
+import ThemeProvider from './theme/ThemeProvider';
 import AuthProvider from './context/AuthProvider';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -41,68 +42,70 @@ const Assistant = lazy(() => import('./pages/Assistant'));
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<Layout />}>
-              {/* Public pages */}
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/doctors" element={<FindDoctors />} />
-              <Route path="/doctors/:id" element={<DoctorProfile />} />
-              <Route path="/tests" element={<FindTests />} />
-              <Route path="/labs/:id" element={<LabProfile />} />
-
-              {/* Logged-in users only */}
-              <Route element={<ProtectedRoute />}>
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/verify" element={<Verify />} />
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                {/* Public pages */}
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/doctors" element={<FindDoctors />} />
+                <Route path="/doctors/:id" element={<DoctorProfile />} />
+                <Route path="/tests" element={<FindTests />} />
+                <Route path="/labs/:id" element={<LabProfile />} />
+  
+                {/* Logged-in users only */}
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/verify" element={<Verify />} />
+                </Route>
+  
+                {/* Patients only */}
+                <Route element={<ProtectedRoute roles={['patient']} />}>
+                  <Route path="/book/:doctorId" element={<BookVisit />} />
+                  <Route path="/book-lab/:labId" element={<BookLabTest />} />
+                  <Route path="/appointments" element={<MyAppointments />} />
+                  <Route path="/rate/:appointmentId" element={<RateVisit />} />
+                  <Route path="/report/:appointmentId" element={<ReportProblem />} />
+                  <Route path="/complaints" element={<MyComplaints />} />
+                  <Route path="/assistant" element={<Assistant />} />
+                </Route>
+  
+                {/* Doctors only */}
+                <Route element={<ProtectedRoute roles={['doctor']} />}>
+                  <Route path="/doctor/apply" element={<DoctorApply />} />
+                  <Route path="/doctor/status" element={<DoctorStatus />} />
+                  <Route path="/doctor/appointments" element={<DoctorAppointments />} />
+                  <Route path="/doctor/reviews" element={<DoctorReviews />} />
+                </Route>
+  
+                {/* Labs only */}
+                <Route element={<ProtectedRoute roles={['lab']} />}>
+                  <Route path="/lab/apply" element={<LabApply />} />
+                  <Route path="/lab/status" element={<LabStatus />} />
+                  <Route path="/lab/prices" element={<LabPrices />} />
+                  <Route path="/lab/bookings" element={<LabBookings />} />
+                </Route>
+  
+                {/* Admins only */}
+                <Route element={<ProtectedRoute roles={['admin']} />}>
+                  <Route path="/admin" element={<AdminDashboard />} />
+                  <Route path="/admin/doctors/:id" element={<AdminDoctorReview />} />
+                  <Route path="/admin/labs/:id" element={<AdminLabReview />} />
+                  <Route path="/admin/complaints" element={<AdminComplaints />} />
+                  <Route path="/admin/complaints/:id" element={<AdminComplaintDetail />} />
+                  <Route path="/admin/audit" element={<AuditLog />} />
+                </Route>
+  
+                <Route path="*" element={<NotFound />} />
               </Route>
-
-              {/* Patients only */}
-              <Route element={<ProtectedRoute roles={['patient']} />}>
-                <Route path="/book/:doctorId" element={<BookVisit />} />
-                <Route path="/book-lab/:labId" element={<BookLabTest />} />
-                <Route path="/appointments" element={<MyAppointments />} />
-                <Route path="/rate/:appointmentId" element={<RateVisit />} />
-                <Route path="/report/:appointmentId" element={<ReportProblem />} />
-                <Route path="/complaints" element={<MyComplaints />} />
-                <Route path="/assistant" element={<Assistant />} />
-              </Route>
-
-              {/* Doctors only */}
-              <Route element={<ProtectedRoute roles={['doctor']} />}>
-                <Route path="/doctor/apply" element={<DoctorApply />} />
-                <Route path="/doctor/status" element={<DoctorStatus />} />
-                <Route path="/doctor/appointments" element={<DoctorAppointments />} />
-                <Route path="/doctor/reviews" element={<DoctorReviews />} />
-              </Route>
-
-              {/* Labs only */}
-              <Route element={<ProtectedRoute roles={['lab']} />}>
-                <Route path="/lab/apply" element={<LabApply />} />
-                <Route path="/lab/status" element={<LabStatus />} />
-                <Route path="/lab/prices" element={<LabPrices />} />
-                <Route path="/lab/bookings" element={<LabBookings />} />
-              </Route>
-
-              {/* Admins only */}
-              <Route element={<ProtectedRoute roles={['admin']} />}>
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/admin/doctors/:id" element={<AdminDoctorReview />} />
-                <Route path="/admin/labs/:id" element={<AdminLabReview />} />
-                <Route path="/admin/complaints" element={<AdminComplaints />} />
-                <Route path="/admin/complaints/:id" element={<AdminComplaintDetail />} />
-                <Route path="/admin/audit" element={<AuditLog />} />
-              </Route>
-
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
-    </LanguageProvider>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

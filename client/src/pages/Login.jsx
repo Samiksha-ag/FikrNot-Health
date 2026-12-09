@@ -48,9 +48,9 @@ export default function Login() {
 
   return (
     <AuthShell>
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('auth.login.title')}</h1>
-        <p className="mt-1.5 text-slate-500">{t('auth.login.subtitle')}</p>
+      <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/20 sm:p-8">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{t('auth.login.title')}</h1>
+        <p className="mt-1.5 text-slate-500 dark:text-slate-400">{t('auth.login.subtitle')}</p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
           <FormField
@@ -82,9 +82,9 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
           {t('auth.login.noAccount')}{' '}
-          <Link to="/signup" className="font-semibold text-emerald-700 hover:underline">
+          <Link to="/signup" className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
             {t('auth.login.createAccount')}
           </Link>
         </p>

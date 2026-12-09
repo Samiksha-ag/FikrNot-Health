@@ -38,7 +38,7 @@ export default function DoctorStatus() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner />
         {t('common.loading')}
       </div>
@@ -60,7 +60,7 @@ export default function DoctorStatus() {
   const formatDate = (value) => formatLongDate(value, language);
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-12">
         <BackToDashboard />
         {justApplied && <JustSubmitted text={t('doctorStatus.submitted')} />}

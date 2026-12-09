@@ -29,7 +29,7 @@ export default function AdminLabReview() {
 
   if (!data && !loadError) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner /> Loading…
       </div>
     );
@@ -59,18 +59,18 @@ export default function AdminLabReview() {
   const copyRegistration = () => navigator.clipboard?.writeText(lab.registrationNumber);
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/admin?type=labs" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/admin?type=labs" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           All lab applications
         </Link>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{lab.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{lab.name}</h1>
           <StatusBadge status={status} size="lg" />
         </div>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-slate-600 dark:text-slate-400">
           Diagnostic lab · Submitted {formatDateTime(lab.submittedAt)}
         </p>
 
@@ -114,7 +114,7 @@ export default function AdminLabReview() {
               <div className="mt-4">
                 <MapPicker value={{ lat: lab.latitude, lng: lab.longitude }} readOnly heightClass="h-60" />
               </div>
-              <h3 className="mt-5 text-sm font-semibold text-slate-900">Lab photos</h3>
+              <h3 className="mt-5 text-sm font-semibold text-slate-900 dark:text-slate-100">Lab photos</h3>
               <PhotoGrid photos={lab.photos} altPrefix="Lab photo" who="lab" />
             </Section>
 

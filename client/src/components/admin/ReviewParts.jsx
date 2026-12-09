@@ -13,8 +13,8 @@ export function Section({ title, icon, children, aside }) {
   return (
     <section className={`${card} p-5 sm:p-6`}>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-          <Icon name={icon} className="h-5 w-5 text-emerald-600" />
+        <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+          <Icon name={icon} className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           {title}
         </h2>
         {aside}
@@ -26,11 +26,11 @@ export function Section({ title, icon, children, aside }) {
 
 export function Rows({ rows }) {
   return (
-    <dl className="divide-y divide-slate-100 text-sm">
+    <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
       {rows.map(([label, value]) => (
         <div key={label} className="flex justify-between gap-4 py-2.5">
-          <dt className="text-slate-500">{label}</dt>
-          <dd className="text-right font-medium text-slate-900">{value || '—'}</dd>
+          <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
+          <dd className="text-right font-medium text-slate-900 dark:text-slate-100">{value || '—'}</dd>
         </div>
       ))}
     </dl>
@@ -41,17 +41,17 @@ export function Rows({ rows }) {
 export function DocImage({ src, label }) {
   if (!src) {
     return (
-      <div className="grid aspect-4/3 place-items-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-400">
+      <div className="grid aspect-4/3 place-items-center rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-sm text-slate-400">
         {label}: missing
       </div>
     );
   }
   return (
     <figure className="space-y-1.5">
-      <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
         <img src={src} alt={label} className="aspect-4/3 w-full object-contain transition hover:scale-[1.02]" />
       </a>
-      <figcaption className="text-sm font-medium text-slate-700">{label}</figcaption>
+      <figcaption className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</figcaption>
     </figure>
   );
 }
@@ -67,7 +67,7 @@ export function RefreshLinksButton({ onClick, refreshing }) {
 
 export function PrivateLinksNote({ minutes }) {
   return (
-    <p className="mt-3 text-xs text-slate-500">
+    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
       Private files. These links expire in {minutes} minutes. Use “Refresh links” if an image stops loading. Never download or
       share them.
     </p>
@@ -81,16 +81,16 @@ export function PhotoGrid({ photos, altPrefix, who }) {
       <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {photos.map((photo, index) => (
           <figure key={photo.url || index} className="space-y-1.5">
-            <a href={photo.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+            <a href={photo.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
               <img src={photo.url} alt={`${altPrefix} ${index + 1}`} className="aspect-square w-full object-cover" />
             </a>
             <figcaption
               className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
                 photo.nearPin === null
-                  ? 'bg-slate-100 text-slate-600'
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   : photo.nearPin
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-red-100 text-red-700'
+                    ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400'
               }`}
             >
               {photo.nearPin === null ? 'No phone location' : `${formatDistance(photo.distanceFromPinMetres)} from pin`}
@@ -98,7 +98,7 @@ export function PhotoGrid({ photos, altPrefix, who }) {
           </figure>
         ))}
       </div>
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
         Distance = where the {who}&apos;s phone was when adding photos vs. the map pin. Far away is a warning sign.
       </p>
     </>
@@ -138,7 +138,7 @@ export function DecisionPanel({ status, checklist, onAct, confirmText, who, curr
         <ul className="mb-5 space-y-2.5">
           {checklist.map((item, index) => (
             <li key={item}>
-              <label className="flex cursor-pointer gap-3 text-sm text-slate-700">
+              <label className="flex cursor-pointer gap-3 text-sm text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={Boolean(checked[index])}
@@ -192,14 +192,14 @@ export function DecisionPanel({ status, checklist, onAct, confirmText, who, curr
                 {acting ? <Spinner className="h-4 w-4" /> : <Icon name="shieldCheck" className="h-4 w-4" />}
                 Approve
               </button>
-              {!allChecked && <p className="text-xs text-slate-500">Tick every check above to enable Approve.</p>}
-              <button type="button" onClick={() => setReasonFor('reject')} className={`${btn.secondary} ${btn.md} w-full text-red-700`}>
+              {!allChecked && <p className="text-xs text-slate-500 dark:text-slate-400">Tick every check above to enable Approve.</p>}
+              <button type="button" onClick={() => setReasonFor('reject')} className={`${btn.secondary} ${btn.md} w-full text-red-700 dark:text-red-400`}>
                 Reject
               </button>
             </>
           )}
           {status === 'verified' && (
-            <button type="button" onClick={() => setReasonFor('suspend')} className={`${btn.secondary} ${btn.md} w-full text-red-700`}>
+            <button type="button" onClick={() => setReasonFor('suspend')} className={`${btn.secondary} ${btn.md} w-full text-red-700 dark:text-red-400`}>
               Suspend
             </button>
           )}
@@ -208,14 +208,14 @@ export function DecisionPanel({ status, checklist, onAct, confirmText, who, curr
               Reinstate
             </button>
           )}
-          {status === 'rejected' && <p className="text-sm text-slate-600">Rejected. The {who} can fix the problems and apply again.</p>}
+          {status === 'rejected' && <p className="text-sm text-slate-600 dark:text-slate-400">Rejected. The {who} can fix the problems and apply again.</p>}
           {currentReason && (
-            <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+            <p className="rounded-lg bg-slate-50 dark:bg-slate-950 p-3 text-sm text-slate-700 dark:text-slate-300">
               <span className="font-semibold">Reason:</span> {currentReason}
             </p>
           )}
           {reVerifyBy && status === 'verified' && (
-            <p className="text-xs text-slate-500">Re-verification due by {formatDateTime(reVerifyBy)}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Re-verification due by {formatDateTime(reVerifyBy)}</p>
           )}
         </div>
       )}
@@ -247,20 +247,20 @@ export function HistorySection({ history }) {
   return (
     <Section title="History" icon="list">
       {history.length === 0 ? (
-        <p className="text-sm text-slate-500">No admin actions yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No admin actions yet.</p>
       ) : (
         <ol className="space-y-3">
           {history.map((entry, index) => (
             <li key={index} className="text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${ACTION_STYLE[entry.action] || 'bg-slate-100'}`}>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${ACTION_STYLE[entry.action] || 'bg-slate-100 dark:bg-slate-800'}`}>
                   {actionLabel(entry.action)}
                 </span>
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   by {entry.admin} · {formatDateTime(entry.timestamp)}
                 </span>
               </div>
-              {entry.reason && <p className="mt-1 text-slate-700">{entry.reason}</p>}
+              {entry.reason && <p className="mt-1 text-slate-700 dark:text-slate-300">{entry.reason}</p>}
             </li>
           ))}
         </ol>
@@ -272,7 +272,7 @@ export function HistorySection({ history }) {
 export function SuccessNotice({ text }) {
   if (!text) return null;
   return (
-    <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+    <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300">
       <Icon name="checkCircle" className="h-4 w-4" />
       {text}
     </div>

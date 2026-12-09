@@ -13,12 +13,12 @@ export default function LocationBar({ location }) {
   return (
     <section className={`${card} mt-5 p-4`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400">
           <Icon name="mapPin" className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-slate-500">{t('search.searchingNear')}</p>
-          <p className="font-semibold text-slate-900">{t(`search.locationSource.${origin.source}`)}</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('search.searchingNear')}</p>
+          <p className="font-semibold text-slate-900 dark:text-slate-100">{t(`search.locationSource.${origin.source}`)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => locate(false)} disabled={locating} className={`${btn.primary} ${btn.sm}`}>
@@ -30,7 +30,7 @@ export default function LocationBar({ location }) {
           </button>
         </div>
       </div>
-      {locationError && <p className="mt-2 text-sm font-medium text-red-600">{locationError}</p>}
+      {locationError && <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">{locationError}</p>}
       {picking && (
         <div className="mt-4">
           <MapPicker value={origin} onChange={(value) => updateOrigin({ ...value, source: 'map' })} heightClass="h-64" />

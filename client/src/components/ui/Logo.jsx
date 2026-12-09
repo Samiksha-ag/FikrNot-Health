@@ -8,9 +8,9 @@ export default function Logo({ light = false }) {
         </svg>
       </span>
       <span
-        className={`text-xl font-bold tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}
+        className={`text-xl font-bold tracking-tight ${light ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}
       >
-        Fikr<span className={light ? 'text-emerald-300' : 'text-emerald-600'}>Not</span>
+        Fikr<span className={light ? 'text-emerald-300' : 'text-emerald-600 dark:text-emerald-400'}>Not</span>
       </span>
     </span>
   );

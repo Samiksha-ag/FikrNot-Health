@@ -30,7 +30,7 @@ const prefersReducedMotion = () =>
 
 function DemoTag({ t }) {
   return (
-    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+    <span className="rounded bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
       {t('demo.tag')}
     </span>
   );
@@ -53,15 +53,15 @@ function SearchScreen({ t }) {
   return (
     <div className="space-y-4">
       <div {...appear(0)}>
-        <div className="flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white px-3 py-2.5 text-sm shadow-sm">
-          <Icon name="search" className="h-4 w-4 text-emerald-600" />
-          <span className="font-medium text-slate-900">{t('demo.screen.query')}</span>
+        <div className="flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm shadow-sm">
+          <Icon name="search" className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <span className="font-medium text-slate-900 dark:text-slate-100">{t('demo.screen.query')}</span>
           <span className="h-4 w-0.5 animate-pulse bg-emerald-600 motion-reduce:animate-none" />
         </div>
       </div>
 
       <div {...appear(400)}>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           {t('demo.screen.suggested')}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -70,7 +70,7 @@ function SearchScreen({ t }) {
             {t('demo.screen.doctorType')}
           </span>
           {otherTypes.map((type) => (
-            <span key={type} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-500">
+            <span key={type} className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs text-slate-500 dark:text-slate-400">
               {type}
             </span>
           ))}
@@ -78,9 +78,9 @@ function SearchScreen({ t }) {
       </div>
 
       <div {...appear(800)}>
-        <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
-          <Icon name="mapPin" className="h-4 w-4 text-emerald-600" />
-          <span className="font-semibold text-slate-800">{t('demo.screen.nearMe')}</span>
+        <div className="flex items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400">
+          <Icon name="mapPin" className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <span className="font-semibold text-slate-800 dark:text-slate-200">{t('demo.screen.nearMe')}</span>
           <span>·</span>
           <span>{t('demo.screen.radius')}</span>
         </div>
@@ -102,27 +102,27 @@ function ResultsScreen({ t }) {
   return (
     <div className="space-y-2.5">
       <div {...appear(0)}>
-        <p className="text-xs font-semibold text-slate-500">{t('demo.screen.results')}</p>
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('demo.screen.results')}</p>
       </div>
       {DEMO_DOCTORS.map((doc, index) => (
         <div key={doc.name} {...appear(250 + index * 250)}>
           <div
-            className={`relative rounded-xl border bg-white p-2.5 ${
-              index === 0 ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200'
+            className={`relative rounded-xl border bg-white dark:bg-slate-900 p-2.5 ${
+              index === 0 ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-700'
             }`}
           >
             <div className="flex items-start gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-100 text-xs font-bold text-emerald-700">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                 {doc.initials}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="truncate text-xs font-semibold text-slate-900">{doc.name}</p>
+                  <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">{doc.name}</p>
                   <DemoTag t={t} />
                 </div>
-                <p className="text-[11px] text-slate-500">{t('demo.screen.doctorType')}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600">
-                  <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{t('demo.screen.doctorType')}</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
                     <Icon name="shieldCheck" className="h-3 w-3" />
                     {t('demo.screen.verified')}
                   </span>
@@ -136,7 +136,7 @@ function ResultsScreen({ t }) {
                   </span>
                 </div>
               </div>
-              <span className="text-sm font-bold text-slate-900">₹{doc.fee}</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">₹{doc.fee}</span>
             </div>
             {index === 0 && <TapHint />}
           </div>
@@ -151,15 +151,15 @@ function SafetyScreen({ t }) {
   return (
     <div className="space-y-3">
       <div {...appear(0)}>
-        <p className="text-sm font-bold text-slate-900">{t('demo.screen.safetyTitle')}</p>
-        <p className="text-xs text-slate-500">{t('demo.screen.safetySubtitle')}</p>
+        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{t('demo.screen.safetyTitle')}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t('demo.screen.safetySubtitle')}</p>
       </div>
 
       {questions.map((question, index) => (
         <div key={question} {...appear(300 + index * 400)}>
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
-            <span className="text-xs font-medium text-slate-700">{question}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2">
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{question}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
               <Icon name="check" className="h-3 w-3" strokeWidth={3} />
               {t('demo.screen.no')}
             </span>
@@ -168,7 +168,7 @@ function SafetyScreen({ t }) {
       ))}
 
       <div {...appear(1600)}>
-        <div className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+        <div className="flex items-start gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs font-medium text-emerald-800 dark:text-emerald-300">
           <Icon name="checkCircle" className="h-4 w-4 shrink-0" />
           {t('demo.screen.safeResult')}
         </div>
@@ -200,16 +200,16 @@ function BookedScreen({ t }) {
       </div>
 
       <div {...appear(300)}>
-        <p className="mt-4 text-base font-bold text-slate-900">{t('demo.screen.bookedTitle')}</p>
+        <p className="mt-4 text-base font-bold text-slate-900 dark:text-slate-100">{t('demo.screen.bookedTitle')}</p>
       </div>
 
       <div {...appear(600, 'w-full')}>
-        <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 text-left">
+        <div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-left">
           <div className="flex items-center gap-1.5">
-            <p className="text-xs font-semibold text-slate-900">{doctor.name}</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{doctor.name}</p>
             <DemoTag t={t} />
           </div>
-          <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600">
+          <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400">
             <Icon name="calendar" className="h-3.5 w-3.5" />
             {t('demo.screen.slot')}
           </p>
@@ -217,12 +217,12 @@ function BookedScreen({ t }) {
       </div>
 
       <div {...appear(1000, 'w-full')}>
-        <ol className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 text-left text-[11px]">
-          <li className="flex items-center gap-2 font-semibold text-emerald-700">
+        <ol className="mt-3 space-y-2 rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-left text-[11px]">
+          <li className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
             <Icon name="checkCircle" className="h-4 w-4" />
             {t('demo.screen.requested')}
           </li>
-          <li className="flex items-center gap-2 text-slate-500">
+          <li className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <Icon name="clock" className="h-4 w-4 animate-pulse motion-reduce:animate-none" />
             {t('demo.screen.waiting')}
           </li>
@@ -276,29 +276,29 @@ export default function DemoWalkthrough() {
       {/* Phone */}
       <div className="flex justify-center">
         <div className="relative">
-          <div className="pointer-events-none absolute -inset-8 rounded-full bg-emerald-200/40 blur-3xl" />
+          <div className="pointer-events-none absolute -inset-8 rounded-full bg-emerald-200/40 dark:bg-emerald-900/30 blur-3xl" />
           <div
-            className="relative h-140 w-72.5 overflow-hidden rounded-[2.75rem] border-10 border-slate-900 bg-slate-50 shadow-2xl"
+            className="relative h-140 w-72.5 overflow-hidden rounded-[2.75rem] border-10 border-slate-900 bg-slate-50 dark:bg-slate-950 shadow-2xl"
             role="img"
             aria-label={`${t('demo.controls.step', { n: step + 1 })}: ${steps[step].title}`}
           >
             {/* Status bar + notch */}
-            <div className="relative flex h-8 items-center justify-between bg-white px-5 text-[10px] font-semibold text-slate-900">
+            <div className="relative flex h-8 items-center justify-between bg-white dark:bg-slate-900 px-5 text-[10px] font-semibold text-slate-900 dark:text-slate-100">
               <span>9:41</span>
               <span className="absolute left-1/2 top-1.5 h-5 w-24 -translate-x-1/2 rounded-full bg-slate-900" />
               <span>5G</span>
             </div>
 
             {/* App header */}
-            <div className="flex items-center justify-between border-b border-slate-100 bg-white px-4 py-2.5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5">
               <span className="flex items-center gap-1.5">
                 <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-600 text-white">
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
                     <path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" />
                   </svg>
                 </span>
-                <span className="text-sm font-bold text-slate-900">
-                  Fikr<span className="text-emerald-600">Not</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  Fikr<span className="text-emerald-600 dark:text-emerald-400">Not</span>
                 </span>
               </span>
               <span className="text-[10px] font-semibold text-slate-400">
@@ -333,31 +333,31 @@ export default function DemoWalkthrough() {
                   aria-current={active ? 'step' : undefined}
                   className={`w-full overflow-hidden rounded-2xl border text-left transition ${
                     active
-                      ? 'border-emerald-200 bg-white shadow-lg shadow-emerald-900/5'
-                      : 'border-transparent hover:bg-white/70'
+                      ? 'border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 shadow-lg shadow-emerald-900/5'
+                      : 'border-transparent hover:bg-white/70 dark:hover:bg-slate-900/70'
                   }`}
                 >
                   <div className="flex gap-4 p-4">
                     <span
                       className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold transition ${
-                        active ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
+                        active ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {index + 1}
                     </span>
                     <div>
-                      <p className={`font-semibold ${active ? 'text-slate-900' : 'text-slate-600'}`}>
+                      <p className={`font-semibold ${active ? 'text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-400'}`}>
                         {item.title}
                       </p>
                       {active && (
-                        <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.desc}</p>
                       )}
                     </div>
                   </div>
 
                   {/* Progress bar: when its animation ends, the next step starts */}
                   {active && (
-                    <div className="h-1 w-full bg-slate-100">
+                    <div className="h-1 w-full bg-slate-100 dark:bg-slate-800">
                       <div
                         key={`${step}-${runId}`}
                         onAnimationEnd={next}
@@ -387,14 +387,14 @@ export default function DemoWalkthrough() {
           <button
             type="button"
             onClick={replay}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             <Icon name="replay" className="h-4 w-4" />
             {t('demo.controls.replay')}
           </button>
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-xs text-slate-500">
+        <p className="mt-4 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
           <DemoTag t={t} />
           {t('demo.disclaimer')}
         </p>

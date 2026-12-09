@@ -223,7 +223,7 @@ export default function LabApply() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 py-24 text-slate-500">
+      <div className="flex items-center justify-center gap-3 py-24 text-slate-500 dark:text-slate-400">
         <Spinner />
         {t('common.loading')}
       </div>
@@ -241,17 +241,17 @@ export default function LabApply() {
   const stepNames = t('labApply.steps');
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           {t('common.backToDashboard')}
         </Link>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{t('labApply.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('labApply.subtitle')}</p>
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('labApply.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{t('labApply.subtitle')}</p>
 
         {previous && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mt-5 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-800 dark:text-red-300">
             <p className="font-semibold">{t('apply.rejectedBefore')}</p>
             <p className="mt-1">
               {t('apply.reason')}: {previous.rejectionReason}
@@ -262,7 +262,7 @@ export default function LabApply() {
         <Stepper names={stepNames} icons={STEP_ICONS} step={step} />
 
         <form onSubmit={submit} noValidate className={`${card} mt-6 p-6 sm:p-8`}>
-          <p className="mb-1 text-sm font-semibold text-emerald-700">
+          <p className="mb-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
             {t('apply.stepOf', { current: step + 1, total: stepNames.length })}
           </p>
 
@@ -288,8 +288,8 @@ export default function LabApply() {
                   error={errors.address}
                 />
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-slate-700">{t('labApply.details.pin')}</p>
-                  <p className="text-sm text-slate-500">{t('labApply.details.pinHint')}</p>
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('labApply.details.pin')}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('labApply.details.pinHint')}</p>
                   <MapPicker
                     value={pin}
                     onChange={(value) => {
@@ -317,7 +317,7 @@ export default function LabApply() {
                   capture="environment"
                 />
                 {files.labPhotos.length > 0 && (
-                  <p className={`-mt-3 text-xs ${photoGps ? 'text-emerald-700' : 'text-slate-500'}`}>
+                  <p className={`-mt-3 text-xs ${photoGps ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
                     {photoGps ? t('labApply.details.gpsSaved') : t('apply.clinic.gpsMissing')}
                   </p>
                 )}
@@ -329,8 +329,8 @@ export default function LabApply() {
           {step === 1 && (
             <div>
               <SectionTitle title={t('labApply.registration.title')} desc={t('labApply.registration.desc')} />
-              <div className="mb-6 flex gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
-                <Icon name="shieldCheck" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+              <div className="mb-6 flex gap-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-4 text-sm text-emerald-900 dark:text-emerald-200">
+                <Icon name="shieldCheck" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <p>{t('labApply.registration.privacy')}</p>
               </div>
               <div className="space-y-6">
@@ -355,7 +355,7 @@ export default function LabApply() {
                 </div>
 
                 {/* NABL: optional quality accreditation */}
-                <div className="rounded-xl border border-slate-200 p-4">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
                   <label className="flex cursor-pointer gap-3">
                     <input
                       id="nablAccredited"
@@ -368,8 +368,8 @@ export default function LabApply() {
                       className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600"
                     />
                     <span>
-                      <span className="block text-sm font-semibold text-slate-900">{t('labApply.registration.nabl')}</span>
-                      <span className="block text-sm text-slate-500">{t('labApply.registration.nablHint')}</span>
+                      <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t('labApply.registration.nabl')}</span>
+                      <span className="block text-sm text-slate-500 dark:text-slate-400">{t('labApply.registration.nablHint')}</span>
                     </span>
                   </label>
                   {form.nablAccredited && (
@@ -462,7 +462,7 @@ export default function LabApply() {
             <Alert>{serverError}</Alert>
             {submitting && <UploadProgress progress={progress} />}
 
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-6">
+            <div className="flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-6">
               {step > 0 ? (
                 <button type="button" onClick={() => goTo(step - 1)} disabled={submitting} className={`${btn.secondary} ${btn.md}`}>
                   <Icon name="chevronLeft" className="h-4 w-4" />

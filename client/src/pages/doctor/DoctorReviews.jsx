@@ -38,7 +38,7 @@ function ReplyBox({ review, onSaved }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={`${btn.ghost} ${btn.sm} mt-2 text-emerald-700`}>
+      <button type="button" onClick={() => setOpen(true)} className={`${btn.ghost} ${btn.sm} mt-2 text-emerald-700 dark:text-emerald-400`}>
         <Icon name="message" className="h-4 w-4" />
         {review.reply ? t('doctorReviews.editReply') : t('doctorReviews.reply')}
       </button>
@@ -46,7 +46,7 @@ function ReplyBox({ review, onSaved }) {
   }
 
   return (
-    <div className="mt-3 space-y-3 rounded-xl border border-slate-200 p-4">
+    <div className="mt-3 space-y-3 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
       <TextAreaField
         id={`reply-${review.id}`}
         rows={3}
@@ -87,27 +87,27 @@ export default function DoctorReviews() {
   const { loading, data, reviews, hasMore, error, loadingMore, loadMore, replaceReview } = useReviewPages('/reviews/doctor');
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
           <Icon name="chevronLeft" className="h-4 w-4" />
           {t('common.backToDashboard')}
         </Link>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{t('doctorReviews.title')}</h1>
-        <p className="mt-1 text-slate-600">{t('doctorReviews.subtitle')}</p>
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('doctorReviews.title')}</h1>
+        <p className="mt-1 text-slate-600 dark:text-slate-400">{t('doctorReviews.subtitle')}</p>
 
         {error ? (
           <div className="mt-6">
             <Alert>{getErrorMessage(error, t)}</Alert>
           </div>
         ) : loading ? (
-          <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
+          <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
             <Spinner /> {t('common.loading')}
           </div>
         ) : reviews.length === 0 ? (
           <div className={`${card} mt-6 p-8 text-center`}>
             <Icon name="star" className="mx-auto h-10 w-10 text-slate-300" />
-            <p className="mt-3 text-slate-600">
+            <p className="mt-3 text-slate-600 dark:text-slate-400">
               {data.verificationStatus === 'verified' ? t('doctorReviews.empty') : t('doctorReviews.notVerified')}
             </p>
           </div>
@@ -115,10 +115,10 @@ export default function DoctorReviews() {
           <>
             <section className={`${card} mt-6 p-6`}>
               <RatingSummary summary={data.summary} />
-              <p className="mt-4 text-xs text-slate-500">{t('ratings.whatWeRate')}</p>
+              <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t('ratings.whatWeRate')}</p>
             </section>
             <section className={`${card} mt-4 px-6`}>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {reviews.map((review) => (
                   <ReviewCard key={review.id} review={review}>
                     <ReplyBox review={review} onSaved={replaceReview} />

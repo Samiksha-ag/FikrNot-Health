@@ -10,6 +10,17 @@
       content="FikrNot - find verified doctors and affordable labs near you. Pakka doctor, paas mein."
     />
     <title>FikrNot — pakka doctor, paas mein</title>
+    <script>
+      // Pick light or dark before the page draws (no white flash in dark mode).
+      // Saved choice first, otherwise the phone/computer setting.
+      try {
+        const saved = localStorage.getItem('fikrnot_theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      } catch {
+        // localStorage blocked: stay in light mode
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
