@@ -18,6 +18,7 @@ const ROLE_OPTIONS = [
   { value: 'patient', icon: 'user' },
   { value: 'doctor', icon: 'stethoscope' },
   { value: 'lab', icon: 'flask' },
+  { value: 'pharmacy', icon: 'pill' },
 ];
 
 export default function Signup() {
@@ -76,7 +77,7 @@ export default function Signup() {
           {/* Account type as selectable cards */}
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">{t('auth.signup.iAm')}</legend>
-            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
               {ROLE_OPTIONS.map((role) => {
                 const selected = form.role === role.value;
                 return (

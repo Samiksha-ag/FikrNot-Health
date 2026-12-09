@@ -17,11 +17,18 @@ const TABS = [
   { status: 'suspended', label: 'Suspended', icon: 'alert', tone: 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800' },
 ];
 
-// Doctors and labs share the same verification flow; only the list rows differ
+// Doctors, labs and medical stores share the same verification flow; only the list rows differ
 const KINDS = {
   doctors: { label: 'Doctors', icon: 'stethoscope', listKey: 'doctors', intro: 'A doctor is shown to patients only after you approve them here.' },
   labs: { label: 'Labs', icon: 'flask', listKey: 'labs', intro: "A lab's tests and prices are shown to patients only after you approve it here." },
+  pharmacies: {
+    label: 'Medical stores',
+    icon: 'pill',
+    listKey: 'pharmacies',
+    intro: 'A medical store gets medicine requests from patients only after you approve it here.',
+  },
 };
+const SINGULAR = { doctors: 'doctor', labs: 'lab', pharmacies: 'medical store' };
 
 function DoctorRow({ doctor }) {
   return (
@@ -66,6 +73,24 @@ function LabRow({ lab }) {
   );
 }
 
+function PharmacyRow({ store }) {
+  return (
+    <Link to={`/admin/pharmacies/${store.id}`} className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50 dark:hover:bg-slate-800 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold text-slate-900 dark:text-slate-100">{store.name}</p>
+          <StatusBadge status={store.verificationStatus} />
+        </div>
+        <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+          Licence {store.drugLicenceNumber} · Pharmacist {store.pharmacistName} ({store.pharmacyCouncil})
+        </p>
+        <p className="mt-0.5 truncate text-sm text-slate-500 dark:text-slate-400">{store.address}</p>
+      </div>
+      <RowEnd submittedAt={store.submittedAt} />
+    </Link>
+  );
+}
+
 function RowEnd({ submittedAt }) {
   return (
     <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
@@ -79,7 +104,7 @@ function RowEnd({ submittedAt }) {
 
 export default function AdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const kind = searchParams.get('type') === 'labs' ? 'labs' : 'doctors';
+  const kind = KINDS[searchParams.get('type')] ? searchParams.get('type') : 'doctors';
   const status = TABS.some((tab) => tab.status === searchParams.get('status')) ? searchParams.get('status') : 'pending';
 
   const [stats, setStats] = useState(null);
@@ -108,7 +133,7 @@ export default function AdminDashboard() {
     };
   }, [kind, status]);
 
-  const select = (next) => setSearchParams({ ...(kind === 'labs' ? { type: 'labs' } : {}), status, ...next });
+  const select = (next) => setSearchParams({ ...(kind !== 'doctors' ? { type: kind } : {}), status, ...next });
   const kindStats = stats?.[kind];
   const items = list.key === `${kind}:${status}` ? list.items : [];
 
@@ -150,7 +175,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Doctors / Labs switch, with the pending count on each */}
-        <div role="tablist" className="mt-6 inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-sm">
+        <div role="tablist" className="mt-6 inline-flex max-w-full flex-wrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-sm">
           {Object.entries(KINDS).map(([key, value]) => {
             const active = key === kind;
             const pending = stats?.[key]?.pending;
@@ -160,7 +185,7 @@ export default function AdminDashboard() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setSearchParams(key === 'labs' ? { type: 'labs', status: 'pending' } : { status: 'pending' })}
+                onClick={() => setSearchParams(key !== 'doctors' ? { type: key, status: 'pending' } : { status: 'pending' })}
                 className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${
                   active ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
@@ -204,7 +229,7 @@ export default function AdminDashboard() {
         <section className={`${card} mt-6 overflow-hidden`}>
           <div className="border-b border-slate-100 dark:border-slate-800 px-5 py-4">
             <h2 className="font-semibold text-slate-900 dark:text-slate-100">
-              {TABS.find((tab) => tab.status === status).label} {kind === 'labs' ? 'lab' : 'doctor'} applications
+              {TABS.find((tab) => tab.status === status).label} {SINGULAR[kind]} applications
               {status === 'pending' && <span className="ml-2 text-sm font-normal text-slate-500 dark:text-slate-400">(oldest first)</span>}
             </h2>
           </div>
@@ -225,7 +250,9 @@ export default function AdminDashboard() {
           ) : (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {items.map((item) => (
-                <li key={item.id}>{kind === 'labs' ? <LabRow lab={item} /> : <DoctorRow doctor={item} />}</li>
+                <li key={item.id}>
+                  {kind === 'labs' ? <LabRow lab={item} /> : kind === 'pharmacies' ? <PharmacyRow store={item} /> : <DoctorRow doctor={item} />}
+                </li>
               ))}
             </ul>
           )}

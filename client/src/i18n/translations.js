@@ -1,6 +1,8 @@
 // All UI text lives here, once per language.
 // Components never hard-code text: they call t('section.key').
 // If a Hindi key is missing, the English text is shown instead.
+// The medicine delivery text lives in pharmacyText.js (merged at the bottom).
+import pharmacyText from './pharmacyText';
 
 const en = {
   common: {
@@ -33,6 +35,7 @@ const en = {
     account: 'Account menu',
     home: 'FikrNot home',
     assistant: 'Assistant',
+    medicines: 'Medicines',
   },
 
   theme: {
@@ -114,7 +117,7 @@ const en = {
       eyebrow: 'From our users',
       title: 'What people say about FikrNot',
       anonymous: 'A FikrNot user',
-      roles: { patient: 'Patient', doctor: 'Doctor', lab: 'Lab', admin: 'FikrNot team', guest: 'Visitor' },
+      roles: { patient: 'Patient', doctor: 'Doctor', lab: 'Lab', pharmacy: 'Medical store', admin: 'FikrNot team', guest: 'Visitor' },
       outOf5: '{rating} out of 5',
     },
     cta: {
@@ -223,12 +226,13 @@ const en = {
         patient: { label: 'Patient', desc: 'Find doctors & labs' },
         doctor: { label: 'Doctor', desc: 'Get verified & listed' },
         lab: { label: 'Lab', desc: 'List tests & prices' },
+        pharmacy: { label: 'Medical store', desc: 'Deliver medicines' },
       },
       fullName: 'Full name',
       phone: 'Mobile number',
       phoneHint: 'You will use this number to log in',
       optional: 'Optional',
-      emailHintProfessional: 'Required for doctors and labs',
+      emailHintProfessional: 'Required for doctors, labs and medical stores',
       passwordHint: 'At least 8 characters',
       language: 'Preferred language',
       button: 'Create account',
@@ -277,15 +281,17 @@ const en = {
       patient: 'Find verified care near you.',
       doctor: 'Manage your practice on FikrNot.',
       lab: 'Manage your lab on FikrNot.',
+      pharmacy: 'Manage your medical store on FikrNot.',
       admin: 'Keep FikrNot safe and trusted.',
     },
-    roles: { patient: 'Patient', doctor: 'Doctor', lab: 'Lab', admin: 'Admin' },
+    roles: { patient: 'Patient', doctor: 'Doctor', lab: 'Lab', pharmacy: 'Medical store', admin: 'Admin' },
     next: {
       title: 'Next step',
       patient: 'Find a verified doctor near you and request a visit in a few taps.',
       doctor:
         'Apply for verification. Patients will see you only after our team verifies your identity, registration and clinic.',
       lab: 'Apply for verification, then add your tests and prices.',
+      pharmacy: 'Apply for verification. Patients can send you medicine requests only after our team checks your drug licence, pharmacist and shop.',
       admin: 'Review pending doctor and lab applications. Every decision is saved in the audit log.',
       doctorStatus: {
         pending: 'Your application is with our team. We will check your identity, registration and clinic.',
@@ -299,13 +305,20 @@ const en = {
         rejected: 'Your application was not approved. See the reason, fix it and apply again.',
         suspended: 'Your lab is suspended and hidden from patients. See the reason on your status page.',
       },
+      pharmacyStatus: {
+        pending: 'Your store application is with our team. We will check your drug licence, pharmacist and shop.',
+        verified: 'Your store is verified. Nearby patients can now send you medicine requests.',
+        rejected: 'Your application was not approved. See the reason, fix it and apply again.',
+        suspended: 'Your store is suspended and gets no new requests. See the reason on your status page.',
+      },
     },
     status: { label: 'Verification status', notApplied: 'Not applied yet' },
     actions: {
       title: 'Quick actions',
-      patient: ['Find doctors', 'Lab tests', 'My appointments', 'Health assistant'],
+      patient: ['Find doctors', 'Lab tests', 'Order medicines', 'My appointments', 'Health assistant'],
       doctor: ['Apply for verification', 'Appointments', 'Reviews'],
       lab: ['Apply for verification', 'Test prices', 'Bookings'],
+      pharmacy: ['Apply for verification', 'Medicine orders'],
       admin: ['Pending verifications', 'Complaints', 'Audit log'],
     },
     account: {
@@ -1107,6 +1120,7 @@ const hi = {
     account: 'अकाउंट मेन्यू',
     home: 'FikrNot होम',
     assistant: 'सहायक',
+    medicines: 'दवाइयाँ',
   },
 
   theme: {
@@ -1187,7 +1201,7 @@ const hi = {
       eyebrow: 'हमारे यूज़र्स से',
       title: 'लोग FikrNot के बारे में क्या कहते हैं',
       anonymous: 'एक FikrNot यूज़र',
-      roles: { patient: 'मरीज़', doctor: 'डॉक्टर', lab: 'लैब', admin: 'FikrNot टीम', guest: 'विज़िटर' },
+      roles: { patient: 'मरीज़', doctor: 'डॉक्टर', lab: 'लैब', pharmacy: 'मेडिकल स्टोर', admin: 'FikrNot टीम', guest: 'विज़िटर' },
       outOf5: '5 में से {rating}',
     },
     cta: {
@@ -1296,12 +1310,13 @@ const hi = {
         patient: { label: 'मरीज़', desc: 'डॉक्टर और लैब खोजें' },
         doctor: { label: 'डॉक्टर', desc: 'वेरिफाई होकर लिस्ट हों' },
         lab: { label: 'लैब', desc: 'टेस्ट और दाम जोड़ें' },
+        pharmacy: { label: 'मेडिकल स्टोर', desc: 'दवा डिलीवर करें' },
       },
       fullName: 'पूरा नाम',
       phone: 'मोबाइल नंबर',
       phoneHint: 'इसी नंबर से आप लॉग इन करेंगे',
       optional: 'ज़रूरी नहीं',
-      emailHintProfessional: 'डॉक्टर और लैब के लिए ज़रूरी',
+      emailHintProfessional: 'डॉक्टर, लैब और मेडिकल स्टोर के लिए ज़रूरी',
       passwordHint: 'कम से कम 8 अक्षर',
       language: 'पसंदीदा भाषा',
       button: 'अकाउंट बनाएँ',
@@ -1350,15 +1365,17 @@ const hi = {
       patient: 'अपने पास वेरिफाइड इलाज खोजें।',
       doctor: 'FikrNot पर अपनी प्रैक्टिस संभालें।',
       lab: 'FikrNot पर अपनी लैब संभालें।',
+      pharmacy: 'FikrNot पर अपना मेडिकल स्टोर संभालें।',
       admin: 'FikrNot को सुरक्षित और भरोसेमंद रखें।',
     },
-    roles: { patient: 'मरीज़', doctor: 'डॉक्टर', lab: 'लैब', admin: 'एडमिन' },
+    roles: { patient: 'मरीज़', doctor: 'डॉक्टर', lab: 'लैब', pharmacy: 'मेडिकल स्टोर', admin: 'एडमिन' },
     next: {
       title: 'अगला कदम',
       patient: 'अपने पास वेरिफाइड डॉक्टर खोजें और कुछ ही टैप में विज़िट बुक करें।',
       doctor:
         'वेरिफिकेशन के लिए आवेदन करें। हमारी टीम आपकी पहचान, रजिस्ट्रेशन और क्लिनिक की जाँच के बाद ही आपको मरीज़ों को दिखाएगी।',
       lab: 'वेरिफिकेशन के लिए आवेदन करें, फिर अपने टेस्ट और दाम जोड़ें।',
+      pharmacy: 'वेरिफिकेशन के लिए आवेदन करें। हमारी टीम आपका ड्रग लाइसेंस, फ़ार्मासिस्ट और दुकान जाँचेगी, उसके बाद ही मरीज़ आपको दवा के ऑर्डर भेज पाएँगे।',
       admin: 'पेंडिंग डॉक्टर और लैब आवेदन जाँचें। हर फ़ैसला ऑडिट लॉग में सेव होता है।',
       doctorStatus: {
         pending: 'आपका आवेदन हमारी टीम के पास है। हम आपकी पहचान, रजिस्ट्रेशन और क्लिनिक की जाँच करेंगे।',
@@ -1372,13 +1389,20 @@ const hi = {
         rejected: 'आपका आवेदन मंज़ूर नहीं हुआ। कारण देखें, उसे ठीक करें और फिर से आवेदन करें।',
         suspended: 'आपकी लैब सस्पेंड है और मरीज़ों से छिपी है। कारण अपने स्टेटस पेज पर देखें।',
       },
+      pharmacyStatus: {
+        pending: 'आपके स्टोर का आवेदन हमारी टीम के पास है। हम आपका ड्रग लाइसेंस, फ़ार्मासिस्ट और दुकान जाँचेंगे।',
+        verified: 'आपका स्टोर वेरिफाइड है। आस-पास के मरीज़ अब आपको दवा के ऑर्डर भेज सकते हैं।',
+        rejected: 'आपका आवेदन मंज़ूर नहीं हुआ। कारण देखें, उसे ठीक करें और फिर से आवेदन करें।',
+        suspended: 'आपका स्टोर सस्पेंड है और उसे नए ऑर्डर नहीं मिलेंगे। कारण अपने स्टेटस पेज पर देखें।',
+      },
     },
     status: { label: 'वेरिफिकेशन स्टेटस', notApplied: 'अभी आवेदन नहीं किया' },
     actions: {
       title: 'जल्दी के काम',
-      patient: ['डॉक्टर खोजें', 'लैब टेस्ट', 'मेरे अपॉइंटमेंट', 'स्वास्थ्य सहायक'],
+      patient: ['डॉक्टर खोजें', 'लैब टेस्ट', 'दवा मँगाएँ', 'मेरे अपॉइंटमेंट', 'स्वास्थ्य सहायक'],
       doctor: ['वेरिफिकेशन के लिए आवेदन', 'अपॉइंटमेंट', 'रिव्यू'],
       lab: ['वेरिफिकेशन के लिए आवेदन', 'टेस्ट के दाम', 'बुकिंग'],
+      pharmacy: ['वेरिफिकेशन के लिए आवेदन', 'दवा के ऑर्डर'],
       admin: ['पेंडिंग वेरिफिकेशन', 'शिकायतें', 'ऑडिट लॉग'],
     },
     account: {
@@ -2149,6 +2173,6 @@ const hi = {
   },
 };
 
-const translations = { en, hi };
+const translations = { en: { ...en, ...pharmacyText.en }, hi: { ...hi, ...pharmacyText.hi } };
 
 export default translations;

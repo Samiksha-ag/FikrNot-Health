@@ -9,7 +9,7 @@ import useAuth from '../hooks/useAuth';
 import useLanguage from '../hooks/useLanguage';
 import useClickOutside from '../hooks/useClickOutside';
 
-// Section links on the home page
+// Section links on the home page (phone menu only; the desktop bar has no room, and the footer has them too)
 const NAV_LINKS = [
   { href: '/#features', key: 'nav.features' },
   { href: '/#how-it-works', key: 'nav.howItWorks' },
@@ -91,7 +91,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = () => setMobileOpen(false);
-  // The assistant is for patients (guests are asked to log in first)
+  // The assistant and medicine orders are for patients (guests are asked to log in first)
   const showAssistant = !user || user.role === 'patient';
 
   const handleLogout = () => {
@@ -125,6 +125,15 @@ export default function Navbar() {
           </Link>
           {showAssistant && (
             <Link
+              to="/medicines"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+            >
+              <Icon name="pill" className="h-4 w-4" />
+              {t('nav.medicines')}
+            </Link>
+          )}
+          {showAssistant && (
+            <Link
               to="/assistant"
               className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
@@ -132,15 +141,6 @@ export default function Navbar() {
               {t('nav.assistant')}
             </Link>
           )}
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition xl:inline-block hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-slate-100"
-            >
-              {t(link.key)}
-            </a>
-          ))}
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -203,6 +203,16 @@ export default function Navbar() {
               <Icon name="flask" className="h-4 w-4" />
               {t('nav.labTests')}
             </Link>
+            {showAssistant && (
+              <Link
+                to="/medicines"
+                onClick={closeMobile}
+                className="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+              >
+                <Icon name="pill" className="h-4 w-4" />
+                {t('nav.medicines')}
+              </Link>
+            )}
             {showAssistant && (
               <Link
                 to="/assistant"

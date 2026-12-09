@@ -42,6 +42,13 @@ const AdminComplaintDetail = lazy(() => import('./pages/admin/AdminComplaintDeta
 const Assistant = lazy(() => import('./pages/Assistant'));
 const Feedback = lazy(() => import('./pages/Feedback'));
 const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
+const AdminPharmacyReview = lazy(() => import('./pages/admin/AdminPharmacyReview'));
+const Medicines = lazy(() => import('./pages/Medicines'));
+const MedicineOrders = lazy(() => import('./pages/MedicineOrders'));
+const MedicineOrder = lazy(() => import('./pages/MedicineOrder'));
+const PharmacyApply = lazy(() => import('./pages/pharmacy/PharmacyApply'));
+const PharmacyStatus = lazy(() => import('./pages/pharmacy/PharmacyStatus'));
+const PharmacyOrders = lazy(() => import('./pages/pharmacy/PharmacyOrders'));
 
 export default function App() {
   return (
@@ -77,6 +84,9 @@ export default function App() {
                   <Route path="/report/:appointmentId" element={<ReportProblem />} />
                   <Route path="/complaints" element={<MyComplaints />} />
                   <Route path="/assistant" element={<Assistant />} />
+                  <Route path="/medicines" element={<Medicines />} />
+                  <Route path="/medicines/orders" element={<MedicineOrders />} />
+                  <Route path="/medicines/orders/:id" element={<MedicineOrder />} />
                 </Route>
   
                 {/* Doctors only */}
@@ -95,11 +105,19 @@ export default function App() {
                   <Route path="/lab/bookings" element={<LabBookings />} />
                 </Route>
   
+                {/* Medical stores only */}
+                <Route element={<ProtectedRoute roles={['pharmacy']} />}>
+                  <Route path="/pharmacy/apply" element={<PharmacyApply />} />
+                  <Route path="/pharmacy/status" element={<PharmacyStatus />} />
+                  <Route path="/pharmacy/orders" element={<PharmacyOrders />} />
+                </Route>
+
                 {/* Admins only */}
                 <Route element={<ProtectedRoute roles={['admin']} />}>
                   <Route path="/admin" element={<AdminDashboard />} />
                   <Route path="/admin/doctors/:id" element={<AdminDoctorReview />} />
                   <Route path="/admin/labs/:id" element={<AdminLabReview />} />
+                  <Route path="/admin/pharmacies/:id" element={<AdminPharmacyReview />} />
                   <Route path="/admin/complaints" element={<AdminComplaints />} />
                   <Route path="/admin/complaints/:id" element={<AdminComplaintDetail />} />
                   <Route path="/admin/feedback" element={<AdminFeedback />} />

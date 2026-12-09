@@ -11,27 +11,29 @@ import { isFullyVerified } from '../utils/verification';
 
 // Icons for each role's quick actions (same order as the translated labels)
 const ACTION_ICONS = {
-  patient: ['mapPin', 'flask', 'calendar', 'sparkles'],
+  patient: ['mapPin', 'flask', 'pill', 'calendar', 'sparkles'],
   doctor: ['fileCheck', 'calendar', 'star'],
   lab: ['fileCheck', 'tag', 'calendar'],
+  pharmacy: ['fileCheck', 'package'],
   admin: ['shieldCheck', 'alert', 'fileCheck'],
 };
 
 // Where each quick action goes (null = not built yet, shows "Coming soon").
-// providerStatus = a doctor's or lab's verification status (null = not applied yet).
+// providerStatus = a doctor's, lab's or store's verification status (null = not applied yet).
 const actionLinks = (role, providerStatus) => {
   const needsToApply = !providerStatus || providerStatus === 'rejected';
   if (role === 'doctor') return [needsToApply ? '/doctor/apply' : '/doctor/status', '/doctor/appointments', '/doctor/reviews'];
   if (role === 'lab') {
     return [needsToApply ? '/lab/apply' : '/lab/status', providerStatus ? '/lab/prices' : null, '/lab/bookings'];
   }
+  if (role === 'pharmacy') return [needsToApply ? '/pharmacy/apply' : '/pharmacy/status', providerStatus ? '/pharmacy/orders' : null];
   if (role === 'admin') return ['/admin', '/admin/complaints', '/admin/audit'];
-  if (role === 'patient') return ['/doctors', '/tests', '/appointments', '/assistant'];
+  if (role === 'patient') return ['/doctors', '/tests', '/medicines', '/appointments', '/assistant'];
   return [null, null, null];
 };
 
 // Roles that need admin verification, and where their own application is loaded from
-const APPLICATION_URL = { doctor: '/doctors/application/me', lab: '/labs/application/me' };
+const APPLICATION_URL = { doctor: '/doctors/application/me', lab: '/labs/application/me', pharmacy: '/pharmacies/application/me' };
 
 const initialsOf = (name = '') =>
   name
@@ -49,7 +51,7 @@ export default function Dashboard() {
   const verified = isFullyVerified(user);
   const actions = t(`dashboard.actions.${role}`);
 
-  // A doctor's or lab's verification status (null = not applied yet)
+  // A doctor's, lab's or store's verification status (null = not applied yet)
   const [providerStatus, setProviderStatus] = useState(null);
   useEffect(() => {
     if (!APPLICATION_URL[role]) return undefined;
@@ -150,7 +152,7 @@ export default function Dashboard() {
             {/* Quick actions (switched on as features are built) */}
             <section>
               <h2 className="mb-3 font-semibold text-slate-900 dark:text-slate-100">{t('dashboard.actions.title')}</h2>
-              <div className={`grid gap-4 ${actions.length > 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+              <div className={`grid gap-4 ${actions.length === 2 || actions.length > 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
                 {actions.map((label, index) =>
                   links[index] ? (
                     <Link

@@ -5,8 +5,8 @@ import { btn, card } from '../ui/styles';
 import useLanguage from '../../hooks/useLanguage';
 
 // "Searching near: your location" + buttons to use GPS or pick a spot on the map.
-// location: the object returned by useSearchLocation()
-export default function LocationBar({ location }) {
+// location: the object returned by useSearchLocation(). label: optional heading (default "Searching near")
+export default function LocationBar({ location, label }) {
   const { t } = useLanguage();
   const { origin, updateOrigin, locate, locating, locationError, picking, setPicking } = location;
 
@@ -17,7 +17,7 @@ export default function LocationBar({ location }) {
           <Icon name="mapPin" className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('search.searchingNear')}</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label || t('search.searchingNear')}</p>
           <p className="font-semibold text-slate-900 dark:text-slate-100">{t(`search.locationSource.${origin.source}`)}</p>
         </div>
         <div className="flex flex-wrap gap-2">

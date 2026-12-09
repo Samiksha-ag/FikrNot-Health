@@ -38,6 +38,18 @@ export const formatLongDate = (value, language) =>
       })
     : '—';
 
+// A moment (e.g. when an order was placed) as "9 Dec, 4:30 pm", in Indian time
+export const formatDateTime = (value, language) =>
+  value
+    ? new Date(value).toLocaleString(language === 'hi' ? 'hi-IN' : 'en-IN', {
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'Asia/Kolkata',
+      })
+    : '—';
+
 // Days in the next `daysAhead` days when a place is open, with the sessions not yet over.
 // e.g. [{ date: '2026-12-08', offset: 0, sessions: ['10:00-13:00'] }, ...]
 export const openDays = (timings, daysAhead) => {
