@@ -49,3 +49,22 @@ const feedbackLimiter = () =>
   });
 export const reviewLimiter = feedbackLimiter();
 export const complaintLimiter = feedbackLimiter();
+
+// AI assistant: Gemini's free tier is shared by every user of the app, so it is limited twice.
+// Per IP (before login is checked) and per patient account (after login).
+export const aiIpLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'The assistant is busy. Please try again in an hour, or use the normal search.' },
+});
+
+export const aiUserLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => `user:${req.user._id}`, // runs after protect, so req.user exists
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'You can ask the assistant 10 times an hour. Please use the normal search for now.' },
+});

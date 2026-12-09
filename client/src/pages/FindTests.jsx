@@ -4,8 +4,7 @@ import api, { getErrorMessage } from '../api/client';
 import ResultsMap from '../components/map/ResultsMap';
 import LocationBar from '../components/search/LocationBar';
 import { FilterSelect, SortToggle, ListMapSwitch } from '../components/search/SearchParts';
-import StatusBadge from '../components/StatusBadge';
-import NablBadge from '../components/NablBadge';
+import { LabCard } from '../components/search/ResultCards';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -14,78 +13,11 @@ import useLanguage from '../hooks/useLanguage';
 import useSearchLocation from '../hooks/useSearchLocation';
 import { RADIUS_OPTIONS, DEFAULT_RADIUS } from '../constants/search';
 import { TEST_CATEGORIES } from '../constants/lab';
-import { hindiNameOf, matchesTest, reportTimeLabel } from '../utils/tests';
-import { todayIST, weekdayOf, sessionsOn, prettySlot } from '../utils/date';
+import { hindiNameOf, matchesTest } from '../utils/tests';
 
 const NO_LABS = []; // one fixed empty list, so the map doesn't re-zoom on every render
 const labPosition = (lab) => [lab.latitude, lab.longitude];
 
-function LabCard({ lab, testId, active, onHover }) {
-  const { t } = useLanguage();
-  const todaySessions = sessionsOn(lab.timings, weekdayOf(todayIST()));
-
-  return (
-    <article
-      onMouseEnter={() => onHover(lab.id)}
-      onFocus={() => onHover(lab.id)}
-      className={`${card} p-5 transition ${active ? 'border-amber-400 ring-2 ring-amber-200' : ''}`}
-    >
-      <div className="flex gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-700">
-          <Icon name="flask" className="h-7 w-7" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-bold text-slate-900">{lab.name}</h3>
-            <StatusBadge status="verified" />
-            {lab.nablAccredited && <NablBadge />}
-          </div>
-          <p className="mt-1 truncate text-sm text-slate-500">{lab.address}</p>
-        </div>
-      </div>
-
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-emerald-50 px-2 py-2">
-          <dt className="text-xs text-emerald-800">{t('tests.price')}</dt>
-          <dd className="text-lg font-bold text-emerald-800">₹{lab.price}</dd>
-        </div>
-        <div className="rounded-xl bg-slate-50 px-2 py-2">
-          <dt className="text-xs text-slate-500">{t('search.distance')}</dt>
-          <dd className="font-bold text-slate-900">{lab.distanceKm} km</dd>
-        </div>
-        <div className="rounded-xl bg-slate-50 px-2 py-2">
-          <dt className="text-xs text-slate-500">{t('tests.report')}</dt>
-          <dd className="font-bold text-slate-900">{reportTimeLabel(lab.reportTimeHours, t)}</dd>
-        </div>
-      </dl>
-
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-        <span className="inline-flex items-center gap-1.5">
-          <Icon name="clock" className="h-4 w-4 text-slate-400" />
-          {todaySessions.length
-            ? t('search.openToday', { times: todaySessions.map(prettySlot).join(', ') })
-            : t('search.closedToday')}
-        </span>
-        {lab.homeCollection && (
-          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
-            <Icon name="mapPin" className="h-4 w-4" />
-            {t('labPrices.homeCollectionShort')}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-4 flex gap-2">
-        <Link to={`/labs/${lab.id}?test=${testId}`} className={`${btn.secondary} ${btn.md} flex-1`}>
-          {t('tests.viewLab')}
-        </Link>
-        <Link to={`/book-lab/${lab.id}?test=${testId}`} className={`${btn.primary} ${btn.md} flex-1`}>
-          <Icon name="calendar" className="h-4 w-4" />
-          {t('tests.book')}
-        </Link>
-      </div>
-    </article>
-  );
-}
 
 // Step 1: choose a test from our catalog
 function TestPicker({ tests, onPick }) {

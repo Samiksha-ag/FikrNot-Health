@@ -37,6 +37,7 @@ const MyComplaints = lazy(() => import('./pages/MyComplaints'));
 const DoctorReviews = lazy(() => import('./pages/doctor/DoctorReviews'));
 const AdminComplaints = lazy(() => import('./pages/admin/AdminComplaints'));
 const AdminComplaintDetail = lazy(() => import('./pages/admin/AdminComplaintDetail'));
+const Assistant = lazy(() => import('./pages/Assistant'));
 
 export default function App() {
   return (
@@ -68,6 +69,7 @@ export default function App() {
                 <Route path="/rate/:appointmentId" element={<RateVisit />} />
                 <Route path="/report/:appointmentId" element={<ReportProblem />} />
                 <Route path="/complaints" element={<MyComplaints />} />
+                <Route path="/assistant" element={<Assistant />} />
               </Route>
 
               {/* Doctors only */}

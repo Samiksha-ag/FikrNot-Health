@@ -11,7 +11,7 @@ import { isFullyVerified } from '../utils/verification';
 
 // Icons for each role's quick actions (same order as the translated labels)
 const ACTION_ICONS = {
-  patient: ['mapPin', 'flask', 'calendar'],
+  patient: ['mapPin', 'flask', 'calendar', 'sparkles'],
   doctor: ['fileCheck', 'calendar', 'star'],
   lab: ['fileCheck', 'tag', 'calendar'],
   admin: ['shieldCheck', 'alert', 'fileCheck'],
@@ -26,7 +26,7 @@ const actionLinks = (role, providerStatus) => {
     return [needsToApply ? '/lab/apply' : '/lab/status', providerStatus ? '/lab/prices' : null, '/lab/bookings'];
   }
   if (role === 'admin') return ['/admin', '/admin/complaints', '/admin/audit'];
-  if (role === 'patient') return ['/doctors', '/tests', '/appointments'];
+  if (role === 'patient') return ['/doctors', '/tests', '/appointments', '/assistant'];
   return [null, null, null];
 };
 
@@ -150,7 +150,7 @@ export default function Dashboard() {
             {/* Quick actions (switched on as features are built) */}
             <section>
               <h2 className="mb-3 font-semibold text-slate-900">{t('dashboard.actions.title')}</h2>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className={`grid gap-4 ${actions.length > 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
                 {actions.map((label, index) =>
                   links[index] ? (
                     <Link
