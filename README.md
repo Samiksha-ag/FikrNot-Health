@@ -209,7 +209,7 @@ Being honest about what this demo does not do yet:
 | Area | Today | Why |
 |---|---|---|
 | Providers | Only sample **Demo** doctors and labs are listed. No real doctor has been verified yet | Real doctors must apply and pass the admin checks; no data is scraped |
-| Mobile OTP | Shown on screen in a "Demo" box, not sent by SMS | Indian SMS needs TRAI DLT registration (a registered business). Email codes are really sent (Brevo) |
+| Mobile OTP | Shown on screen in a "Demo" box, not sent by SMS | Indian SMS needs TRAI DLT registration (a registered business). Firebase phone sign-in avoids DLT but needs a paid billing plan (about ₹6 per SMS in India), which a free demo should not take on. Email codes are really sent (Brevo) |
 | Forgot password | Works only for accounts with a verified email | Reset by SMS comes with real SMS delivery |
 | Verification | Admins check documents and the NMC register by hand | No public NMC API; Aadhaar e-KYC needs licensed access |
 | Danger-sign list | A first version, not yet reviewed by a doctor | Must be signed off by practising doctors before real use |
@@ -221,7 +221,7 @@ Being honest about what this demo does not do yet:
 ## Future scope
 
 - Real Aadhaar offline e-KYC and an automatic NMC registry check
-- SMS OTP through a DLT-registered provider (TRAI rules), and WhatsApp / missed-call booking
+- Real SMS OTP: Firebase phone sign-in for a quick start, then a DLT-registered Indian gateway (e.g. MSG91, about ₹0.2 per SMS) at scale. With a gateway, only `sendSms` in `server/src/services/notify.js` changes. Also WhatsApp / missed-call booking
 - Online payments
 - Hindi voice input for the assistant
 - Doctor home visits (with SOS and live location), a medical store directory and an ambulance network
