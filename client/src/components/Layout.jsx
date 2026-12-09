@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 import EmergencyBar from './EmergencyBar';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import FloatingAssistant from './FloatingAssistant';
 import Spinner from './ui/Spinner';
 
 // Shared frame for every page.
@@ -24,6 +25,7 @@ export default function Layout() {
         </Suspense>
       </main>
       <Footer />
+      <FloatingAssistant />
     </div>
   );
 }
