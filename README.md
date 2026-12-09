@@ -48,7 +48,9 @@ Private documents are stored on Cloudinary as private files. Admins see them onl
 
 **3. Fair ratings.** A patient can rate only a **completed** visit, once, within 30 days. They rate behaviour, waiting time, explanation and fee fairness, **not "was I cured"**. Serious problems go to admins as private complaints, not public reviews.
 
-**4. Demo data is never called "verified".** The sample doctors and labs on the live site carry a **Demo** badge *instead of* the Verified badge. Search results that include them say so, and their profiles state clearly that they are not real. No real doctor's data is scraped or imported.
+**4. Safe account recovery.** "Forgot password" emails a 6-digit code, only to an email the person has already verified. The code is stored as a keyed hash, works for 10 minutes and allows 5 guesses. The form gives the same answer whether or not an account exists. After a reset, every older login session stops working.
+
+**5. Demo data is never called "verified".** The sample doctors and labs on the live site carry a **Demo** badge *instead of* the Verified badge. Search results that include them say so, and their profiles state clearly that they are not real. No real doctor's data is scraped or imported.
 
 ## AI assistant (follows India's Telemedicine Practice Guidelines 2020)
 
@@ -169,7 +171,7 @@ npm run dev                 # http://localhost:5173
 | `CLIENT_URL` | Frontend URL allowed by CORS |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Document and photo uploads |
 | `AI_API_KEY`, `AI_MODEL` | Google Gemini key from Google AI Studio, and model name (optional) |
-| `SMS_PROVIDER`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM` | OTP delivery (`demo` shows the code on screen) |
+| `SMS_PROVIDER`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM` | OTP delivery (`demo` shows verification codes on screen). Password reset codes are only ever emailed, so set `EMAIL_PROVIDER=brevo` for "Forgot password" to work |
 | `DEMO_LOGIN` | `on` shows the one-click demo buttons (demo data from `seed-demo`), `off` hides them |
 
 | Client (`client/.env`) | |

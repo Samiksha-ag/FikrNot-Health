@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
 import Verify from './pages/Verify';
 import NotFound from './pages/NotFound';
@@ -54,6 +55,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/doctors" element={<FindDoctors />} />
                 <Route path="/doctors/:id" element={<DoctorProfile />} />
                 <Route path="/tests" element={<FindTests />} />

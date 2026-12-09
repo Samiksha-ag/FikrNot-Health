@@ -9,6 +9,16 @@ export const authLimiter = rateLimit({
   message: { message: 'Too many attempts. Please wait 15 minutes and try again.' },
 });
 
+// Forgot / reset password: 20 per IP every 15 minutes (many mobile users share one IP), on top
+// of the per-account limits in the controller: 1 code a minute, 5 a day, 5 guesses per code
+export const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { message: 'Too many attempts. Please wait 15 minutes and try again.' },
+});
+
 // One-click demo login: each patient demo creates a temporary account, so keep it modest
 export const demoLoginLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,

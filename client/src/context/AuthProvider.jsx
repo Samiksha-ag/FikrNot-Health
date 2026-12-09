@@ -48,6 +48,12 @@ export default function AuthProvider({ children }) {
     return saveSession(data);
   }, []);
 
+  // Forgot password: the code from the email + a new password. Logs the person in.
+  const resetPassword = useCallback(async (identifier, code, newPassword) => {
+    const { data } = await api.post('/auth/password/reset', { identifier, code, newPassword });
+    return saveSession(data);
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
@@ -57,8 +63,8 @@ export default function AuthProvider({ children }) {
   const updateUser = useCallback((freshUser) => setUser(freshUser), []);
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, demoLogin, logout, updateUser }),
-    [user, loading, login, signup, demoLogin, logout, updateUser]
+    () => ({ user, loading, login, signup, demoLogin, resetPassword, logout, updateUser }),
+    [user, loading, login, signup, demoLogin, resetPassword, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

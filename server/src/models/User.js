@@ -34,6 +34,8 @@ const userSchema = new mongoose.Schema(
 
     // Never returned in queries unless explicitly asked for with .select('+passwordHash')
     passwordHash: { type: String, required: true, select: false },
+    // Set when the password is reset: login tokens made before this time stop working
+    passwordChangedAt: Date,
     role: { type: String, enum: ROLES, default: 'patient' },
     preferredLanguage: { type: String, enum: LANGUAGES, default: 'en' },
 

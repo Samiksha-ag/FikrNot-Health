@@ -1,26 +1,21 @@
-import crypto from 'node:crypto';
 import { Otp, User } from '../models/index.js';
 import { sendSms, sendEmail, isDemoChannel } from '../services/notify.js';
 import { maskPhone, maskEmail } from '../utils/mask.js';
-
-const CODE_TTL_MS = 10 * 60 * 1000; // a code works for 10 minutes
-const RESEND_AFTER_MS = 60 * 1000; // wait 1 minute before asking again
-const MAX_ATTEMPTS = 5; // wrong guesses allowed per code
-const MAX_SENDS_PER_DAY = 5; // codes per channel per 24 hours
-const DAY_MS = 24 * 60 * 60 * 1000;
+import {
+  CODE_TTL_MS,
+  RESEND_AFTER_MS,
+  MAX_ATTEMPTS,
+  MAX_SENDS_PER_DAY,
+  DAY_MS,
+  newCode,
+  hashCode as hashScoped,
+  sameHash,
+} from '../utils/codes.js';
 
 const VERIFIED_FIELD = { phone: 'phoneVerified', email: 'emailVerified' };
 
-// Keyed hash (HMAC): even with a copy of the database, codes can't be read back
-const hashCode = (userId, channel, code) =>
-  crypto
-    .createHmac('sha256', process.env.JWT_SECRET)
-    .update(`${userId}:${channel}:${code}`)
-    .digest('hex');
-
-// Constant-time comparison so response timing doesn't leak how close a guess was
-const sameHash = (a, b) =>
-  a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+// Hash input stays "userId:channel:code", so codes sent before this change still work
+const hashCode = (userId, channel, code) => hashScoped(`${userId}:${channel}`, code);
 
 // POST /api/auth/otp/send   body: { channel: 'phone' | 'email' }
 export const sendOtp = async (req, res) => {
@@ -58,8 +53,7 @@ export const sendOtp = async (req, res) => {
     otp = new Otp({ user: user._id, channel, windowStartedAt: new Date(now), sendCount: 0 });
   }
 
-  // 6-digit code from a cryptographically secure random source
-  const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  const code = newCode();
   const text = `Your FikrNot verification code is ${code}. It expires in 10 minutes. Do not share it with anyone.`;
 
   // Send first; only save if sending worked (so a failed send doesn't start the resend timer)

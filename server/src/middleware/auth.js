@@ -24,10 +24,18 @@ export const protect = async (req, res, next) => {
   if (!user) {
     return res.status(401).json({ message: 'Account not found, please log in again' });
   }
+  if (issuedBeforePasswordChange(payload, user)) {
+    return res.status(401).json({ message: 'Your password was changed, please log in again' });
+  }
 
   req.user = user;
   next();
 };
+
+// After a password reset, tokens made earlier (e.g. on a lost phone) must stop working.
+// JWT "iat" (issued at) is in seconds; passwordChangedAt is a whole second (see passwordController).
+const issuedBeforePasswordChange = (payload, user) =>
+  Boolean(user.passwordChangedAt && payload.iat * 1000 < user.passwordChangedAt.getTime());
 
 // requireVerified: block actions until the user has verified the given channels.
 // Example: router.post('/book', protect, requireVerified('phone'), handler)
@@ -64,8 +72,9 @@ export const optionalAuth = async (req, res, next) => {
   const [scheme, token] = (req.headers.authorization || '').split(' ');
   if (scheme === 'Bearer' && token) {
     try {
-      const user = await User.findById(verifyToken(token).id);
-      if (user) req.user = user;
+      const payload = verifyToken(token);
+      const user = await User.findById(payload.id);
+      if (user && !issuedBeforePasswordChange(payload, user)) req.user = user;
     } catch {
       // expired or invalid token: treat as a guest
     }

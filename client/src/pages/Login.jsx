@@ -79,6 +79,15 @@ export default function Login() {
             error={errors.password}
             required
           />
+          <div className="-mt-2 text-right">
+            <Link
+              to="/forgot-password"
+              state={{ identifier: form.identifier }}
+              className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              {t('auth.login.forgot')}
+            </Link>
+          </div>
 
           <Alert>{message}</Alert>
 

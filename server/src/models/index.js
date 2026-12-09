@@ -13,3 +13,4 @@ export { default as Complaint } from './Complaint.js';
 export { default as AuditLog } from './AuditLog.js';
 export { default as Otp } from './Otp.js';
 export { default as Feedback } from './Feedback.js';
+export { default as PasswordReset } from './PasswordReset.js';

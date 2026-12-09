@@ -147,6 +147,8 @@ When done, click **Exit demo**.
 | 8.3 | Log out, then log in again with the same number and password. | Login works. | ☐ Pass ☐ Fail | |
 | 8.4 | Find a doctor and try to book them. | A message says "This is a demo doctor", with a **Try as demo patient** button. Real accounts cannot book sample doctors, which is intended. | ☐ Pass ☐ Fail | |
 | 8.5 | Try logging in with a wrong password. | A clear error appears. It does not reveal whether the account exists. | ☐ Pass ☐ Fail | |
+| 8.6 | Sign up a second Patient account with another made-up mobile number and **your real email**, and verify the email when asked. Log out, click **Forgot password?** on the login page, and enter that mobile number. | A 6-digit code arrives in your email (check spam). The code is **not** shown on screen. | ☐ Pass ☐ Fail | |
+| 8.7 | Enter the code and a new password. | You are logged in. Logging in with the old password no longer works; the new one does. | ☐ Pass ☐ Fail | |
 
 ## 9. Feedback form
 
