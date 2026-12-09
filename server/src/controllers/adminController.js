@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { DoctorProfile, Clinic, Lab, AuditLog, Complaint, Feedback } from '../models/index.js';
+import { DoctorProfile, Clinic, Lab, Pharmacy, AuditLog, Complaint, Feedback } from '../models/index.js';
 import { historyFor } from '../utils/audit.js';
 import { providerNames } from '../utils/names.js';
 import { countComplaints } from './complaintController.js';
@@ -16,7 +16,7 @@ import { demoScope, demoPatientScope } from '../services/demo.js';
 const REVERIFY_AFTER_DAYS = 365;
 const PHOTO_NEAR_PIN_METRES = 300;
 
-// Which actions are allowed from which status, and where they lead (same for doctors and labs)
+// Which actions are allowed from which status, and where they lead (same for doctors, labs and stores)
 const TRANSITIONS = {
   approve: { from: ['pending'], to: 'verified' },
   reject: { from: ['pending'], to: 'rejected' },
@@ -87,13 +87,14 @@ const changeStatus = async ({ Model, targetType, id, action, reason, admin }) =>
 // GET /api/admin/stats
 export const getStats = async (req, res) => {
   const scope = demoScope(req.user);
-  const [doctors, labs, complaints, newFeedback] = await Promise.all([
+  const [doctors, labs, pharmacies, complaints, newFeedback] = await Promise.all([
     countByStatus(DoctorProfile, scope),
     countByStatus(Lab, scope),
+    countByStatus(Pharmacy, scope),
     countComplaints(await demoPatientScope(req.user)),
     countNewFeedback(await demoPatientScope(req.user, 'user')),
   ]);
-  res.json({ doctors, labs, complaints, feedback: { new: newFeedback } });
+  res.json({ doctors, labs, pharmacies, complaints, feedback: { new: newFeedback } });
 };
 
 // ===================== Doctors =====================
@@ -267,6 +268,86 @@ export const updateLabStatus = async (req, res) => {
   res.json(result);
 };
 
+// ===================== Medical stores =====================
+
+// GET /api/admin/pharmacies?status=pending
+export const listPharmacies = async (req, res) => {
+  const status = statusFromQuery(req.query.status);
+  const stores = await Pharmacy.find({ verificationStatus: status, ...demoScope(req.user) })
+    .sort({ submittedAt: status === 'pending' ? 1 : -1 })
+    .limit(100)
+    .populate('user', USER_FIELDS)
+    .lean();
+
+  res.json({
+    status,
+    pharmacies: stores.map((store) => ({
+      id: store._id,
+      user: store.user,
+      name: store.name,
+      address: store.address,
+      drugLicenceNumber: store.drugLicenceNumber,
+      pharmacistName: store.pharmacistName,
+      pharmacyCouncil: store.pharmacyCouncil,
+      verificationStatus: store.verificationStatus,
+      submittedAt: store.submittedAt,
+      verifiedAt: store.verifiedAt,
+    })),
+  });
+};
+
+// GET /api/admin/pharmacies/:id
+export const getPharmacyDetail = async (req, res) => {
+  const store = await Pharmacy.findOne({ _id: req.params.id, ...demoScope(req.user) }).populate('user', USER_FIELDS).lean();
+  if (!store) return res.status(404).json({ message: 'Application not found' });
+  const [pinLng, pinLat] = store.location.coordinates;
+
+  res.json({
+    pharmacy: {
+      id: store._id,
+      user: store.user,
+      name: store.name,
+      address: store.address,
+      latitude: pinLat,
+      longitude: pinLng,
+      timings: store.timings,
+      deliveryRadiusKm: store.deliveryRadiusKm,
+      drugLicenceNumber: store.drugLicenceNumber,
+      pharmacistName: store.pharmacistName,
+      pharmacistRegistrationNumber: store.pharmacistRegistrationNumber,
+      pharmacyCouncil: store.pharmacyCouncil,
+      verificationStatus: store.verificationStatus,
+      rejectionReason: store.rejectionReason,
+      suspensionReason: store.suspensionReason,
+      submittedAt: store.submittedAt,
+      verifiedAt: store.verifiedAt,
+      reVerifyBy: store.reVerifyBy,
+      // Short-lived signed links for the private documents
+      documents: {
+        drugLicence: viewUrl(store.documents?.drugLicence),
+        pharmacistCertificate: viewUrl(store.documents?.pharmacistCertificate),
+        addressProof: viewUrl(store.documents?.addressProof),
+        linksExpireInMinutes: SIGNED_LINK_MINUTES,
+      },
+      photos: photosWithDistance(store.photos, pinLat, pinLng),
+    },
+    history: await historyFor('Pharmacy', store._id, await demoPatientScope(req.user, 'admin')),
+  });
+};
+
+// PATCH /api/admin/pharmacies/:id/status   body: { action, reason }
+export const updatePharmacyStatus = async (req, res) => {
+  const result = await changeStatus({
+    Model: Pharmacy,
+    targetType: 'Pharmacy',
+    id: req.params.id,
+    action: req.body.action,
+    reason: req.body.reason,
+    admin: req.user,
+  });
+  res.json(result);
+};
+
 // ===================== Audit log =====================
 
 // GET /api/admin/audit-logs
@@ -279,7 +360,7 @@ export const listAuditLogs = async (req, res) => {
     .select('targetType target')
     .lean();
   const nameById = await providerNames([
-    ...logs.filter((l) => ['DoctorProfile', 'Lab'].includes(l.targetType)).map((l) => ({ type: l.targetType, id: l.targetId })),
+    ...logs.filter((l) => ['DoctorProfile', 'Lab', 'Pharmacy'].includes(l.targetType)).map((l) => ({ type: l.targetType, id: l.targetId })),
     ...complaints.map((c) => ({ type: c.targetType, id: c.target })),
   ]);
   complaints.forEach((c) => {

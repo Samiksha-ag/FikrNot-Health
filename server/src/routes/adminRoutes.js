@@ -8,6 +8,9 @@ import {
   listLabs,
   getLabDetail,
   updateLabStatus,
+  listPharmacies,
+  getPharmacyDetail,
+  updatePharmacyStatus,
 } from '../controllers/adminController.js';
 import { listComplaints, getComplaintDetail, closeComplaint } from '../controllers/complaintController.js';
 import { idParamRule, statusChangeRules } from '../validators/adminValidators.js';
@@ -29,6 +32,9 @@ router.patch('/doctors/:id/status', statusChangeRules, validate, updateDoctorSta
 router.get('/labs', listLabs);
 router.get('/labs/:id', idParamRule, validate, getLabDetail);
 router.patch('/labs/:id/status', statusChangeRules, validate, updateLabStatus);
+router.get('/pharmacies', listPharmacies);
+router.get('/pharmacies/:id', idParamRule, validate, getPharmacyDetail);
+router.patch('/pharmacies/:id/status', statusChangeRules, validate, updatePharmacyStatus);
 router.get('/complaints', listComplaints);
 router.get('/complaints/:id', idParamRule, validate, getComplaintDetail);
 router.patch('/complaints/:id', closeComplaintRules, validate, closeComplaint);

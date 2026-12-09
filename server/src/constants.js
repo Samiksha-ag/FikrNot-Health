@@ -1,7 +1,7 @@
 // Shared lists used by models, validators and (later) the AI assistant.
 // Keeping them in one place means the database and the AI can never disagree.
 
-export const ROLES = ['patient', 'doctor', 'lab', 'admin'];
+export const ROLES = ['patient', 'doctor', 'lab', 'pharmacy', 'admin'];
 
 export const LANGUAGES = ['en', 'hi'];
 
@@ -129,7 +129,7 @@ export const AUDIT_ACTIONS = [
   'unfeature_feedback',
 ];
 
-export const AUDIT_TARGET_TYPES = ['DoctorProfile', 'Lab', 'Complaint', 'User', 'Feedback'];
+export const AUDIT_TARGET_TYPES = ['DoctorProfile', 'Lab', 'Pharmacy', 'Complaint', 'User', 'Feedback'];
 
 export const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -158,3 +158,38 @@ export const MAX_ACTIVE_BOOKINGS = 3; // requested/accepted visits a patient can
 // Search
 export const SEARCH_RADIUS_KM = [2, 5, 10, 25, 50];
 export const MAX_SEARCH_RESULTS = 50;
+
+// ---------- Medicine delivery from verified medical stores (pilot) ----------
+// The patient uploads a prescription, nearby verified stores send quotes, and the patient picks
+// one ("Best price" is shown on the cheapest). Cash on delivery. No AI is used anywhere here.
+
+// How far a store delivers (km). Each store picks one when it applies.
+export const DELIVERY_RADIUS_KM = [1, 2, 3, 5, 8, 10];
+// An order request goes to at most this many of the nearest stores that deliver to the patient
+export const MAX_STORES_PER_ORDER = 5;
+// Open orders a patient can have at once (stops spam)
+export const MAX_ACTIVE_ORDERS = 2;
+
+// requested: waiting for quotes / for the patient to pick one
+// confirmed: the patient picked a store  ->  packed  ->  out_for_delivery  ->  delivered
+// cancelled: by the patient (only until packed), by the store (with a reason) or by the system
+//            (no store was picked within ORDER_REQUEST_HOURS)
+export const ORDER_STATUS = ['requested', 'confirmed', 'packed', 'out_for_delivery', 'delivered', 'cancelled'];
+export const ACTIVE_ORDER_STATUS = ['requested', 'confirmed', 'packed', 'out_for_delivery'];
+export const PATIENT_CAN_CANCEL = ['requested', 'confirmed'];
+export const ORDER_REQUEST_HOURS = 48;
+
+// Each store's answer to a request
+export const QUOTE_STATUS = ['waiting', 'quoted', 'declined'];
+// Why a store says no. Ids only; the text lives in the client translations.
+export const DECLINE_REASONS = [
+  'unclear_prescription', // cannot read it, or details are missing
+  'invalid_prescription', // not signed / expired / not from a registered doctor
+  'restricted_medicine', // Schedule X or narcotic (NDPS) medicine: never sold through FikrNot
+  'not_in_stock',
+  'other',
+];
+
+// Privacy: the prescription photo is deleted this many days after delivery
+// (at once when an order is cancelled)
+export const PRESCRIPTION_KEEP_DAYS = 7;

@@ -16,6 +16,9 @@ import complaintRoutes from './routes/complaintRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import feedbackRoutes from './routes/feedbackRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
+import pharmacyRoutes from './routes/pharmacyRoutes.js';
+import medicineOrderRoutes from './routes/medicineOrderRoutes.js';
+import { startMedicineOrderCleanup } from './services/medicineOrders.js';
 import { multerMessage } from './middleware/upload.js';
 
 // Load variables from server/.env into process.env
@@ -67,6 +70,8 @@ app.use('/api/complaints', complaintRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/pharmacies', pharmacyRoutes);
+app.use('/api/medicine-orders', medicineOrderRoutes);
 
 // Unknown routes
 app.use((req, res) => {
@@ -106,6 +111,8 @@ app.use((err, req, res, next) => {
 // Connect to the database first, then start accepting requests
 const startServer = async () => {
   await connectDB();
+  // Close old medicine requests and delete prescription photos whose time is up (then every hour)
+  startMedicineOrderCleanup();
   app.listen(PORT, () => {
     console.log(`FikrNot API running on http://localhost:${PORT}`);
   });

@@ -5,7 +5,7 @@ import { normalizePhone, isValidPhone } from '../utils/phone.js';
 
 // Roles a person can pick at signup. 'admin' is deliberately NOT here:
 // admins are created only by a server-side script.
-const SIGNUP_ROLES = ['patient', 'doctor', 'lab'];
+const SIGNUP_ROLES = ['patient', 'doctor', 'lab', 'pharmacy'];
 
 export const signupRules = [
   body('name')
@@ -16,7 +16,7 @@ export const signupRules = [
   body('role')
     .optional()
     .isIn(SIGNUP_ROLES)
-    .withMessage('Role must be patient, doctor or lab'),
+    .withMessage('Role must be patient, doctor, lab or pharmacy'),
 
   // Mobile number: required for everyone, cleaned to 10 digits
   body('phone')
@@ -24,12 +24,12 @@ export const signupRules = [
     .custom(isValidPhone)
     .withMessage('Enter a valid 10-digit mobile number'),
 
-  // Email: required for doctors and labs...
+  // Email: required for doctors, labs and medical stores...
   // (Two separate chains, because .optional() switches off a whole chain)
   body('email').custom((value, { req }) => {
     const role = req.body.role || 'patient';
     if (role !== 'patient' && !String(value ?? '').trim()) {
-      throw new Error('Email is required for doctors and labs');
+      throw new Error('Email is required for doctors, labs and medical stores');
     }
     return true;
   }),

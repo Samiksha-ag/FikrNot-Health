@@ -45,3 +45,14 @@ export const labApplicationUpload = upload.fields([
   { name: 'addressProof', maxCount: 1 },
   { name: 'labPhotos', maxCount: 4 },
 ]);
+
+// The files a medical store sends with its application
+export const pharmacyApplicationUpload = upload.fields([
+  { name: 'drugLicence', maxCount: 1 },
+  { name: 'pharmacistCertificate', maxCount: 1 },
+  { name: 'addressProof', maxCount: 1 },
+  { name: 'storePhotos', maxCount: 4 },
+]);
+
+// One prescription photo with a medicine order
+export const prescriptionUpload = upload.single('prescription');

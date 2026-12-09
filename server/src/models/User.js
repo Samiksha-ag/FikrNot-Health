@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema(
       match: [/^[6-9]\d{9}$/, 'Invalid mobile number'],
     },
 
-    // Optional for patients, required for doctors / labs / admins
+    // Optional for patients, required for doctors / labs / medical stores / admins
     email: {
       type: String,
       lowercase: true,
@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema(
         function () {
           return this.role !== 'patient';
         },
-        'Email is required for doctors, labs and admins',
+        'Email is required for doctors, labs, medical stores and admins',
       ],
     },
 

@@ -10,7 +10,8 @@
 //   a pending application to review. These are topped up when someone logs in.
 import crypto from 'node:crypto';
 import bcrypt from 'bcrypt';
-import { User, DoctorProfile, Lab, LabTestPrice, Appointment, Review, Complaint, Feedback, Otp } from '../models/index.js';
+import { User, DoctorProfile, Lab, LabTestPrice, Appointment, Review, Complaint, Feedback, Otp, MedicineOrder } from '../models/index.js';
+import { deletePrescription } from './medicineOrders.js';
 import { refreshDoctorRating } from '../utils/rating.js';
 import { todayIST, addDays, toDate, weekdayOf } from '../utils/date.js';
 
@@ -71,10 +72,14 @@ export const cleanupExpiredDemoPatients = async () => {
   if (!ids.length) return 0;
 
   const reviewedDoctors = await Review.distinct('doctor', { patient: { $in: ids } });
+  // Their prescription photos first (private files on Cloudinary), then the orders
+  const orders = await MedicineOrder.find({ patient: { $in: ids } }).select('prescription prescriptionDeleted prescriptionIsSample').lean();
+  for (const order of orders) await deletePrescription(order);
   await Promise.all([
     Review.deleteMany({ patient: { $in: ids } }),
     Complaint.deleteMany({ patient: { $in: ids } }),
     Appointment.deleteMany({ patient: { $in: ids } }),
+    MedicineOrder.deleteMany({ patient: { $in: ids } }),
     Feedback.deleteMany({ user: { $in: ids } }),
     Otp.deleteMany({ user: { $in: ids } }),
   ]);
