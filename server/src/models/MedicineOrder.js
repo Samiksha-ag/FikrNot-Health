@@ -60,6 +60,13 @@ const medicineOrderSchema = new mongoose.Schema(
     confirmedAt: Date,
     packedAt: Date,
     outForDeliveryAt: Date,
+    // Filled in when the store sends the order out: who brings it and roughly when.
+    // The patient sees the number only while the order is on the way.
+    deliveryPerson: {
+      name: { type: String, trim: true, maxlength: 60 },
+      phone: { type: String, match: [/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'] },
+    },
+    expectedBy: Date,
     deliveredAt: Date,
     cancelledAt: Date,
     cancelledBy: { type: String, enum: ['patient', 'pharmacy', 'system'] },

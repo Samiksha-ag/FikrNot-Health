@@ -1,6 +1,7 @@
 import { body, param, query } from 'express-validator';
 import { timingsRule, parseJsonList } from './doctorValidators.js';
-import { DELIVERY_RADIUS_KM, DECLINE_REASONS, RED_FLAGS } from '../constants.js';
+import { DELIVERY_RADIUS_KM, DECLINE_REASONS, RED_FLAGS, DELIVERY_ETA_MINUTES } from '../constants.js';
+import { normalizePhone, isValidPhone } from '../utils/phone.js';
 
 const fileRequired = (field, message) =>
   body(field).custom((_, { req }) => {
@@ -141,4 +142,21 @@ export const storeStatusRules = [
     if (req.body.action === 'cancel' && !String(reason ?? '').trim()) throw new Error('Please tell the patient why');
     return true;
   }),
+  // Out for delivery: who is bringing the order, their mobile number, and roughly when
+  body('deliveryPersonName')
+    .if(body('action').equals('out_for_delivery'))
+    .isString()
+    .trim()
+    .isLength({ min: 2, max: 60 })
+    .withMessage('Enter the delivery person’s name'),
+  body('deliveryPersonPhone')
+    .if(body('action').equals('out_for_delivery'))
+    .customSanitizer((value) => normalizePhone(value ?? ''))
+    .custom(isValidPhone)
+    .withMessage('Enter a valid 10-digit mobile number for the delivery person'),
+  body('etaMinutes')
+    .if(body('action').equals('out_for_delivery'))
+    .isIn(DELIVERY_ETA_MINUTES.map(String))
+    .withMessage('Choose when the order will reach')
+    .toInt(),
 ];

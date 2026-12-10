@@ -193,3 +193,5 @@ export const DECLINE_REASONS = [
 // Privacy: the prescription photo is deleted this many days after delivery
 // (at once when an order is cancelled)
 export const PRESCRIPTION_KEEP_DAYS = 7;
+// "Reaches in about ..." choices when a store sends an order out for delivery (minutes)
+export const DELIVERY_ETA_MINUTES = [15, 30, 45, 60, 90, 120, 180];

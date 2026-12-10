@@ -46,6 +46,12 @@ const quoteView = (q, bestId) => ({
   bestPrice: Boolean(bestId) && String(q.pharmacy?._id) === bestId,
 });
 
+// Who is bringing the order and roughly when: only while it is on the way
+const deliveryView = (order) =>
+  order.status === 'out_for_delivery' && order.deliveryPerson?.phone
+    ? { personName: order.deliveryPerson.name, personPhone: order.deliveryPerson.phone, expectedBy: order.expectedBy }
+    : undefined;
+
 const timeline = (order) => ({
   createdAt: order.createdAt,
   confirmedAt: order.confirmedAt,
@@ -70,6 +76,7 @@ const patientView = (order, { withPrescription = false } = {}) => {
     canCancel: PATIENT_CAN_CANCEL.includes(order.status),
     prescriptionDeleted: order.prescriptionDeleted,
     prescriptionIsSample: order.prescriptionIsSample,
+    delivery: deliveryView(order),
     ...(withPrescription && {
       prescriptionUrl: order.prescriptionDeleted ? null : viewUrl(order.prescription),
       linkExpiresInMinutes: SIGNED_LINK_MINUTES,
@@ -125,6 +132,7 @@ const storeView = (order, storeId, { withPrescription = false } = {}) => {
       phone: shareContact ? order.patient?.phone : undefined,
     },
     deliveryAddress: shareContact ? order.deliveryAddress : undefined,
+    delivery: isChosen(order, storeId) ? deliveryView(order) : undefined,
     prescriptionIsSample: order.prescriptionIsSample,
     ...(withPrescription && {
       prescriptionUrl: storeCanSeePrescription(order, myQuote, storeId) ? viewUrl(order.prescription) : null,
@@ -357,6 +365,11 @@ export const updateStoreOrder = async (req, res) => {
   const update = { [step.set]: now, status: action === 'cancel' ? 'cancelled' : action };
   if (action === 'cancel') Object.assign(update, { cancelledBy: 'pharmacy', cancelReason: reason.trim() });
   if (action === 'delivered') update.prescriptionDeleteAt = prescriptionDeleteAfterDelivery();
+  if (action === 'out_for_delivery') {
+    const { deliveryPersonName, deliveryPersonPhone, etaMinutes } = req.body; // checked by storeStatusRules
+    update.deliveryPerson = { name: deliveryPersonName, phone: deliveryPersonPhone };
+    update.expectedBy = new Date(now.getTime() + etaMinutes * 60 * 1000);
+  }
 
   const order = await MedicineOrder.findOneAndUpdate(
     { _id: req.params.id, chosenPharmacy: store._id, status: { $in: step.from } },
