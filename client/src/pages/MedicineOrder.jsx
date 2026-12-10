@@ -5,14 +5,13 @@ import TextAreaField from '../components/TextAreaField';
 import DemoBadge from '../components/DemoBadge';
 import StatusBadge from '../components/StatusBadge';
 import { OrderBadge, OrderTimeline, PrescriptionView } from '../components/orders/OrderParts';
-import { patientBadge } from '../utils/orders';
-import { rupees, deliveryTimeLabel } from '../utils/orders';
+import { rupees, deliveryTimeLabel, patientBadge } from '../utils/orders';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
 import { btn, card } from '../components/ui/styles';
 import useLanguage from '../hooks/useLanguage';
-import { formatDateTime } from '../utils/date';
+import { formatDateTime, formatTime } from '../utils/date';
 import { ACTIVE_ORDER_STATUS } from '../constants/pharmacy';
 import { EMERGENCY_NUMBER } from '../constants/safety';
 
@@ -34,6 +33,29 @@ const sortQuotes = (quotes) =>
       (a.total ?? 0) - (b.total ?? 0) ||
       a.distanceKm - b.distanceKm
   );
+
+// On the way: who is bringing the order, a big Call button, and roughly when it reaches.
+// The page refreshes every 20 seconds, so this updates by itself.
+function OnTheWay({ delivery }) {
+  const { t, language } = useLanguage();
+  const minutesLeft = Math.round((new Date(delivery.expectedBy).getTime() - Date.now()) / 60000);
+  return (
+    <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4" data-on-the-way>
+      <p className="flex items-center gap-2 font-semibold text-emerald-900 dark:text-emerald-200">
+        <Icon name="truck" className="h-5 w-5" />
+        {t('medicines.order.onTheWay.expected', { time: formatTime(delivery.expectedBy, language) })}
+      </p>
+      <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-300">
+        {minutesLeft > 0 ? t('medicines.order.onTheWay.left', { count: minutesLeft }) : t('medicines.order.onTheWay.late')}
+      </p>
+      <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">{t('medicines.order.onTheWay.bringing', { name: delivery.personName })}</p>
+      <a href={`tel:+91${delivery.personPhone}`} className={`${btn.primary} ${btn.md} mt-3 w-full sm:w-auto`} data-call-rider>
+        <Icon name="phone" className="h-4 w-4" />
+        {t('medicines.order.onTheWay.call', { phone: delivery.personPhone })}
+      </a>
+    </div>
+  );
+}
 
 function StoreName({ store, distanceKm }) {
   const { t } = useLanguage();
@@ -278,6 +300,7 @@ export default function MedicineOrder() {
           {chosen && order.status !== 'cancelled' && (
             <section className={`${card} space-y-5 p-5 sm:p-6`}>
               <OrderTimeline order={order} />
+              {order.delivery && <OnTheWay delivery={order.delivery} />}
               <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                 <StoreName store={chosen.pharmacy} distanceKm={chosen.distanceKm} />
                 <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">

@@ -7,6 +7,8 @@ export const DELIVERY_RADIUS_KM = [1, 2, 3, 5, 8, 10];
 
 // Delivery time choices a store can quote (minutes)
 export const DELIVERY_MINUTES = [30, 45, 60, 90, 120, 180, 240, 360, 720, 1440];
+// "Reaches in about ..." when the store sends the order out (same list as the server)
+export const DELIVERY_ETA_MINUTES = [15, 30, 45, 60, 90, 120, 180];
 
 export const MAX_MEDICINES_TOTAL = 100000;
 export const MAX_DELIVERY_CHARGE = 500;

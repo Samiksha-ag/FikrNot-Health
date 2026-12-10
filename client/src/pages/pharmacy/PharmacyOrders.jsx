@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import api, { getErrorMessage } from '../../api/client';
+import api, { getErrorMessage, getFieldErrors } from '../../api/client';
 import FormField from '../../components/FormField';
 import SelectField from '../../components/SelectField';
 import TextAreaField from '../../components/TextAreaField';
@@ -11,9 +11,10 @@ import Icon from '../../components/ui/Icon';
 import Spinner from '../../components/ui/Spinner';
 import { btn, card } from '../../components/ui/styles';
 import useLanguage from '../../hooks/useLanguage';
-import { formatDateTime } from '../../utils/date';
+import { formatDateTime, formatTime } from '../../utils/date';
 import {
   DECLINE_REASONS,
+  DELIVERY_ETA_MINUTES,
   DELIVERY_MINUTES,
   MAX_MEDICINES_TOTAL,
   MAX_DELIVERY_CHARGE,
@@ -242,9 +243,97 @@ function DeclineForm({ order, onDone, onClose }) {
   );
 }
 
+// Before "Out for delivery": who is taking the order, their number, and roughly when it reaches.
+// The patient sees this (with a Call button) only while the order is on the way.
+function SendOutForm({ order, onDone, onClose }) {
+  const { t } = useLanguage();
+  const [form, setForm] = useState({ name: '', phone: '', eta: '30' });
+  const [errors, setErrors] = useState({});
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const phone = form.phone.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    const bad = {};
+    if (form.name.trim().length < 2) bad.name = t('pharmacyOrders.sendOut.errors.name');
+    if (!/^[6-9]\d{9}$/.test(phone)) bad.phone = t('pharmacyOrders.sendOut.errors.phone');
+    setErrors(bad);
+    if (Object.keys(bad).length) return;
+
+    setBusy(true);
+    setError('');
+    try {
+      await api.patch(`/medicine-orders/store/${order.id}/status`, {
+        action: 'out_for_delivery',
+        deliveryPersonName: form.name.trim(),
+        deliveryPersonPhone: phone,
+        etaMinutes: Number(form.eta),
+      });
+      await onDone();
+    } catch (err) {
+      const fields = getFieldErrors(err);
+      setErrors({ name: fields.deliveryPersonName, phone: fields.deliveryPersonPhone });
+      setError(getErrorMessage(err, t));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-slate-200 dark:border-slate-700 p-4" data-send-out-form>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{t('pharmacyOrders.sendOut.intro')}</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id={`rider-name-${order.id}`}
+          label={t('pharmacyOrders.sendOut.name')}
+          placeholder={t('pharmacyOrders.sendOut.namePlaceholder')}
+          value={form.name}
+          maxLength={60}
+          onChange={(e) => set('name', e.target.value)}
+          error={errors.name}
+        />
+        <FormField
+          id={`rider-phone-${order.id}`}
+          label={t('pharmacyOrders.sendOut.phone')}
+          placeholder="98XXXXXXXX"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={14}
+          value={form.phone}
+          onChange={(e) => set('phone', e.target.value)}
+          error={errors.phone}
+        />
+      </div>
+      <SelectField
+        id={`eta-${order.id}`}
+        label={t('pharmacyOrders.sendOut.eta')}
+        options={DELIVERY_ETA_MINUTES.map((minutes) => ({ value: String(minutes), label: deliveryTimeLabel(minutes, t) }))}
+        value={form.eta}
+        onChange={(e) => set('eta', e.target.value)}
+      />
+      <Alert>{error}</Alert>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy} className={`${btn.primary} ${btn.md}`}>
+          {busy ? <Spinner className="h-4 w-4" /> : <Icon name="truck" className="h-4 w-4" />}
+          {t('pharmacyOrders.sendOut.confirm')}
+        </button>
+        <button type="button" onClick={onClose} disabled={busy} className={`${btn.secondary} ${btn.md}`}>
+          {t('common.back')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 // Packed / Out for delivery / Delivered, or cancel with a reason
 function DeliverySteps({ order, onDone }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [sendingOut, setSendingOut] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -264,12 +353,28 @@ function DeliverySteps({ order, onDone }) {
     }
   };
 
+  if (sendingOut) return <SendOutForm order={order} onDone={onDone} onClose={() => setSendingOut(false)} />;
+
   return (
     <div className="space-y-3">
+      {/* On the way: what the patient was told */}
+      {order.delivery && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3 text-sm text-emerald-900 dark:text-emerald-200" data-rider-info>
+          <Icon name="truck" className="h-4 w-4" />
+          {t('pharmacyOrders.sendOut.onTheWay', {
+            name: order.delivery.personName,
+            phone: order.delivery.personPhone,
+            time: formatTime(order.delivery.expectedBy, language),
+          })}
+        </p>
+      )}
       {!cancelling && (
         <div className="flex flex-wrap gap-2">
           {nextStep && (
-            <button type="button" onClick={() => run(nextStep)} disabled={busy} className={`${btn.primary} ${btn.md}`} data-next-step={nextStep}>
+            <button
+              type="button"
+              onClick={() => (nextStep === 'out_for_delivery' ? setSendingOut(true) : run(nextStep))}
+              disabled={busy} className={`${btn.primary} ${btn.md}`} data-next-step={nextStep}>
               {busy ? <Spinner className="h-4 w-4" /> : <Icon name={nextStep === 'packed' ? 'package' : nextStep === 'delivered' ? 'checkCircle' : 'truck'} className="h-4 w-4" />}
               {t(`pharmacyOrders.steps.${nextStep}`)}
             </button>
