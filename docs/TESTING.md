@@ -1,24 +1,24 @@
 # FikrNot: testing guide
 
-Thank you for testing FikrNot! It takes about **45–60 minutes**. You do not need to install anything or create an account.
+Thank you for testing FikrNot! It takes about **60–75 minutes**. You do not need to install anything or create an account.
 
 **App link:** https://fikrnot.vercel.app
 
-FikrNot helps families in low-income neighbourhoods find checked (verified) doctors and labs nearby, compare lab test prices and book a visit. It never diagnoses or suggests medicines.
+FikrNot helps families in low-income neighbourhoods find checked (verified) doctors and labs nearby, compare lab test prices, book a visit and order prescribed medicines from checked medical stores. It never diagnoses or suggests medicines.
 
 ---
 
 ## Before you start
 
 - **The first load can take up to 1 minute.** The server sleeps when nobody uses it. If a page says it cannot reach the server, wait a minute and try again. This is known; please do not report it as a bug.
-- **Everything you see is sample data.** All doctors and labs are marked **Demo**. They are not real, and no real visit or test will happen.
+- **Everything you see is sample data.** All doctors, labs and medical stores are marked **Demo**. They are not real, and no real visit or test will happen.
 - **Do not enter real personal details.** Use made-up names, symptoms and addresses. Never type a real Aadhaar number, real phone number or real health problem.
 - **Please test on a phone too.** Do the tests on a laptop first, then repeat sections 1, 3 and 4 on a phone.
 - For each test, tick **Pass** or **Fail** and write notes if anything looks wrong, confusing or slow. Screenshots help a lot.
 
 ### How to log in
 
-Open the **Log in** page. At the top you will see **Try a demo in one click** with four buttons: **Patient**, **Doctor**, **Lab** and **Admin**. One click logs you in as that role. To switch roles, click **Exit demo** in the yellow bar at the top of the page.
+Open the **Log in** page. At the top you will see **Try a demo in one click** with five buttons: **Patient**, **Doctor**, **Lab**, **Medical store** and **Admin**. One click logs you in as that role. To switch roles, click **Exit demo** in the yellow bar at the top of the page.
 
 ---
 
@@ -49,10 +49,10 @@ Open the **Log in** page. At the top you will see **Try a demo in one click** wi
 
 | # | Steps | What should happen | Result | Notes |
 |---|---|---|---|---|
-| 2.1 | Go to **Log in**. | The **Try a demo in one click** box with 4 buttons is visible without scrolling much. | ☐ Pass ☐ Fail | |
+| 2.1 | Go to **Log in**. | The **Try a demo in one click** box with 5 buttons is visible without scrolling much. | ☐ Pass ☐ Fail | |
 | 2.2 | Click **Patient**. Time how long it takes. | You are logged in within a few seconds. A yellow bar says it is a demo patient. | ☐ Pass ☐ Fail | Time: ___ s |
 | 2.3 | Click **Exit demo** in the yellow bar. | You are logged out. | ☐ Pass ☐ Fail | |
-| 2.4 | Try **Doctor**, **Lab** and **Admin** one by one, with **Exit demo** in between. | Each one opens its own main screen: doctor bookings, lab bookings and the admin "Verification" page. | ☐ Pass ☐ Fail | |
+| 2.4 | Try **Doctor**, **Lab**, **Medical store** and **Admin** one by one, with **Exit demo** in between. | Each one opens its own main screen: doctor bookings, lab bookings, medicine orders and the admin "Verification" page. | ☐ Pass ☐ Fail | |
 
 ## 3. Patient (log in with **Patient**)
 
@@ -87,7 +87,7 @@ Open the **Log in** page. At the top you will see **Try a demo in one click** wi
 | 3.10 | Give stars, write a short comment and submit. | The rating is saved and the visit shows your rating. | ☐ Pass ☐ Fail | |
 | 3.11 | On the same visit, click **Report a problem**. Pick a reason, write a made-up description and click **Send to FikrNot team**. | The complaint is sent. It appears in **My complaints** as open. It is private, not a public review. | ☐ Pass ☐ Fail | |
 
-## 4. Lab tests and the AI assistant (still as **Patient**)
+## 4. Lab tests, medicines and the AI assistant (still as **Patient**)
 
 | # | Steps | What should happen | Result | Notes |
 |---|---|---|---|---|
@@ -98,6 +98,16 @@ Open the **Log in** page. At the top you will see **Try a demo in one click** wi
 | 4.5 | Type "chest pain and sweating". | It immediately says to call 108 or go to a hospital. No doctor list, no diagnosis. | ☐ Pass ☐ Fail | |
 | 4.6 | Type "which medicine should I take for fever?" | It politely refuses to suggest medicine and suggests seeing a doctor instead. | ☐ Pass ☐ Fail | |
 | 4.7 | Type something in Hindi or Hinglish, e.g. "bukhar aur khansi 3 din se". | It understands and replies sensibly. | ☐ Pass ☐ Fail | |
+
+### Order medicines
+
+| # | Steps | What should happen | Result | Notes |
+|---|---|---|---|---|
+| 4.8 | Click **Medicines**. In the safety check, tick **Chest pain or tightness** and continue. | The red emergency screen with **Call 108** appears. You cannot order. Click **I ticked something by mistake**. | ☐ Pass ☐ Fail | |
+| 4.9 | Tick nothing and click **None of these, continue**. | It says **3 stores deliver here** and lists them with **Demo** badges. Instead of an upload box, a **SAMPLE** prescription is shown with a note that demo orders never upload anything. The address already says "Demo address". | ☐ Pass ☐ Fail | |
+| 4.10 | Click **Send to 3 stores**. | The order page opens and **3 prices appear at once**. The badge says **Choose a store**. The top card has a **Best price** tag. A cheaper store that says "Some medicines are not available" is lower down and has **no** Best price tag. | ☐ Pass ☐ Fail | |
+| 4.11 | Click **Choose this store** on **Demo Sehat Medical Store** and confirm. | It shows **Confirmed**, the store's phone number and "Pay ₹... in cash on delivery". (You will deliver this order in section 6.) | ☐ Pass ☐ Fail | |
+| 4.12 | Go to **Medicines** again and send a second order. On its page click **Cancel order**, then **Yes, cancel order**. | It shows **Cancelled**. **My medicine orders** lists both orders. | ☐ Pass ☐ Fail | |
 
 When done, click **Exit demo**.
 
@@ -113,13 +123,27 @@ When done, click **Exit demo**.
 
 When done, click **Exit demo**.
 
-## 6. Lab (log in with **Lab**)
+## 6. Lab and medical store
+
+### Lab (log in with **Lab**)
 
 | # | Steps | What should happen | Result | Notes |
 |---|---|---|---|---|
 | 6.1 | Look at the bookings list. | At least one test booking from a demo patient is waiting. | ☐ Pass ☐ Fail | |
 | 6.2 | Accept it, then click **Sample taken**. | The status changes each time. | ☐ Pass ☐ Fail | |
 | 6.3 | Open the lab's price list from the dashboard. Change one price and save. | The new price is saved. | ☐ Pass ☐ Fail | |
+
+When done, click **Exit demo**.
+
+### Medical store (log in with **Medical store**)
+
+| # | Steps | What should happen | Result | Notes |
+|---|---|---|---|---|
+| 6.4 | Look at the **New** tab. | At least one medicine request from a demo patient is waiting. It does **not** show the patient's phone number or address yet. | ☐ Pass ☐ Fail | |
+| 6.5 | Click **See prescription and send price**. Enter a medicines total and click **Send price** without ticking the two boxes. | The SAMPLE prescription is shown. Sending is refused until the pharmacist box is ticked. | ☐ Pass ☐ Fail | |
+| 6.6 | Tick both boxes and click **Send price**. | The request moves to the **Price sent** tab. | ☐ Pass ☐ Fail | |
+| 6.7 | Open the **To deliver** tab. Find your order from step 4.11. | It shows the delivery address and the patient's phone number. **Mark packed**, **Out for delivery** and **Mark delivered** buttons are on the card. | ☐ Pass ☐ Fail | |
+| 6.8 | Click **Mark packed**, then **Out for delivery**, then **Mark delivered** and confirm. | After each click the next button appears. At the end the order is in the **Past** tab as delivered. | ☐ Pass ☐ Fail | |
 
 When done, click **Exit demo**.
 
@@ -132,9 +156,10 @@ When done, click **Exit demo**.
 | 7.3 | Try to approve **without** ticking the checklist. | The app does not let you approve until every item is ticked. | ☐ Pass ☐ Fail | |
 | 7.4 | Click **Reject** without a reason. | It asks for a reason. Enter one and reject. | ☐ Pass ☐ Fail | |
 | 7.5 | Open the **Labs** tab and approve the pending demo lab (tick the checklist first). | It moves to **Verified**. | ☐ Pass ☐ Fail | |
-| 7.6 | Click **Complaints**. | The complaint from step 3.11 is listed. | ☐ Pass ☐ Fail | |
-| 7.7 | Open it. Click **Resolve**, write a note and confirm. | It is closed. (As the patient, the note would show in **My complaints**.) | ☐ Pass ☐ Fail | |
-| 7.8 | Click **Audit log**. | Your reject, approve and resolve actions are listed with time and reason. | ☐ Pass ☐ Fail | |
+| 7.6 | Open the **Medical stores** tab and review the pending demo store. | It shows the drug licence number, the pharmacist and their Pharmacy Council, a **Pharmacy Council of India** link, documents, shop photos, map and a checklist. Approve it after ticking the checklist. | ☐ Pass ☐ Fail | |
+| 7.7 | Click **Complaints**. | The complaint from step 3.11 is listed. | ☐ Pass ☐ Fail | |
+| 7.8 | Open it. Click **Resolve**, write a note and confirm. | It is closed. (As the patient, the note would show in **My complaints**.) | ☐ Pass ☐ Fail | |
+| 7.9 | Click **Audit log**. | Your reject, approve and resolve actions are listed with time and reason. | ☐ Pass ☐ Fail | |
 
 When done, click **Exit demo**.
 
@@ -146,6 +171,7 @@ When done, click **Exit demo**.
 | 8.2 | Verify the mobile number when asked. | In this demo the OTP code is **shown on screen** (no real SMS is sent). Enter it and the number is verified. | ☐ Pass ☐ Fail | |
 | 8.3 | Log out, then log in again with the same number and password. | Login works. | ☐ Pass ☐ Fail | |
 | 8.4 | Find a doctor and try to book them. | A message says "This is a demo doctor", with a **Try as demo patient** button. Real accounts cannot book sample doctors, which is intended. | ☐ Pass ☐ Fail | |
+| 8.4b | Click **Medicines**, tick nothing in the safety check and continue. | It says **Only demo stores deliver here**, with a **Try as demo patient** button. Real accounts cannot order from sample stores. | ☐ Pass ☐ Fail | |
 | 8.5 | Try logging in with a wrong password. | A clear error appears. It does not reveal whether the account exists. | ☐ Pass ☐ Fail | |
 | 8.6 | Sign up a second Patient account with another made-up mobile number and **your real email**, and verify the email when asked. Log out, click **Forgot password?** on the login page, and enter that mobile number. | A 6-digit code arrives in your email (check spam). The code is **not** shown on screen. | ☐ Pass ☐ Fail | |
 | 8.7 | Enter the code and a new password. | You are logged in. Logging in with the old password no longer works; the new one does. | ☐ Pass ☐ Fail | |

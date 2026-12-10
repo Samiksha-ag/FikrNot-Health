@@ -1,6 +1,6 @@
 # FikrNot: pakka doctor, paas mein
 
-FikrNot is a full-stack web app that helps families in low-income urban neighbourhoods in India find **verified** doctors and labs nearby, compare lab test prices and book a visit. It is built for people with low digital literacy: Hindi and English, big buttons, little text, mobile-first, and light and dark mode.
+FikrNot is a full-stack web app that helps families in low-income urban neighbourhoods in India find **verified** doctors and labs nearby, compare lab test prices, book a visit and get prescribed medicines delivered by verified medical stores. It is built for people with low digital literacy: Hindi and English, big buttons, little text, mobile-first, and light and dark mode.
 
 **Live app:** [fikrnot.vercel.app](https://fikrnot.vercel.app) · **API health check:** [fikrnot-api.onrender.com/api/health](https://fikrnot-api.onrender.com/api/health)
 
@@ -25,10 +25,11 @@ FikrNot answers these questions and shows **only providers that an admin has ver
 
 | For | What they can do |
 |---|---|
-| **Patients** | Find verified doctors near them on a map (filter by fee, specialty, language, gender) · Compare nearby labs for a test by price and distance · Book a doctor visit or a lab test (with home collection) · Rate a visit after it is completed · Report a problem privately to admins · Ask the AI assistant which type of doctor to see |
+| **Patients** | Find verified doctors near them on a map (filter by fee, specialty, language, gender) · Compare nearby labs for a test by price and distance · Book a doctor visit or a lab test (with home collection) · Rate a visit after it is completed · Report a problem privately to admins · Ask the AI assistant which type of doctor to see · Send a prescription photo to nearby verified medical stores, compare their prices and get the medicines delivered (cash on delivery) |
 | **Doctors** | Apply with identity, medical registration and clinic proof · See their verification status · Accept, complete or cancel bookings · Refer a patient to hospital in one click · Reply to ratings |
 | **Labs** | Apply for verification · Set prices, report time and home collection for each test · Manage bookings |
-| **Admins** | Review applications with documents and the NMC register link · Approve, reject or suspend with a reason · Handle complaints (urgent first) · Every admin action is saved in an append-only audit log |
+| **Medical stores** | Apply with drug licence, registered pharmacist and shop proof · Check each prescription and send a price, or decline with a reason · Pack and deliver the orders patients choose |
+| **Admins** | Review doctor, lab and medical store applications with documents and register links · Approve, reject or suspend with a reason · Handle complaints (urgent first) · Every admin action is saved in an append-only audit log |
 
 ## Safety and trust design
 
@@ -51,6 +52,18 @@ Private documents are stored on Cloudinary as private files. Admins see them onl
 **4. Safe account recovery.** "Forgot password" emails a 6-digit code, only to an email the person has already verified. The code is stored as a keyed hash, works for 10 minutes and allows 5 guesses. The form gives the same answer whether or not an account exists. After a reset, every older login session stops working.
 
 **5. Demo data is never called "verified".** The sample doctors and labs on the live site carry a **Demo** badge *instead of* the Verified badge. Search results that include them say so, and their profiles state clearly that they are not real. No real doctor's data is scraped or imported.
+
+**6. Medicine delivery follows Indian pharmacy rules.** The patient uploads a prescription, up to 5 nearby verified stores that deliver there send a price, and the patient picks one. A **Best price** tag marks the lowest total (medicines + delivery) among stores that have every medicine, but the patient may choose any store.
+
+| Rule | How the app enforces it |
+|---|---|
+| Only licensed stores | A store appears only after an admin checks its retail drug licence, its registered pharmacist (State Pharmacy Council) and shop photos with GPS |
+| A pharmacist checks every prescription | A store cannot send a price until it ticks "our registered pharmacist has checked this prescription" |
+| No Schedule X or narcotic (NDPS) medicines | The store must confirm the order has none, or decline it with that reason |
+| No AI near prescriptions | Nobody but the store's pharmacist reads the prescription. The AI assistant never sees it |
+| Privacy | The prescription is a private file. Only the asked stores see it while the request is open, then only the chosen store. Stores never see each other's prices. The patient's phone and address go only to the chosen store. The photo is deleted when the order is cancelled, 7 days after delivery, or when an unanswered request closes after 48 hours |
+| Not for emergencies | The danger-sign check runs first, and the order page reminds the patient to call 108 if they feel worse |
+| Fair to the patient | Cash on delivery; the patient can cancel until the store packs the order |
 
 ## AI assistant (follows India's Telemedicine Practice Guidelines 2020)
 
@@ -102,14 +115,15 @@ If both models fail, the patient gets plain **"Nearest doctor"** and **"Cheapest
 
 ## Try the demo
 
-The live site has demo doctors and labs around a few Delhi neighbourhoods (Paharganj, Laxmi Nagar, Seelampur and others). Open the [login page](https://fikrnot.vercel.app/login) and use **Try a demo in one click**. No sign-up, no password.
+The live site has demo doctors, labs and medical stores around a few Delhi neighbourhoods (Paharganj, Laxmi Nagar, Seelampur and others). Open the [login page](https://fikrnot.vercel.app/login) and use **Try a demo in one click**. No sign-up, no password.
 
 | Demo role | What you can try straight away |
 |---|---|
-| Patient | A fresh account with a finished visit ready to rate. Search, the danger-sign check, booking a demo doctor or lab, the AI assistant, a private complaint |
+| Patient | A fresh account with a finished visit ready to rate. Search, the danger-sign check, booking a demo doctor or lab, the AI assistant, a private complaint, ordering medicines (the demo stores reply with sample prices at once) |
 | Doctor | A new booking request waiting: accept, complete or refer to hospital |
 | Lab | A test booking waiting, and the lab's price list |
-| Admin | A pending doctor and lab application to approve or reject, complaints and the audit log |
+| Medical store | A new medicine request to check and price, and a confirmed order to pack and deliver |
+| Admin | A pending doctor, lab and medical store application to approve or reject, complaints and the audit log |
 
 **A 3-minute path for reviewers** (open the API [health check](https://fikrnot-api.onrender.com/api/health) first if the server is asleep):
 
@@ -122,12 +136,23 @@ The live site has demo doctors and labs around a few Delhi neighbourhoods (Pahar
 | 5 | **Exit demo** → **Doctor** → accept your request | The doctor side of the same booking |
 | 6 | **Exit demo** → **Admin** → open the pending doctor | Documents, NMC register link, checklist, approve or reject with a reason, audit log |
 
+**Medicine delivery in 2 minutes:**
+
+| # | Do this | What it shows |
+|---|---|---|
+| 1 | Login page → **Patient** → **Medicines** → "None of these, continue" | Danger-sign check first, then the 3 demo stores that deliver to central Delhi |
+| 2 | **Send to 3 stores** (a sample prescription is used, nothing is uploaded) | Three prices at once. **Best price** goes to the cheapest store that has *every* medicine, not to the cheaper store with one missing |
+| 3 | Choose **Demo Sehat Medical Store** (the store behind the **Medical store** demo button) | Order confirmed, the store's phone number, cash-on-delivery total |
+| 4 | **Exit demo** → **Medical store** → **To deliver** | The store now sees the address and phone. Mark it packed, out for delivery, delivered |
+| 5 | **New** tab → **See prescription and send price** | The pharmacist ticks are required before a price can be sent |
+
 How demo data is kept apart from real data:
 
 - Demo accounts only see records marked Demo. The demo admin cannot open, approve or suspend a real doctor or lab, and does not see real patients' complaints or real admins' actions.
 - A demo patient can book only demo providers, and a real patient cannot book a demo provider. So nobody using the shared demo doctor login can ever see a real patient's details.
 - Each "Patient" click creates a new temporary account, deleted with its bookings after 24 hours, so testers never see each other's data.
-- The doctor, lab and admin demos refill themselves: a new request or pending application appears when the old one has been handled.
+- The doctor, lab, medical store and admin demos refill themselves: a new request or pending application appears when the old one has been handled.
+- Demo medicine orders never carry a real prescription. The shared demo store account is public, so every demo order uses one sample prescription drawing marked SAMPLE, and the address field starts with a made-up demo address.
 
 ## Tech stack
 
@@ -144,9 +169,9 @@ How demo data is kept apart from real data:
 ```
 fikrnot-health/
 ├── client/                 # React app (Vite)
-│   ├── public/demo/        # "Demo photo" placeholders for sample providers
+│   ├── public/demo/        # "Demo photo" placeholders and the SAMPLE prescription
 │   └── src/
-│       ├── pages/          # Patient, doctor, lab and admin screens
+│       ├── pages/          # Patient, doctor, lab, medical store and admin screens
 │       ├── components/     # Shared UI (map, search cards, booking, ratings...)
 │       ├── i18n/           # English + Hindi translations
 │       └── api/client.js   # Shared Axios client
@@ -155,7 +180,7 @@ fikrnot-health/
     └── src/
         ├── models/         # Mongoose models
         ├── controllers/    # Route handlers
-        ├── services/       # search, ai (Gemini), storage (Cloudinary), notify
+        ├── services/       # search, ai (Gemini), storage (Cloudinary), notify, medicine orders, demo
         ├── middleware/     # auth, role check, validation, rate limits, uploads
         ├── validators/     # express-validator rules
         └── utils/          # aiSafety, booking rules, dates, audit log...
@@ -171,7 +196,7 @@ cd server
 npm install
 cp .env.example .env        # fill in the values (see below)
 npm run seed-tests          # test catalog (CBC, HbA1c, TSH...)
-npm run seed-demo           # optional: demo doctors and labs in Delhi
+npm run seed-demo           # optional: demo doctors, labs and medical stores in Delhi
 npm run create-admin        # create your admin account
 npm run dev                 # http://localhost:5000/api/health
 
@@ -208,7 +233,7 @@ Being honest about what this demo does not do yet:
 
 | Area | Today | Why |
 |---|---|---|
-| Providers | Only sample **Demo** doctors and labs are listed. No real doctor has been verified yet | Real doctors must apply and pass the admin checks; no data is scraped |
+| Providers | Only sample **Demo** doctors, labs and medical stores are listed. No real provider has been verified yet | Real doctors must apply and pass the admin checks; no data is scraped |
 | Mobile OTP | Shown on screen in a "Demo" box, not sent by SMS | Indian SMS needs TRAI DLT registration (a registered business). Firebase phone sign-in avoids DLT but needs a paid billing plan (about ₹6 per SMS in India), which a free demo should not take on. Email codes are really sent (Brevo) |
 | Forgot password | Works only for accounts with a verified email | Reset by SMS comes with real SMS delivery |
 | Verification | Admins check documents and the NMC register by hand | No public NMC API; Aadhaar e-KYC needs licensed access |
@@ -216,6 +241,7 @@ Being honest about what this demo does not do yet:
 | AI | Free-tier Gemini: sometimes busy; a smaller fallback model answers then | No paid plan in a demo project |
 | Server | Render free plan sleeps; the first request can take up to a minute | Free hosting |
 | Languages | English and Hindi only; translations not yet checked with real users | |
+| Medicine delivery | Cash on delivery only. No live delivery tracking; the store updates the status by hand. The pharmacist check is the store's own declaration | Online payments and rider tracking are out of scope; the store stays legally responsible for dispensing |
 | Payments, SMS reminders, chat with the doctor | Not built | Out of the MVP scope |
 
 ## Future scope
@@ -224,7 +250,8 @@ Being honest about what this demo does not do yet:
 - Real SMS OTP: Firebase phone sign-in for a quick start, then a DLT-registered Indian gateway (e.g. MSG91, about ₹0.2 per SMS) at scale. With a gateway, only `sendSms` in `server/src/services/notify.js` changes. Also WhatsApp / missed-call booking
 - Online payments
 - Hindi voice input for the assistant
-- Doctor home visits (with SOS and live location), a medical store directory and an ambulance network
+- Doctor home visits (with SOS and live location) and an ambulance network
+- Medicine delivery: online payment, live rider tracking, and a doctor's e-prescription sent straight to the store
 - Red-flag list and AI rules reviewed and signed off by practising doctors
 
 ---
