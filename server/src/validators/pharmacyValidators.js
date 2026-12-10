@@ -146,6 +146,8 @@ export const storeStatusRules = [
   body('deliveryPersonName')
     .if(body('action').equals('out_for_delivery'))
     .isString()
+    .withMessage('Enter the delivery person’s name')
+    .bail()
     .trim()
     .isLength({ min: 2, max: 60 })
     .withMessage('Enter the delivery person’s name'),
