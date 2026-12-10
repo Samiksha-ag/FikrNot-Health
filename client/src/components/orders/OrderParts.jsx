@@ -9,6 +9,7 @@ const BADGE = {
   // patient: waiting for quotes / to choose; store: a new request
   requested: { box: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300', icon: 'clock' },
   new: { box: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300', icon: 'clock' },
+  choose: { box: 'bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300', icon: 'tag' },
   quoted: { box: 'bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300', icon: 'tag' },
   confirmed: { box: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300', icon: 'checkCircle' },
   packed: { box: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300', icon: 'package' },
@@ -70,7 +71,8 @@ export function OrderTimeline({ order }) {
 }
 
 // The prescription photo (a short-lived private link), or why it can't be shown
-export function PrescriptionView({ url, deleted, minutes }) {
+// sample: the demo drawing, not a private photo
+export function PrescriptionView({ url, deleted, minutes, sample }) {
   const { t } = useLanguage();
   if (!url) {
     return (
@@ -85,7 +87,7 @@ export function PrescriptionView({ url, deleted, minutes }) {
       <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
         <img src={url} alt={t('medicines.prescription')} className="max-h-96 w-full object-contain" data-prescription-image />
       </a>
-      <figcaption className="text-xs text-slate-500 dark:text-slate-400">{t('medicines.prescriptionPrivate', { minutes })}</figcaption>
+      <figcaption className="text-xs text-slate-500 dark:text-slate-400">{sample ? t('medicines.prescriptionSample') : t('medicines.prescriptionPrivate', { minutes })}</figcaption>
     </figure>
   );
 }

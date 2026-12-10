@@ -9,3 +9,7 @@ export const deliveryTimeLabel = (minutes, t) => {
   if (minutes < 1440) return t(minutes === 60 ? 'medicines.time.hour' : 'medicines.time.hours', { count: +(minutes / 60).toFixed(1) });
   return t('medicines.time.day');
 };
+
+// The patient's badge: once a price has come in, the next step is choosing a store
+export const patientBadge = (order) =>
+  order.status === 'requested' && order.quotes?.some((q) => q.status === 'quoted') ? 'choose' : order.status;

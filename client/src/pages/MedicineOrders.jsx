@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import api, { getErrorMessage } from '../api/client';
 import { OrderBadge } from '../components/orders/OrderParts';
-import { rupees } from '../utils/orders';
+import { rupees, patientBadge } from '../utils/orders';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
 import Spinner from '../components/ui/Spinner';
@@ -78,7 +78,7 @@ export default function MedicineOrders() {
                 <span className="block font-semibold text-slate-900 dark:text-slate-100">{formatDateTime(order.createdAt, language)}</span>
                 <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{summary(order)}</span>
               </span>
-              <OrderBadge status={order.status} />
+              <OrderBadge status={patientBadge(order)} />
             </Link>
           ))}
         </div>

@@ -5,6 +5,7 @@ import TextAreaField from '../components/TextAreaField';
 import DemoBadge from '../components/DemoBadge';
 import StatusBadge from '../components/StatusBadge';
 import { OrderBadge, OrderTimeline, PrescriptionView } from '../components/orders/OrderParts';
+import { patientBadge } from '../utils/orders';
 import { rupees, deliveryTimeLabel } from '../utils/orders';
 import Alert from '../components/ui/Alert';
 import Icon from '../components/ui/Icon';
@@ -20,10 +21,19 @@ import { EMERGENCY_NUMBER } from '../constants/safety';
 
 const REFRESH_MS = 20_000;
 
-// Prices first (cheapest first), then stores still checking, then stores that said no
+// Prices first, then stores still checking, then stores that said no.
+// Among prices: "Best price" on top, then stores that have everything (cheapest first),
+// and stores missing a medicine last, even if they are cheaper.
 const quoteOrder = { quoted: 0, waiting: 1, declined: 2 };
 const sortQuotes = (quotes) =>
-  [...quotes].sort((a, b) => quoteOrder[a.status] - quoteOrder[b.status] || (a.total ?? 0) - (b.total ?? 0) || a.distanceKm - b.distanceKm);
+  [...quotes].sort(
+    (a, b) =>
+      quoteOrder[a.status] - quoteOrder[b.status] ||
+      Number(Boolean(b.bestPrice)) - Number(Boolean(a.bestPrice)) ||
+      Number(Boolean(b.allAvailable)) - Number(Boolean(a.allAvailable)) ||
+      (a.total ?? 0) - (b.total ?? 0) ||
+      a.distanceKm - b.distanceKm
+  );
 
 function StoreName({ store, distanceKm }) {
   const { t } = useLanguage();
@@ -238,7 +248,7 @@ export default function MedicineOrder() {
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t('medicines.order.title')}</h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('medicines.order.placed', { time: formatDateTime(order.createdAt, language) })}</p>
           </div>
-          <OrderBadge status={order.status} />
+          <OrderBadge status={patientBadge(order)} />
         </div>
 
         {justOrdered && order.status === 'requested' && (
@@ -310,7 +320,7 @@ export default function MedicineOrder() {
               </p>
             )}
             {showPrescription || order.prescriptionDeleted ? (
-              <PrescriptionView url={order.prescriptionUrl} deleted={order.prescriptionDeleted} minutes={order.linkExpiresInMinutes} />
+              <PrescriptionView url={order.prescriptionUrl} deleted={order.prescriptionDeleted} minutes={order.linkExpiresInMinutes} sample={order.prescriptionIsSample} />
             ) : (
               <button type="button" onClick={() => setShowPrescription(true)} className={`${btn.ghost} ${btn.sm}`}>
                 <Icon name="eye" className="h-4 w-4" />

@@ -12,6 +12,7 @@ const ROLES = [
   { role: 'patient', icon: 'user', goTo: '/dashboard' },
   { role: 'doctor', icon: 'stethoscope', goTo: '/doctor/appointments' },
   { role: 'lab', icon: 'flask', goTo: '/lab/bookings' },
+  { role: 'pharmacy', icon: 'pill', goTo: '/pharmacy/orders' },
   { role: 'admin', icon: 'shieldCheck', goTo: '/admin' },
 ];
 
@@ -65,7 +66,7 @@ export default function DemoLogin({ onStart }) {
             data-demo-role={item.role}
             disabled={Boolean(busyRole)}
             onClick={() => tryRole(item)}
-            className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-left transition hover:border-amber-400 dark:hover:border-amber-600 disabled:opacity-60"
+            className="flex min-h-16 items-center gap-3 rounded-2xl last:odd:col-span-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-left transition hover:border-amber-400 dark:hover:border-amber-600 disabled:opacity-60"
           >
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
               {busyRole === item.role ? <Spinner className="h-5 w-5" /> : <Icon name={item.icon} className="h-5 w-5" />}

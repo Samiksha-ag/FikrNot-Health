@@ -1029,7 +1029,8 @@ const en = {
       patient: { label: 'Patient', desc: 'Book, rate, report' },
       doctor: { label: 'Doctor', desc: 'Accept and complete visits' },
       lab: { label: 'Lab', desc: 'Handle test bookings' },
-      admin: { label: 'Admin', desc: 'Verify doctors and labs' },
+      pharmacy: { label: 'Medical store', desc: 'Price and deliver orders' },
+      admin: { label: 'Admin', desc: 'Verify doctors, labs, stores' },
     },
     note: 'Demo accounts see only sample data marked "Demo". A demo patient is deleted after 24 hours.',
     bar: {
@@ -2113,7 +2114,8 @@ const hi = {
       patient: { label: 'मरीज़', desc: 'बुक करें, रेट करें, शिकायत करें' },
       doctor: { label: 'डॉक्टर', desc: 'विज़िट स्वीकार और पूरी करें' },
       lab: { label: 'लैब', desc: 'टेस्ट बुकिंग संभालें' },
-      admin: { label: 'एडमिन', desc: 'डॉक्टर और लैब वेरिफ़ाई करें' },
+      pharmacy: { label: 'मेडिकल स्टोर', desc: 'दाम भेजें, दवा पहुँचाएँ' },
+      admin: { label: 'एडमिन', desc: 'डॉक्टर, लैब, स्टोर वेरिफ़ाई करें' },
     },
     note: 'डेमो अकाउंट सिर्फ़ "Demo" लिखा सैंपल डेटा देखते हैं। डेमो मरीज़ 24 घंटे बाद हटा दिया जाता है।',
     bar: {

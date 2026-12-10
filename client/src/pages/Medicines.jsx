@@ -20,6 +20,10 @@ import useSearchLocation from '../hooks/useSearchLocation';
 // The request goes to the nearby VERIFIED stores that deliver here; they send prices and the
 // patient picks one on the next page. No AI reads the prescription: only the store's pharmacist.
 
+// Demo orders: a sample prescription drawing and a made-up address (the server uses the same sample)
+const SAMPLE_PRESCRIPTION_URL = '/demo/prescription.svg';
+const DEMO_ADDRESS = 'Demo address, Connaught Place, New Delhi';
+
 // Real patients see real stores, demo patients see demo stores (the server enforces it too)
 function StoresNearby({ stores, loading, usable, isDemoUser }) {
   const { t } = useLanguage();
@@ -104,7 +108,9 @@ export default function Medicines() {
   const [storesLoading, setStoresLoading] = useState(true);
   const [storesError, setStoresError] = useState('');
   const [prescription, setPrescription] = useState([]);
-  const [address, setAddress] = useState('');
+  const isDemo = Boolean(user.isDemo);
+  // Demo: the shared demo store sees this address, so start with a made-up one
+  const [address, setAddress] = useState(() => (isDemo ? DEMO_ADDRESS : ''));
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -131,7 +137,7 @@ export default function Medicines() {
   const submit = async (event) => {
     event.preventDefault();
     const bad = {};
-    if (!prescription.length) bad.prescription = t('medicines.errors.prescription');
+    if (!isDemo && !prescription.length) bad.prescription = t('medicines.errors.prescription');
     if (address.trim().length < 10) bad.deliveryAddress = t('medicines.errors.address');
     setErrors(bad);
     if (Object.keys(bad).length) return;
@@ -143,7 +149,7 @@ export default function Medicines() {
     if (note.trim()) data.append('note', note.trim());
     data.append('redFlagChecked', 'true');
     data.append('redFlags', '[]');
-    data.append('prescription', prescription[0]);
+    if (!isDemo) data.append('prescription', prescription[0]); // demo orders use the sample prescription
 
     setSubmitting(true);
     setError('');
@@ -221,22 +227,33 @@ export default function Medicines() {
 
               {usable.length > 0 && (
                 <>
-                  <ImagePicker
-                    id="prescription"
-                    label={t('medicines.prescriptionLabel')}
-                    hint={t('medicines.prescriptionHint')}
-                    files={prescription}
-                    onChange={(value) => {
-                      setPrescription(value);
-                      setErrors((prev) => ({ ...prev, prescription: undefined }));
-                    }}
-                    error={errors.prescription}
-                    capture="environment"
-                  />
+                  {isDemo ? (
+                    // The demo store account is shared and public, so demo orders never carry a real prescription
+                    <div className="space-y-2" data-sample-prescription>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('medicines.prescriptionLabel')}</p>
+                      <div className="flex gap-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3">
+                        <img src={SAMPLE_PRESCRIPTION_URL} alt={t('medicines.demoSample.alt')} className="h-28 w-20 shrink-0 rounded-lg border border-amber-200 dark:border-amber-800 bg-white object-cover" />
+                        <p className="text-sm text-amber-900 dark:text-amber-200">{t('medicines.demoSample.text')}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <ImagePicker
+                      id="prescription"
+                      label={t('medicines.prescriptionLabel')}
+                      hint={t('medicines.prescriptionHint')}
+                      files={prescription}
+                      onChange={(value) => {
+                        setPrescription(value);
+                        setErrors((prev) => ({ ...prev, prescription: undefined }));
+                      }}
+                      error={errors.prescription}
+                      capture="environment"
+                    />
+                  )}
                   <TextAreaField
                     id="deliveryAddress"
                     label={t('medicines.addressLabel')}
-                    hint={t('medicines.addressHint')}
+                    hint={isDemo ? t('medicines.demoSample.addressHint') : t('medicines.addressHint')}
                     placeholder={t('apply.clinic.addressPlaceholder')}
                     value={address}
                     maxLength={300}

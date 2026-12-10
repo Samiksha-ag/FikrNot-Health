@@ -4,6 +4,7 @@
 const en = {
   orderStatus: {
     requested: 'Waiting for prices',
+    choose: 'Choose a store',
     new: 'New request',
     quoted: 'Price sent',
     confirmed: 'Confirmed',
@@ -68,6 +69,12 @@ const en = {
     prescriptionDeleted: 'The prescription photo has been deleted for your privacy.',
     prescriptionHidden: 'The prescription is not available for this order any more.',
     prescriptionPrivate: 'Private photo. This link stops working after {minutes} minutes.',
+    prescriptionSample: 'Demo: a sample prescription drawing, not a real one.',
+    demoSample: {
+      alt: 'Sample prescription used for demo orders',
+      text: 'Demo account: your order uses this sample prescription, so you do not upload anything. Never send a real prescription in a demo.',
+      addressHint: 'Demo: the shared demo store sees this address. Keep it made up, never your real address.',
+    },
     time: {
       minutes: '{count} min',
       hour: '1 hour',
@@ -293,6 +300,7 @@ const en = {
 const hi = {
   orderStatus: {
     requested: 'दाम का इंतज़ार',
+    choose: 'स्टोर चुनें',
     new: 'नया ऑर्डर',
     quoted: 'दाम भेजा',
     confirmed: 'पक्का हुआ',
@@ -357,6 +365,12 @@ const hi = {
     prescriptionDeleted: 'आपकी निजता के लिए पर्चे की फ़ोटो मिटा दी गई है।',
     prescriptionHidden: 'इस ऑर्डर के लिए पर्चा अब उपलब्ध नहीं है।',
     prescriptionPrivate: 'निजी फ़ोटो। यह लिंक {minutes} मिनट बाद काम करना बंद कर देगा।',
+    prescriptionSample: 'डेमो: यह नमूने का पर्चा है, असली नहीं।',
+    demoSample: {
+      alt: 'डेमो ऑर्डर में इस्तेमाल होने वाला नमूने का पर्चा',
+      text: 'डेमो अकाउंट: आपके ऑर्डर में यही नमूने का पर्चा जाता है, इसलिए कुछ अपलोड नहीं करना। डेमो में कभी असली पर्चा न भेजें।',
+      addressHint: 'डेमो: साझा डेमो स्टोर यह पता देखता है। इसे बनावटी ही रखें, अपना असली पता कभी नहीं।',
+    },
     time: {
       minutes: '{count} मिनट',
       hour: '1 घंटा',

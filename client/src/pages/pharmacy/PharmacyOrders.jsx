@@ -430,7 +430,7 @@ function OrderCard({ summary, onChanged }) {
             <>
               <section>
                 <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{t('medicines.prescription')}</h3>
-                <PrescriptionView url={detail.prescriptionUrl} minutes={detail.linkExpiresInMinutes} />
+                <PrescriptionView url={detail.prescriptionUrl} minutes={detail.linkExpiresInMinutes} sample={detail.prescriptionIsSample} />
               </section>
               {canAnswer &&
                 (declining ? (
