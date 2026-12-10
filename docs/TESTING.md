@@ -143,7 +143,10 @@ When done, click **Exit demo**.
 | 6.5 | Click **See prescription and send price**. Enter a medicines total and click **Send price** without ticking the two boxes. | The SAMPLE prescription is shown. Sending is refused until the pharmacist box is ticked. | ☐ Pass ☐ Fail | |
 | 6.6 | Tick both boxes and click **Send price**. | The request moves to the **Price sent** tab. | ☐ Pass ☐ Fail | |
 | 6.7 | Open the **To deliver** tab. Find your order from step 4.11. | It shows the delivery address and the patient's phone number. **Mark packed**, **Out for delivery** and **Mark delivered** buttons are on the card. | ☐ Pass ☐ Fail | |
-| 6.8 | Click **Mark packed**, then **Out for delivery**, then **Mark delivered** and confirm. | After each click the next button appears. At the end the order is in the **Past** tab as delivered. | ☐ Pass ☐ Fail | |
+| 6.8 | Click **Mark packed**, then **Out for delivery**. | A small form asks for the delivery person's name, mobile number and "Reaches in about". Sending without a name or with a wrong number shows an error. | ☐ Pass ☐ Fail | |
+| 6.9 | Enter a made-up name and number (e.g. Ramesh, 9876500011), choose 30 min and click **Send out for delivery**. | The card shows "On the way with Ramesh..." and a **Mark delivered** button. | ☐ Pass ☐ Fail | |
+| 6.10 | *(Optional, needs two browsers.)* Every **Patient** click makes a new person, so to see the patient side, do step 4.11 in a private/incognito window or on your phone and keep it open. After step 6.9, open that order there. | It shows "Expected by ...", minutes left, "Ramesh is bringing your medicines" and a big **Call +91 ...** button. | ☐ Pass ☐ Fail ☐ Skipped | |
+| 6.11 | Back as the store, click **Mark delivered** and confirm. | The order moves to the **Past** tab as delivered. (The patient no longer sees the delivery person's number.) | ☐ Pass ☐ Fail | |
 
 When done, click **Exit demo**.
 

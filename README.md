@@ -64,6 +64,7 @@ Private documents are stored on Cloudinary as private files. Admins see them onl
 | Privacy | The prescription is a private file. Only the asked stores see it while the request is open, then only the chosen store. Stores never see each other's prices. The patient's phone and address go only to the chosen store. The photo is deleted when the order is cancelled, 7 days after delivery, or when an unanswered request closes after 48 hours |
 | Not for emergencies | The danger-sign check runs first, and the order page reminds the patient to call 108 if they feel worse |
 | Fair to the patient | Cash on delivery; the patient can cancel until the store packs the order |
+| Know who is coming | When the store sends the order out, it must enter the delivery person's name, mobile number and a time ("reaches in about 30 min"). The patient sees "Expected by 4:30 pm", minutes left and a **Call** button. The number is hidden again once the order is delivered |
 
 ## AI assistant (follows India's Telemedicine Practice Guidelines 2020)
 
@@ -143,7 +144,7 @@ The live site has demo doctors, labs and medical stores around a few Delhi neigh
 | 1 | Login page → **Patient** → **Medicines** → "None of these, continue" | Danger-sign check first, then the 3 demo stores that deliver to central Delhi |
 | 2 | **Send to 3 stores** (a sample prescription is used, nothing is uploaded) | Three prices at once. **Best price** goes to the cheapest store that has *every* medicine, not to the cheaper store with one missing |
 | 3 | Choose **Demo Sehat Medical Store** (the store behind the **Medical store** demo button) | Order confirmed, the store's phone number, cash-on-delivery total |
-| 4 | **Exit demo** → **Medical store** → **To deliver** | The store now sees the address and phone. Mark it packed, out for delivery, delivered |
+| 4 | **Exit demo** → **Medical store** → **To deliver** | The store now sees the address and phone. Mark it packed, then **Out for delivery** (enter a made-up delivery person and number), then delivered |
 | 5 | **New** tab → **See prescription and send price** | The pharmacist ticks are required before a price can be sent |
 
 How demo data is kept apart from real data:
@@ -241,7 +242,7 @@ Being honest about what this demo does not do yet:
 | AI | Free-tier Gemini: sometimes busy; a smaller fallback model answers then | No paid plan in a demo project |
 | Server | Render free plan sleeps; the first request can take up to a minute | Free hosting |
 | Languages | English and Hindi only; translations not yet checked with real users | |
-| Medicine delivery | Cash on delivery only. No live delivery tracking; the store updates the status by hand. The pharmacist check is the store's own declaration | Online payments and rider tracking are out of scope; the store stays legally responsible for dispensing |
+| Medicine delivery | Cash on delivery only. No live GPS tracking on a map: the patient gets the delivery person's name, number and expected time, and the order page refreshes every 20 seconds. The store updates the status by hand. The pharmacist check is the store's own declaration | Online payments and rider tracking are out of scope; the store stays legally responsible for dispensing |
 | Payments, SMS reminders, chat with the doctor | Not built | Out of the MVP scope |
 
 ## Future scope
@@ -251,7 +252,7 @@ Being honest about what this demo does not do yet:
 - Online payments
 - Hindi voice input for the assistant
 - Doctor home visits (with SOS and live location) and an ambulance network
-- Medicine delivery: online payment, live rider tracking, and a doctor's e-prescription sent straight to the store
+- Medicine delivery: online payment, live rider location on a map (needs a small app for delivery people that shares their phone's GPS), and a doctor's e-prescription sent straight to the store
 - Red-flag list and AI rules reviewed and signed off by practising doctors
 
 ---
