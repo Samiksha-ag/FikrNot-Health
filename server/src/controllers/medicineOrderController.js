@@ -8,6 +8,7 @@ import {
   deletePrescription,
   prescriptionDeleteAfterDelivery,
 } from '../services/medicineOrders.js';
+import { SAMPLE_PRESCRIPTION, autoQuoteDemoOrder } from '../services/demo.js';
 import { httpError, RED_FLAG_RESPONSE } from '../utils/booking.js';
 import { MAX_STORES_PER_ORDER, MAX_ACTIVE_ORDERS, ACTIVE_ORDER_STATUS, PATIENT_CAN_CANCEL } from '../constants.js';
 
@@ -68,6 +69,7 @@ const patientView = (order, { withPrescription = false } = {}) => {
     cancelReason: order.cancelReason,
     canCancel: PATIENT_CAN_CANCEL.includes(order.status),
     prescriptionDeleted: order.prescriptionDeleted,
+    prescriptionIsSample: order.prescriptionIsSample,
     ...(withPrescription && {
       prescriptionUrl: order.prescriptionDeleted ? null : viewUrl(order.prescription),
       linkExpiresInMinutes: SIGNED_LINK_MINUTES,
@@ -123,6 +125,7 @@ const storeView = (order, storeId, { withPrescription = false } = {}) => {
       phone: shareContact ? order.patient?.phone : undefined,
     },
     deliveryAddress: shareContact ? order.deliveryAddress : undefined,
+    prescriptionIsSample: order.prescriptionIsSample,
     ...(withPrescription && {
       prescriptionUrl: storeCanSeePrescription(order, myQuote, storeId) ? viewUrl(order.prescription) : null,
       linkExpiresInMinutes: SIGNED_LINK_MINUTES,
@@ -164,13 +167,17 @@ export const createOrder = async (req, res) => {
       : httpError(404, 'No verified medical store delivers to this location yet', { code: 'NO_STORES' });
   }
 
-  // Private upload: the photo gets no public link, only short-lived signed links
-  let prescription;
-  try {
-    prescription = await uploadImage(req.file.buffer, { folder: `fikrnot/prescriptions/${patient._id}`, isPrivate: true });
-  } catch (error) {
-    console.error('Prescription upload failed:', error.message);
-    throw httpError(502, 'Could not upload your prescription. Please try again.');
+  // Demo patients never upload: the demo store account is public, so a real prescription
+  // would be seen by strangers. Their orders use the sample prescription drawing instead.
+  // Real patients: private upload, no public link, only short-lived signed links.
+  let prescription = SAMPLE_PRESCRIPTION;
+  if (!patient.isDemo) {
+    try {
+      prescription = await uploadImage(req.file.buffer, { folder: `fikrnot/prescriptions/${patient._id}`, isPrivate: true });
+    } catch (error) {
+      console.error('Prescription upload failed:', error.message);
+      throw httpError(502, 'Could not upload your prescription. Please try again.');
+    }
   }
 
   let order;
@@ -178,6 +185,7 @@ export const createOrder = async (req, res) => {
     order = await MedicineOrder.create({
       patient: patient._id,
       prescription,
+      prescriptionIsSample: Boolean(patient.isDemo),
       note: note || undefined,
       deliveryAddress,
       location: { type: 'Point', coordinates: [longitude, latitude] }, // [lng, lat]!
@@ -185,9 +193,12 @@ export const createOrder = async (req, res) => {
       redFlagChecked: true, // the request passed the danger-sign check above
     });
   } catch (error) {
-    await deleteFile(prescription); // the order was not saved, so its photo must not stay behind
+    if (!patient.isDemo) await deleteFile(prescription); // the order was not saved, so its photo must not stay behind
     throw error;
   }
+
+  // Demo stores reply at once with sample prices (no person is behind them)
+  if (patient.isDemo) await autoQuoteDemoOrder(order._id);
 
   res.status(201).json({ order: { id: order._id, status: order.status, storesAsked: stores.length } });
 };

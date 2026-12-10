@@ -64,4 +64,4 @@ export const loginRules = [
 ];
 
 // POST /api/auth/demo-login
-export const demoLoginRules = [body('role').isIn(DEMO_ROLES).withMessage('Choose patient, doctor, lab or admin')];
+export const demoLoginRules = [body('role').isIn(DEMO_ROLES).withMessage('Choose patient, doctor, lab, medical store or admin')];

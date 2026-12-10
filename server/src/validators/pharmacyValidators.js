@@ -73,8 +73,9 @@ export const createOrderRules = [
     .custom((list) => list.every((id) => RED_FLAGS.includes(id)))
     .withMessage('Unknown danger sign'),
 
+  // Demo patients use the sample prescription (any photo they send is ignored)
   body('prescription').custom((_, { req }) => {
-    if (!req.file) throw new Error('Add a photo of your prescription');
+    if (!req.file && !req.user?.isDemo) throw new Error('Add a photo of your prescription');
     return true;
   }),
 ];

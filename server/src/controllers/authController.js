@@ -9,6 +9,7 @@ import {
   createDemoPatient,
   prepareDemoDoctor,
   prepareDemoLab,
+  prepareDemoPharmacy,
   prepareDemoAdmin,
 } from '../services/demo.js';
 
@@ -95,6 +96,7 @@ export const demoLogin = async (req, res) => {
     if (!user) return res.status(503).json({ message: 'The demo is not set up yet. Please try again later.' });
     if (role === 'doctor') await prepareDemoDoctor(user);
     if (role === 'lab') await prepareDemoLab(user);
+    if (role === 'pharmacy') await prepareDemoPharmacy(user);
     if (role === 'admin') await prepareDemoAdmin();
   }
 

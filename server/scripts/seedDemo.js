@@ -1,4 +1,4 @@
-// Adds DEMO doctors, clinics, labs and lab prices around a few Delhi neighbourhoods,
+// Adds DEMO doctors, clinics, labs, lab prices and medical stores around a few Delhi neighbourhoods,
 // so the live site is not empty. Everything is clearly marked isDemo: true and shown
 // with a "Demo" badge. No real doctor's or lab's data is used.
 //
@@ -18,8 +18,9 @@ import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
-import { User, DoctorProfile, Clinic, Lab, LabTestPrice, TestCatalog, Appointment, Review, Complaint, Feedback, Otp } from '../src/models/index.js';
+import { User, DoctorProfile, Clinic, Lab, LabTestPrice, TestCatalog, Appointment, Review, Complaint, Feedback, Otp, Pharmacy, MedicineOrder } from '../src/models/index.js';
 import { DEMO_LOGINS, DEMO_SAMPLE_PATIENT, DEMO_APPLICANTS } from '../src/services/demo.js';
+import { deletePrescription } from '../src/services/medicineOrders.js';
 
 dotenv.config({ quiet: true });
 
@@ -72,6 +73,37 @@ const LABS = [
   { name: 'Demo Health Lab', area: AREAS.govindpuri, at: near(AREAS.govindpuri, -0.003, -0.002), priceFactor: 0.95, reportHours: 24, homeCollection: false },
   { name: 'Demo Care Lab', area: AREAS.laxmiNagar, at: near(AREAS.laxmiNagar, 0.003, 0.004), priceFactor: 1.15, reportHours: 6, homeCollection: true },
 ];
+
+// Demo medical stores. The first one is behind the one-click "Medical store" demo.
+// All three deliver to central New Delhi (the map's default spot), so a demo patient
+// gets three sample prices to compare without moving the map.
+const STORE_HOURS = sessions([...MON_TO_SAT, 'Sun'], [['08:00', '22:00']]);
+const PHARMACIES = [
+  { name: 'Demo Sehat Medical Store', area: AREAS.paharganj, at: near(AREAS.paharganj, -0.002, 0.002), radiusKm: 8 },
+  { name: 'Demo Jan Aushadhi Point', area: AREAS.kotla, at: near(AREAS.kotla, 0.003, -0.002), radiusKm: 8 },
+  { name: 'Demo Apna Chemist', area: AREAS.laxmiNagar, at: near(AREAS.laxmiNagar, -0.002, -0.003), radiusKm: 10 },
+];
+const pharmacyEmail = (n) => (n === 1 ? DEMO_LOGINS.pharmacy : `demo.pharmacy${n}@example.com`);
+const pharmacyPhone = (n) => `90000006${String(n).padStart(2, '0')}`;
+
+const pharmacyFields = (p, n) => ({
+  isDemo: true,
+  name: `${p.name}, ${p.area.name}`,
+  address: `Demo address, ${p.area.name}, New Delhi`,
+  location: point(p.at),
+  timings: STORE_HOURS,
+  deliveryRadiusKm: p.radiusKm,
+  drugLicenceNumber: `DEMO-DL-${100 + n}`,
+  pharmacistName: 'Demo Pharmacist (not a real person)',
+  pharmacistRegistrationNumber: `DEMO-PH-${100 + n}`,
+  pharmacyCouncil: 'Demo registration (not a real store)',
+  documents: {
+    drugLicence: placeholderDoc('drug-licence'),
+    pharmacistCertificate: placeholderDoc('pharmacist-certificate'),
+    addressProof: placeholderDoc('address-proof'),
+  },
+  photos: [sitePhoto('pharmacy', p.at)],
+});
 
 // Typical low-cost prices in rupees (matched to the catalog by name)
 const BASE_PRICES = {
@@ -212,6 +244,25 @@ const seed = async () => {
   }
   console.log(`Demo labs: ${LABS.length} with ${tests.length} test prices each (login: ${DEMO_LAB_LOGIN})`);
 
+  for (const [index, p] of PHARMACIES.entries()) {
+    const n = index + 1;
+    const user = await upsertUser({ email: pharmacyEmail(n), phone: pharmacyPhone(n), name: `${p.name} (Demo)`, role: 'pharmacy' });
+    await Pharmacy.findOneAndUpdate(
+      { user: user._id },
+      {
+        $set: {
+          ...pharmacyFields(p, n),
+          verificationStatus: 'verified',
+          submittedAt: now,
+          verifiedAt: now,
+          reVerifyBy: new Date(now.getTime() + ONE_YEAR_MS),
+        },
+      },
+      upsert
+    );
+  }
+  console.log(`Demo medical stores: ${PHARMACIES.length} (login: ${DEMO_LOGINS.pharmacy})`);
+
   // People and applications for the one-click demos (src/services/demo.js)
   await upsertUser({ email: DEMO_SAMPLE_PATIENT, phone: '9000000301', name: 'Sunita (Demo patient)', role: 'patient' });
   await upsertUser({ email: DEMO_LOGINS.admin, phone: '9000000401', name: 'Demo Admin', role: 'admin' });
@@ -279,7 +330,21 @@ const seed = async () => {
     },
     upsert
   );
-  console.log('Demo admin, sample patient and 2 pending demo applications ready');
+  // A medical store application waiting for the demo admin
+  const storeApplicant = await upsertUser({ email: DEMO_APPLICANTS.pharmacy, phone: '9000000503', name: 'Demo Applicant Store (Demo)', role: 'pharmacy' });
+  await Pharmacy.findOneAndUpdate(
+    { user: storeApplicant._id },
+    {
+      $set: {
+        ...pharmacyFields({ name: 'Demo Applicant Medical Store', area: AREAS.govindpuri, at: near(AREAS.govindpuri, 0.002, 0.003), radiusKm: 3 }, 201),
+        verificationStatus: 'pending',
+        submittedAt: now,
+      },
+      $unset: { verifiedAt: 1, reVerifyBy: 1, rejectionReason: 1, suspensionReason: 1 },
+    },
+    upsert
+  );
+  console.log('Demo admin, sample patient and 3 pending demo applications ready');
 };
 
 // Deletes every demo provider and everything linked to them
@@ -289,6 +354,16 @@ const remove = async () => {
   const profileIds = profiles.map((p) => p._id);
   const labIds = labs.map((l) => l._id);
   const userIds = await User.distinct('_id', { isDemo: true }); // providers, demo patients, demo admin
+  const stores = await Pharmacy.find({ isDemo: true }).select('_id').lean();
+  const storeIds = stores.map((s) => s._id);
+
+  // Medicine orders of demo patients or with demo stores (their prescriptions too, if uploaded)
+  const orders = await MedicineOrder.find({ $or: [{ patient: { $in: userIds } }, { 'quotes.pharmacy': { $in: storeIds } }] })
+    .select('prescription prescriptionDeleted prescriptionIsSample')
+    .lean();
+  for (const order of orders) await deletePrescription(order);
+  await MedicineOrder.deleteMany({ _id: { $in: orders.map((o) => o._id) } });
+  await Pharmacy.deleteMany({ _id: { $in: storeIds } });
 
   const appointments = await Appointment.find({ $or: [{ doctor: { $in: profileIds } }, { lab: { $in: labIds } }] }).distinct('_id');
   await Complaint.deleteMany({ $or: [{ target: { $in: [...profileIds, ...labIds] } }, { appointment: { $in: appointments } }, { patient: { $in: userIds } }] });
@@ -303,7 +378,9 @@ const remove = async () => {
   await Otp.deleteMany({ user: { $in: userIds } });
   await User.deleteMany({ _id: { $in: userIds } });
   // Audit log entries are never deleted (append-only), even for demo providers
-  console.log(`Removed ${profiles.length} demo doctors, ${labs.length} demo labs and ${appointments.length} bookings with them.`);
+  console.log(
+    `Removed ${profiles.length} demo doctors, ${labs.length} demo labs, ${stores.length} demo medical stores, ${appointments.length} bookings and ${orders.length} medicine orders with them.`
+  );
 };
 
 const run = async () => {
